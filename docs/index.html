@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lalkara plan and storyboard</title>
-<meta name="claude:search" content="Design plan and storyboard for Lalkara, a browser duel game that mixes Punjabi gandasa cinema with anime action and modern action RPG combat. It covers research on game feel, the combat system, a frame-by-frame anatomy of one hit, illustrated storyboard panels, a playable animatic of the painted finisher, sound and music, story and build milestones. Dark film-poster look with red, mustard and teal.">
+<meta name="claude:search" content="Design plan and storyboard for Lalkara, a browser duel game that mixes Punjabi gandasa cinema with anime action and modern action RPG combat. It opens with a live animated look test of three scenes, then covers art direction, research on game feel, the combat system, a frame-by-frame anatomy of one hit, illustrated storyboard panels, a playable animatic of the painted finisher, sound and music, story and build milestones. Dark film-poster look with red, mustard and teal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Nastaliq+Urdu:wght@500;700&family=Rakkas&display=swap" rel="stylesheet">
@@ -133,6 +133,19 @@ button.ghost{background:transparent;color:var(--sarson)}
 button:hover{filter:brightness(1.1)}
 .animatic .beat{font-family:var(--mono);font-size:.74rem;color:var(--dust);min-height:1.4em}
 
+/* look test */
+.lookbox{margin:22px 0 8px}
+.lookbox canvas{border:1px solid var(--line);box-shadow:0 30px 80px -30px #000}
+.lookbox .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.lookbox button[aria-pressed="false"]{background:transparent;color:var(--sarson)}
+.lookbox .cap{font-family:var(--mono);font-size:.74rem;color:var(--dust);flex-basis:100%;min-height:1.4em}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0 34px;margin:10px 0 0;padding:0;list-style:none;counter-reset:rule}
+.rules li{counter-increment:rule;border-top:1px solid var(--line);padding:14px 0 14px 44px;position:relative;color:var(--dust);font-size:.96rem}
+.rules li::before{content:counter(rule);position:absolute;left:0;top:10px;font:400 1.7rem/1 var(--display);color:var(--lal)}
+.rules li b{display:block;color:var(--bone);font-size:1.05rem}
+.sw{display:inline-flex;vertical-align:middle;border:1px solid var(--line)}
+.sw i{display:block;width:30px;height:22px}
+
 /* story */
 .reels{counter-reset:reel;display:grid;gap:0;margin-top:18px}
 .reels article{display:grid;grid-template-columns:120px 1fr;gap:6px 22px;padding:18px 0;border-top:1px solid var(--line)}
@@ -180,6 +193,7 @@ footer{padding:40px 0 60px;color:var(--dust);font-size:.9rem;border-top:1px soli
 
 <div class="wrap">
   <nav class="toc" aria-label="Sections">
+    <a href="#look">Look</a>
     <a href="#research">Research</a>
     <a href="#worlds">Three worlds</a>
     <a href="#words">Vocabulary</a>
@@ -193,6 +207,52 @@ footer{padding:40px 0 60px;color:var(--dust);font-size:.9rem;border-top:1px soli
     <a href="#sources">Sources</a>
   </nav>
 </div>
+
+<section id="look">
+  <div class="wrap">
+    <div class="reel">Look test · drawn live in your browser</div>
+    <h2>Every frame a wallpaper</h2>
+    <p class="col">The bar for the art is one test. Pause the game anywhere, hide the interface, and the frame should be good enough to set as your desktop. The picture below is not an image file. The sky, cloud and light are computed by a shader on your graphics card, and the land, crop and fighters are redrawn over it about thirty times a second. This is the renderer the game will use.</p>
+    <div class="lookbox">
+      <canvas id="lookcanvas" data-scene="look" aria-label="Live look test of a game scene"></canvas>
+      <div class="bar">
+        <button type="button" data-tone="dusk" aria-pressed="true">Dusk · the first lalkara</button>
+        <button type="button" data-tone="night" aria-pressed="false">Night · the akhara</button>
+        <button type="button" data-tone="dawn" aria-pressed="false">Dawn · the last duel</button>
+        <button type="button" id="still" class="ghost" aria-pressed="false">Pause motion</button>
+        <span class="cap" id="lookcap">Dusk. The sun is on the horizon behind both men, so each gets a rim of light and a long shadow toward the camera.</span>
+      </div>
+    </div>
+
+    <h3>Nine rules that keep it beautiful</h3>
+    <ol class="rules">
+      <li><b>Light comes from behind</b>Every arena has one low light behind the fighters: a sun, a moon, a ring of torches. It gives each figure a bright rim, a long shadow and a shape you can read at speed.</li>
+      <li><b>The sky owns the frame</b>The horizon sits in the lower third. Cloud drifts and the light shifts over the length of a duel, so no two fights are lit alike.</li>
+      <li><b>Seven layers of depth</b>Sky, cloud, far haze, land, fighters, out-of-focus foreground, floating particles. Each moves at its own speed when the camera moves.</li>
+      <li><b>Nothing is ever still</b>Crop sways, cloth flutters, smoke rises, pollen drifts, water glitters, birds cross. A paused frame should look like it is about to move.</li>
+      <li><b>Three colours and an accent</b>Each reel has a sky ramp of three colours and one accent, set in the colour script below. Nothing else is allowed in the frame.</li>
+      <li><b>Fighters win the contrast</b>The two fighters are always the darkest or the brightest things on screen. Every frame must still read in black and white.</li>
+      <li><b>Lines lead to the fight</b>Crop rows, the canal, shadows and cloud all converge on the space between the two men.</li>
+      <li><b>A lens, not a screen</b>Bloom around lights, shafts of light through dust, soft focus up close, darkened corners, a little film grain.</li>
+      <li><b>The interface gets out of the way</b>Meters are thin, sit at the edges and fade when nothing changes. Photo mode ships in the first build: one key hides everything and holds the frame.</li>
+    </ol>
+
+    <h3>Colour script</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Reel</th><th>Light</th><th>Sky ramp</th><th>Accent</th><th>What it should feel like</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1 · Mela</strong></td><td>Late afternoon into dusk</td><td><span class="sw"><i style="background:#0d174a"></i><i style="background:#99386a"></i><i style="background:#ff993d"></i></span></td><td>Mustard yellow</td><td>The last warm hour before trouble</td></tr>
+          <tr><td><strong>2 · Vair</strong></td><td>Monsoon night, one lantern</td><td><span class="sw"><i style="background:#070b24"></i><i style="background:#1b4252"></i><i style="background:#5f7f86"></i></span></td><td>Lantern amber</td><td>Wet, close, hard to see</td></tr>
+          <tr><td><strong>3 · Akhara</strong></td><td>Moon and torches</td><td><span class="sw"><i style="background:#02040f"></i><i style="background:#090f30"></i><i style="background:#1f1c40"></i></span></td><td>Fire orange</td><td>A village holding its breath</td></tr>
+          <tr><td><strong>4 · Haveli</strong></td><td>Red moon over tiled courts</td><td><span class="sw"><i style="background:#14060f"></i><i style="background:#6e1a24"></i><i style="background:#c9584a"></i></span></td><td>Peacock teal</td><td>Wealth with blood under it</td></tr>
+          <tr><td><strong>5 · Lalkara</strong></td><td>First light</td><td><span class="sw"><i style="background:#243880"></i><i style="background:#f28f94"></i><i style="background:#ffdb9e"></i></span></td><td>Bone white</td><td>Clean, cold, final</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">What code can and cannot do here. Skies, light, weather, land, crowds and full-figure fighters can all reach this standard in code, as the frame above shows. Faces cannot. Close-ups, the title poster and the painted finishers need a human illustrator to be truly anime-grade. That is decision 6 below.</p>
+  </div>
+</section>
 
 <section id="research">
   <div class="wrap">
@@ -400,11 +460,11 @@ footer{padding:40px 0 60px;color:var(--dust);font-size:.9rem;border-top:1px soli
   <div class="wrap">
     <div class="reel">Reel 6 · the boards</div>
     <h2>Storyboard</h2>
-    <p class="col">Three sequences cover the full arc of a duel, and a fourth shows a boss. Every panel is drawn in code by a small pose rig, the same approach the game will use for its fighters. Each caption lists what is on screen, what you hear and what your hands are doing.</p>
+    <p class="col">Three sequences cover the full arc of a duel, and a fourth shows a boss. Every panel is drawn in code by a small pose rig and lit by the same sky shader as the look test, the approach the game will use. Each caption lists what is on screen, what you hear and what your hands are doing.</p>
 
     <div class="seq"><h3>A. The lalkara</h3><span class="ur" lang="pa-Arab">للکارا</span><p>The opening of every duel. Tension is built by removing things: first movement, then music, then most of the picture.</p></div>
     <div class="board">
-      <figure><canvas data-scene="a1"></canvas><figcaption><div class="shot">A1 · wide · 4 seconds</div><h4>Two men and a field</h4><dl><dt>Screen</dt><dd>Mustard in flower at dusk. The hero on the left with the gandasa on his shoulder, the rival far right. Only turbans and crops have colour.</dd><dt>Sound</dt><dd>Wind in the crop. The dhol plays a slow heartbeat on the bass side only.</dd><dt>Hands</dt><dd>Walk forward. Nothing else is asked yet.</dd></dl></figcaption></figure>
+      <figure><canvas data-scene="a1"></canvas><figcaption><div class="shot">A1 · wide · 4 seconds</div><h4>Two men and a field</h4><dl><dt>Screen</dt><dd>Mustard in flower at dusk. The hero on the left with the gandasa on his shoulder, the rival far right. The sun sits behind them, so both are rim-lit and their shadows reach toward the camera.</dd><dt>Sound</dt><dd>Wind in the crop. The dhol plays a slow heartbeat on the bass side only.</dd><dt>Hands</dt><dd>Walk forward. Nothing else is asked yet.</dd></dl></figcaption></figure>
       <figure><canvas data-scene="a2"></canvas><figcaption><div class="shot">A2 · extreme close · 1.5 seconds</div><h4>The look</h4><dl><dt>Screen</dt><dd>The frame closes to a slit and splits. His eyes, then yours.</dd><dt>Sound</dt><dd>The dhol stops. Wind only, pitched down.</dd><dt>Hands</dt><dd>Hold <kbd>F</kbd> to draw breath. A ring begins to fill.</dd></dl></figcaption></figure>
       <figure><canvas data-scene="a3"></canvas><figcaption><div class="shot">A3 · medium · the bharak</div><h4>The roar</h4><dl><dt>Screen</dt><dd>The screen floods red. The word fills the frame as it is shouted. The rival flinches for six frames.</dd><dt>Sound</dt><dd>The voiced bharak, doubled by one dagga hit and a crowd answering.</dd><dt>Hands</dt><dd>Release on the flinch. Early or late and he strikes first.</dd></dl></figcaption></figure>
       <figure><canvas data-scene="a4"></canvas><figcaption><div class="shot">A4 · impact frame · 2 frames</div><h4>First blood</h4><dl><dt>Screen</dt><dd>Both men have crossed. Black on white, one brush stroke between them.</dd><dt>Sound</dt><dd>Steel crack, then the full dhol groove starts.</dd><dt>Hands</dt><dd>A perfect release opens the duel with his Dum already cracked.</dd></dl></figcaption></figure>
@@ -484,19 +544,19 @@ footer{padding:40px 0 60px;color:var(--dust);font-size:.9rem;border-top:1px soli
     <h2>How we build it</h2>
     <div class="col">
       <h3>Side-on duels, not full 3D</h3>
-      <p>Wukong and Yōtei are third-person 3D games made by hundreds of people with motion capture. A browser game by a small team cannot match that, and a weak copy would feel worse than no copy. A side-on arena with ink-silhouette fighters lets code carry the art. It loads in seconds, holds 60 frames per second on a laptop, and suits the painted-poster look. The camera still behaves like cinema: it pushes in, drops low, cuts to close-ups and leaves the scene for the Tasveer.</p>
+      <p>Wukong and Yōtei are third-person 3D games made by hundreds of people with motion capture. A browser game by a small team cannot match that, and a weak copy would feel worse than no copy. A side-on arena with backlit, rim-lit fighters under a computed sky lets code carry the art, as the look test at the top of this page shows. It loads in seconds, holds 60 frames per second on a laptop, and suits the painted-poster look. The camera still behaves like cinema: it pushes in, drops low, cuts to close-ups and leaves the scene for the Tasveer.</p>
       <h3>Stack</h3>
-      <p>TypeScript and Vite. WebGL rendering through PixiJS with custom shaders for ink, grain and paint. A fixed 60 hertz simulation separate from rendering, so frame data means the same thing on every machine. Moves are rows in a data table: frames, hit boxes, hit stop, shake, sounds, cancel rules. Keyboard and gamepad from day one, with rumble. Web Audio for sound.</p>
+      <p>TypeScript and Vite. WebGL rendering through PixiJS, with fragment shaders for sky, cloud, light shafts, bloom, grain and paint. A fixed 60 hertz simulation separate from rendering, so frame data means the same thing on every machine. Moves are rows in a data table: frames, hit boxes, hit stop, shake, sounds, cancel rules. Keyboard and gamepad from day one, with rumble. Web Audio for sound.</p>
       <h3>Fighters are rigs, not sprites</h3>
       <p>Each fighter is a 2D skeleton posed by code, as in the panels above. Key poses are authored by hand and the rig eases between them with anticipation and overshoot. Smears are generated from the weapon tip. One animator's worth of poses covers every character, and new enemies are new proportions and move tables.</p>
       <h3>Options that ship with the first build</h3>
       <p>Reduce flashes, which swaps impact frames for a dark vignette. Hit stop and shake sliders. Tells that use shape and sound as well as colour. Subtitles in Shahmukhi, Gurmukhi and English.</p>
     </div>
     <ol class="steps">
-      <li><span class="m">M0</span><div><b>Feel lab</b><p>Grey boxes. One hero, one training dummy, four verbs, and on-screen sliders for every value in the hit chart. <em>Done when hitting the dummy for five minutes is fun with the sound on and with it off.</em></p></div></li>
+      <li><span class="m">M0</span><div><b>Feel lab, inside the dusk frame</b><p>One hero, one training dummy and four verbs, placed in the finished dusk scene from the look test so feel and look are judged together. On-screen sliders for every value in the hit chart. <em>Done when hitting the dummy for five minutes is fun with the sound on and with it off.</em></p></div></li>
       <li><span class="m">M1</span><div><b>One duel</b><p>A rival with readable tells, Dum and Josh, the lalkara opener, feedback tiers 1 to 4. <em>Done when a new player wins by their fifth try and can say why they lost the others.</em></p></div></li>
       <li><span class="m">M2</span><div><b>Tasveer and dhol</b><p>The painted finisher driven by the real swing path, and the five-state drummer. <em>Done when people who watch over a shoulder ask to play.</em></p></div></li>
-      <li><span class="m">M3</span><div><b>Art and second weapon</b><p>Painted backdrops, cloth and dust, film-frame interface, the daang, Hoarding mode.</p></div></li>
+      <li><span class="m">M3</span><div><b>Second weapon and second sky</b><p>The daang, the night akhara scene, cloth simulation, film-frame interface, photo mode, Hoarding mode.</p></div></li>
       <li><span class="m">M4</span><div><b>The reels</b><p>Akhara boss, haveli, story scenes, recorded dhol and Punjabi voice.</p></div></li>
     </ol>
   </div>
@@ -512,6 +572,7 @@ footer{padding:40px 0 60px;color:var(--dust);font-size:.9rem;border-top:1px soli
       <div><h3>2. Camera</h3><p><b>Default: side-on duels.</b> The alternative is third-person 3D. It is closer to Wukong on paper but needs a 3D artist, an animator and far more time before the first satisfying hit.</p></div>
       <div><h3>3. Blood</h3><p><b>Default: paint, not gore.</b> The source films are famously bloody. I propose red as brushwork and ink, with nothing anatomical. Hoarding mode could push it further.</p></div>
       <div><h3>4. Language</h3><p><b>Default: Punjabi voice, Shahmukhi on screen</b>, with Gurmukhi and English subtitles. You should write or approve every bharak. My spellings need checking.</p></div>
+      <div><h3>6. Who paints the faces</h3><p><b>Default: code for now, an illustrator later.</b> Scenes and full figures are drawn in code at the standard of the look test. Faces in close-up, the title poster and the Tasveer paintings need a human artist to reach anime quality. I recommend budgeting for one once the first duel is fun.</p></div>
       <div><h3>5. Where it runs first</h3><p><b>Default: desktop browser</b> with keyboard or gamepad. Touch controls for phones come after M2, because precise timing on glass needs its own design pass.</p></div>
     </div>
   </div>
@@ -599,7 +660,7 @@ function lerpPose(a, b, t) {
 }
 
 function fig(g, o) {
-  if (o.rim) fig(g, Object.assign({}, o, { rim:null, x:o.x - 2.2 * (o.face || 1), ground:o.ground - 2.2, ink:o.rim, cloth:o.rim, turban:o.rim, steel:o.rim, hem:null }));
+  if (o.rim) fig(g, Object.assign({}, o, { rim:null, x:o.x - 2.2 * (o.face || 1), ground:o.ground - 2.2, ink:o.rim, cloth:o.rim, turban:o.rim, steel:o.rim, hem:null, scarf:o.scarf ? o.rim : null }));
   const P = o.pose, f = o.face || 1, s = o.s, b = o.bulk || 1, gr = o.ground, air = (o.air || 0) * s;
   const ink = o.ink || C.ink, cloth = o.cloth || ink, tcol = o.turban || C.lal;
   const hip = [o.x, gr - P.hip * s - air];
@@ -640,6 +701,9 @@ function fig(g, o) {
   let q = tw(hip, .15); g.moveTo(q[0], q[1]); q = tw(neck, .19); g.lineTo(q[0], q[1]); q = tw(neck, -.19); g.lineTo(q[0], q[1]); q = tw(hip, -.15); g.lineTo(q[0], q[1]); g.closePath(); g.fill();
   g.beginPath(); g.ellipse(neck[0] - sp[0] * .04 * s, neck[1] - sp[1] * .04 * s + .05 * s, .2 * s * b, .12 * s * b, Math.atan2(n[1], n[0]), 0, TAU); g.fill();
   g.beginPath(); g.arc(hip[0], hip[1], .16 * s * b, 0, TAU); g.fill();
+  if (o.scarf) { const wd = o.wind == null ? 1 : o.wind, a = [neck[0] - .02 * f * s, neck[1] + .03 * s]; g.fillStyle = o.scarf; g.beginPath(); g.moveTo(a[0] + .09 * f * s, a[1] - .03 * s);
+    g.quadraticCurveTo(a[0] - .24 * f * s, a[1] - .05 * s * wd, a[0] - (.40 + .30 * wd) * f * s, a[1] + (.24 - .22 * wd) * s); g.lineTo(a[0] - (.35 + .26 * wd) * f * s, a[1] + (.36 - .22 * wd) * s);
+    g.quadraticCurveTo(a[0] - .18 * f * s, a[1] + .15 * s, a[0] + .07 * f * s, a[1] + .09 * s); g.fill(); }
   /* head, nose, turban with its loose tail */
   g.fillStyle = ink; g.beginPath(); g.arc(head[0], head[1], .105 * s * (b > 1 ? 1.22 : 1), 0, TAU); g.fill();
   g.beginPath(); g.moveTo(head[0] + .08 * f * s, head[1] - .03 * s); g.lineTo(head[0] + .15 * f * s, head[1] + .03 * s); g.lineTo(head[0] + .07 * f * s, head[1] + .06 * s); g.fill();
@@ -654,10 +718,10 @@ function fig(g, o) {
     g.strokeStyle = o.wood || ink; g.lineWidth = .048 * s; g.beginPath(); g.moveTo(W.butt[0], W.butt[1]); g.lineTo(W.tip[0], W.tip[1]); g.stroke();
     const u = W.dir, e = [-u[1] * f, u[0] * f], pt = (a, c) => [W.tip[0] + u[0] * a * s + e[0] * c * s, W.tip[1] + u[1] * a * s + e[1] * c * s];
     if (o.weapon === 'gandasa') {
-      const p0 = pt(-.40, 0), p1 = pt(-.36, .17), p2 = pt(-.10, .27), p3 = pt(.07, .10), p4 = pt(.04, 0);
+      const p0 = pt(-.40, 0), p1 = pt(-.37, .12), p2 = pt(-.13, .21), p3 = pt(.07, .07), p4 = pt(.04, 0);
       g.fillStyle = o.steel || C.bone; g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.quadraticCurveTo(p2[0], p2[1], p3[0], p3[1]); g.lineTo(p4[0], p4[1]); g.closePath(); g.fill();
     } else if (o.weapon === 'gada') {
-      const c = pt(-.12, 0); g.fillStyle = o.wood || ink; g.beginPath(); g.ellipse(c[0], c[1], .30 * s, .22 * s, Math.atan2(u[1], u[0]), 0, TAU); g.fill();
+      const c = pt(-.08, 0); g.fillStyle = o.wood || ink; g.beginPath(); g.ellipse(c[0], c[1], .23 * s, .16 * s, Math.atan2(u[1], u[0]), 0, TAU); g.fill();
     }
   }
   limb(shF, eF, HF, .09 * s * b);
@@ -697,56 +761,277 @@ function bars(g, W, H, k) { g.fillStyle = '#000'; g.fillRect(0, 0, W, H * k); g.
 function cue(g, x, y) { g.save(); g.fillStyle = C.bone; g.globalAlpha = .9; g.beginPath(); g.arc(x, y, 9, 0, TAU); g.fill(); g.globalAlpha = 1; g.strokeStyle = C.ink; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 5, 0, TAU); g.stroke(); g.restore(); }
 function scallop(g, W, y, col, flip) { g.save(); g.fillStyle = col; for (let x = 0; x < W + 20; x += 20) { g.beginPath(); g.arc(x, y, 11, flip ? Math.PI : 0, flip ? TAU : Math.PI); g.fill(); } g.restore(); }
 
-/* ---------- backdrops ---------- */
+/* ---------- sky: a fragment shader, so clouds and light are computed, not drawn ---------- */
+const HZ = 236;
+const SKY = (() => {
+  const cv = document.createElement('canvas'); let gl = null, ok = false; const U = {};
+  const FS = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 R; uniform float T, HZ, STARS, COV, BANK, GLOW, SUNR; uniform vec3 ZEN, MID, HOR, SUNC, CLIT, CSH; uniform vec2 SUN;
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), f.x), f.y); }
+float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 6; i++) { s += a * noise(p); p = p * 2.02 + vec2(13.7, 7.1); a *= .5; } return s; }
+void main(){
+  vec2 uv = gl_FragCoord.xy / R; float asp = R.x / R.y;
+  float hc = clamp((uv.y - HZ) / (1. - HZ), 0., 1.);
+  vec3 col = mix(HOR, MID, smoothstep(0., .46, hc)); col = mix(col, ZEN, smoothstep(.3, 1., hc));
+  vec2 p = vec2((uv.x - .5) * asp, uv.y), sp = vec2((SUN.x - .5) * asp, SUN.y); float d = length(p - sp);
+  vec2 sg = floor(gl_FragCoord.xy / 2.);
+  float st = step(.9968, hash(sg)) * (.55 + .45 * sin(T * 2.2 + hash(sg + 3.) * 40.));
+  col += vec3(.85, .92, 1.) * st * STARS * smoothstep(.42, .9, hc);
+  col += SUNC * GLOW * (.75 * exp(-d * 2.4) + .55 * exp(-d * 7.));
+  col = mix(col, vec3(1., .96, .82), smoothstep(SUNR, SUNR - .006, d));
+  float prox = exp(-d * 1.5);
+  /* high cloud on a receding plane */
+  float k = 1. / (hc * 1.15 + .17);
+  vec2 cp = vec2((uv.x - .5) * asp * k, k * 1.35) + vec2(T * .010, 0.);
+  float n = fbm(cp * .85 + 2.), n2 = fbm(cp * .85 + 2. + vec2(0., -.24));
+  float dA = smoothstep(COV, COV + .24, n) * smoothstep(0., .12, hc);
+  float litA = clamp(.5 + (n2 - n) * 3.6, 0., 1.);
+  vec3 cA = mix(CSH, CLIT, litA * (.32 + .68 * prox)) + SUNC * pow(1. - dA, 2.) * prox * .45 * GLOW;
+  col = mix(col, cA, dA * .9);
+  /* towering cloud bank along the horizon */
+  vec2 q = vec2(uv.x * asp * 1.25 + T * .0028, hc * 2.3);
+  float nb = fbm(q + 9.);
+  float edge = nb * 1.32 + .2 * fbm(q * 3.1 + 4.) - hc * 3.0 - .13;
+  float dB = smoothstep(0., .09, edge) * BANK;
+  float litB = clamp(.5 + (fbm(q + 9. + vec2(.07 * sign(sp.x - p.x), .09)) - nb) * 4.2, 0., 1.);
+  vec3 cB = mix(CSH, CLIT, litB * (.34 + .66 * prox)) + SUNC * (1. - smoothstep(0., .22, edge)) * prox * .55 * GLOW;
+  col = mix(col, cB, dB * .96);
+  col = mix(col, HOR + SUNC * .22 * GLOW * exp(-abs(p.x - sp.x) * 1.3), exp(-hc * 10.) * .65);
+  col = col / (1. + .16 * dot(col, vec3(.333)));
+  gl_FragColor = vec4(col, 1.);
+}`;
+  try {
+    gl = cv.getContext('webgl', { preserveDrawingBuffer:true, antialias:false, alpha:false });
+    if (gl) {
+      const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+      const pr = gl.createProgram();
+      gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('link failed');
+      gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+      for (const n of ['R', 'T', 'HZ', 'STARS', 'COV', 'BANK', 'GLOW', 'SUNR', 'ZEN', 'MID', 'HOR', 'SUNC', 'CLIT', 'CSH', 'SUN']) U[n] = gl.getUniformLocation(pr, n);
+      ok = true;
+    }
+  } catch (e) { console.warn('Sky shader unavailable, using a flat gradient.', e); ok = false; }
+  return { render(w, h, P, t) {
+    if (!ok || gl.isContextLost()) return null;
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    gl.viewport(0, 0, w, h); gl.uniform2f(U.R, w, h); gl.uniform1f(U.T, t); gl.uniform1f(U.HZ, 1 - HZ / 360);
+    gl.uniform1f(U.STARS, P.stars); gl.uniform1f(U.COV, P.cov); gl.uniform1f(U.BANK, P.bank); gl.uniform1f(U.GLOW, P.glow); gl.uniform1f(U.SUNR, P.sunr);
+    for (const [n, v] of [['ZEN', P.zen], ['MID', P.mid], ['HOR', P.hor], ['SUNC', P.sunc], ['CLIT', P.clit], ['CSH', P.csh]]) gl.uniform3f(U[n], v[0], v[1], v[2]);
+    gl.uniform2f(U.SUN, P.sun[0], P.sun[1]); gl.drawArrays(gl.TRIANGLES, 0, 3); return cv;
+  } };
+})();
+const css = a => 'rgb(' + a.map(v => Math.round(clamp(v, 0, 1) * 255)).join(',') + ')';
+
+/* Colour scripts. One per time of day: sky ramp, light, cloud, then the land and figure tones that light implies. */
+const TONE = {
+  dusk:  { zen:[.05,.09,.29], mid:[.60,.22,.40], hor:[1,.60,.24], sunc:[1,.56,.20], clit:[1,.60,.40], csh:[.25,.15,.35], sun:[.672,.375], sunr:.048, stars:.3, cov:.47, bank:1, glow:1,
+           far:'#8a4556', mid2:'#4a2340', near:'#1c0e1e', f0:'#b07a14', fm:'#3b2530', f1:'#120a0c', leaf:'#2a2a14', steel:'#dcc6c2', flower:'#ffd23f', rim:'#ffc470', skin:'#24121c', kurta:'#4b3352', lacha:'#1c1434', shadow:'#10071a', mote:'#ffd9a0', vig:'12,4,22' },
+  dawn:  { zen:[.14,.22,.50], mid:[.95,.56,.58], hor:[1,.86,.62], sunc:[1,.76,.50], clit:[1,.86,.78], csh:[.42,.40,.64], sun:[.672,.39], sunr:.044, stars:.1, cov:.5, bank:.95, glow:.85,
+           far:'#b98a98', mid2:'#6a4d72', near:'#2c2140', f0:'#c79a2c', fm:'#5a4a56', f1:'#221a22', leaf:'#3a3a26', steel:'#f0e8f0', flower:'#ffe36e', rim:'#ffe6bc', skin:'#34222e', kurta:'#6e5e84', lacha:'#2c2448', shadow:'#241a34', mote:'#fff1d6', vig:'20,10,40' },
+  night: { zen:[.008,.015,.06], mid:[.035,.06,.19], hor:[.12,.11,.25], sunc:[.5,.6,.9], clit:[.42,.5,.74], csh:[.025,.04,.12], sun:[.80,.86], sunr:.03, stars:1, cov:.55, bank:.3, glow:.5,
+           steel:'#c9ae90', rim:'#ffa24a', skin:'#150b10', kurta:'#2c1a20', lacha:'#170f22', shadow:'#060308', mote:'#ffb060', vig:'2,2,10' }
+};
+const skyCache = {};
+function skyStatic(tone) { if (!(tone in skyCache)) { const c = SKY.render(1280, 720, TONE[tone], 40); if (c) { const k = document.createElement('canvas'); k.width = 1280; k.height = 720; k.getContext('2d').drawImage(c, 0, 0); skyCache[tone] = k; } else skyCache[tone] = null; } return skyCache[tone]; }
+function skyDraw(g, tone, o) {
+  const T = TONE[tone], img = o && o.live ? SKY.render(Math.min(1280, g.canvas.width), Math.min(720, g.canvas.height), T, o.t || 0) : skyStatic(tone);
+  if (img) g.drawImage(img, 0, 0, 640, 360);
+  else { const gr = g.createLinearGradient(0, 0, 0, HZ); gr.addColorStop(0, css(T.zen)); gr.addColorStop(.6, css(T.mid)); gr.addColorStop(1, css(T.hor)); g.fillStyle = gr; g.fillRect(0, 0, 640, 360); }
+  return img;
+}
+
 function kikar(g, x, y, s, col) { g.save(); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = s * .07; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + s * .08, y - s * .5, x - s * .05, y - s * .8); g.moveTo(x + s * .03, y - s * .45); g.quadraticCurveTo(x + s * .3, y - s * .6, x + s * .38, y - s * .82); g.stroke(); for (const [dx, dy, rx] of [[-.1, -.88, .5], [.4, -.9, .36], [.12, -1.0, .42]]) { g.beginPath(); g.ellipse(x + dx * s, y + dy * s, rx * s, s * .11, 0, 0, TAU); g.fill(); } g.restore(); }
-function village(g, x, y, col, seed) { const r = rng(seed); g.save(); g.fillStyle = col; let cx = x; for (let i = 0; i < 9; i++) { const w = 16 + r() * 26, h = 8 + r() * 14; g.fillRect(cx, y - h, w, h); if (r() < .3) g.fillRect(cx + w * .3, y - h - 5, 5, 5); cx += w - 2; } g.beginPath(); g.arc(x + 70, y - 20, 9, Math.PI, 0); g.fill(); g.fillRect(x + 68.5, y - 36, 3, 8); g.restore(); }
-function field(g, W, H, tone, seed) {
-  const hz = 236, r = rng(seed || 7);
-  const pal = tone === 'ochre' ? ['#c98f2c', '#e0ad45', '#ebc873', '#2a1a10', '#3a2614', null]
-    : tone === 'dawn' ? ['#2c3350', '#b65a3c', '#f2b85a', '#2a1c10', '#3d2c12', C.sarson]
-    : ['#123a42', '#c45a26', '#f3b23a', '#24170d', '#3b2a10', C.sarson];
-  let gr = g.createLinearGradient(0, 0, 0, hz); gr.addColorStop(0, pal[0]); gr.addColorStop(.62, pal[1]); gr.addColorStop(1, pal[2]); g.fillStyle = gr; g.fillRect(0, 0, W, hz);
-  if (tone !== 'ochre') { puff(g, 430, hz - 6, 150, '#ffe9a8', .55); g.fillStyle = '#ffe7a0'; g.beginPath(); g.arc(430, hz - 8, 34, 0, TAU); g.fill(); }
-  else { g.fillStyle = '#f6dc96'; g.beginPath(); g.arc(430, hz - 60, 30, 0, TAU); g.fill(); }
-  village(g, 20, hz + 1, pal[3], 5); kikar(g, 560, hz + 2, 60, pal[3]); kikar(g, 212, hz + 1, 26, pal[3]);
-  gr = g.createLinearGradient(0, hz, 0, H); gr.addColorStop(0, pal[4]); gr.addColorStop(1, pal[3]); g.fillStyle = gr; g.fillRect(0, hz, W, H - hz);
-  if (pal[5]) { g.fillStyle = pal[5]; for (let i = 0; i < 520; i++) { const d = Math.pow(r(), 1.7), y = hz + 2 + d * (H - hz - 2), x = r() * W, k = .6 + d * 2.2; g.globalAlpha = .35 + .6 * r(); g.fillRect(x, y, k * 1.6, k); } g.globalAlpha = 1; }
-  else { g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 1; for (let i = 0; i < 9; i++) { const y = hz + 6 + i * i * 1.6; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y + 2); g.stroke(); } }
+function tree(g, x, y, s, col, rim, sunX, seed) {
+  const r = rng(seed); g.save(); g.strokeStyle = col; g.fillStyle = col; g.lineCap = 'round';
+  g.lineWidth = s * .085; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + s * .07, y - s * .45, x - s * .04, y - s * .78); g.stroke();
+  g.lineWidth = s * .045; g.beginPath(); g.moveTo(x + s * .02, y - s * .4); g.quadraticCurveTo(x + s * .28, y - s * .56, x + s * .38, y - s * .84); g.moveTo(x, y - s * .5); g.quadraticCurveTo(x - s * .24, y - s * .62, x - s * .4, y - s * .8); g.stroke();
+  const blobs = []; for (let i = 0; i < 30; i++) { const a = r() * TAU, d = Math.sqrt(r()); blobs.push([x + s * .02 + Math.cos(a) * d * s * .66, y - s * .93 + Math.sin(a) * d * s * .17, s * (.07 + r() * .1)]); }
+  for (const b of blobs) { g.beginPath(); g.ellipse(b[0], b[1], b[2] * 1.6, b[2], 0, 0, TAU); g.fill(); }
+  if (rim) { const dx = sunX > x ? 1 : -1; g.fillStyle = rim; g.globalAlpha = .16; for (const b of blobs) { g.beginPath(); g.ellipse(b[0] + dx * b[2] * .55, b[1] - b[2] * .25, b[2] * 1.0, b[2] * .5, 0, 0, TAU); g.fill(); } }
+  g.restore();
 }
-function windLines(g, W, seed, col) { const r = rng(seed); g.save(); g.strokeStyle = col; g.lineWidth = .8; for (let i = 0; i < 9; i++) { const x = r() * W, y = 40 + r() * 230, l = 40 + r() * 90; g.globalAlpha = .15 + r() * .3; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l * .5, y - 5 - r() * 6, x + l, y + 2); g.stroke(); } g.restore(); }
-function akhara(g, W, H) {
-  let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0b0d22'); gr.addColorStop(.6, '#1d1a3a'); gr.addColorStop(1, '#2a1a1c'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#efe6c9'; g.beginPath(); g.arc(540, 52, 20, 0, TAU); g.fill(); g.fillStyle = '#0b0d22'; g.beginPath(); g.arc(548, 46, 18, 0, TAU); g.fill();
+function ridge(g, W, y, amp, seed, col, bottom) { const r = rng(seed), a = r() * 9, b = r() * 9, c = r() * 9; g.fillStyle = col; g.beginPath(); g.moveTo(0, bottom); for (let x = 0; x <= W; x += 3) g.lineTo(x, y - amp * (Math.abs(Math.sin(x * .041 + a)) * .5 + Math.abs(Math.sin(x * .105 + b)) * .3 + Math.abs(Math.sin(x * .26 + c)) * .2)); g.lineTo(W, bottom); g.fill(); }
+function village(g, x, y, col, seed, t) {
+  const r = rng(seed), win = []; g.save(); g.fillStyle = col; let cx = x;
+  for (let i = 0; i < 9; i++) { const w = 16 + r() * 26, h = 8 + r() * 14; g.fillRect(cx, y - h, w, h); if (r() < .3) g.fillRect(cx + w * .3, y - h - 5, 5, 5); if (r() < .6) win.push([cx + 3 + r() * (w - 8), y - h * .55]); cx += w - 2; }
+  g.beginPath(); g.arc(x + 70, y - 20, 9, Math.PI, 0); g.fill(); g.fillRect(x + 68.5, y - 36, 3, 8); g.fillRect(x + 92, y - 44, 3.5, 30); g.beginPath(); g.arc(x + 93.7, y - 44, 3.2, Math.PI, 0); g.fill();
+  g.globalCompositeOperation = 'lighter'; for (const w of win) { puff(g, w[0] + 1.2, w[1] + 1, 7, '#ff9a3a', .5); g.fillStyle = '#ffd98a'; g.fillRect(w[0], w[1], 2.4, 2.2); }
+  g.restore();
+  for (let i = 0; i < 9; i++) puff(g, x + 150 + i * 4.5 + Math.sin((t || 0) * .6 + i * .7) * 2.5, y - 22 - i * 7.5, 4.5 + i * 1.9, '#e6b6a8', .16 - i * .012);
+}
+function drain(g, W, H) { g.save(); g.globalCompositeOperation = 'saturation'; g.fillStyle = '#777'; g.globalAlpha = .8; g.fillRect(-60, -60, W + 120, H + 120); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = .95; g.fillStyle = '#eda21f'; g.fillRect(-60, -60, W + 120, H + 120); g.globalCompositeOperation = 'multiply'; g.globalAlpha = .3; g.fillStyle = '#d99a36'; g.fillRect(-60, -60, W + 120, H + 120); g.restore(); }
+
+/* The field, back half: everything behind the fighters. */
+function field(g, W, H, tone, o) {
+  o = o || {}; const t = o.t || 0, T = TONE[tone], sx = T.sun[0] * 640, sy = (1 - T.sun[1]) * 360;
+  const img = skyDraw(g, tone, o);
+  g.save(); g.globalCompositeOperation = 'lighter'; puff(g, sx, sy, 190, css(T.sunc), .3); g.restore();
+  g.strokeStyle = T.near; g.lineWidth = 1.1; g.lineCap = 'round';
+  for (let i = 0; i < 9; i++) { const bx = 250 + i * 13 + (i % 2) * 5 + Math.sin(t * .2) * 6, by = 74 - Math.abs(i - 4) * 6 + (i % 3) * 3, fl = Math.sin(t * 7 + i) * 2.5; g.beginPath(); g.moveTo(bx - 5, by - fl); g.quadraticCurveTo(bx - 2, by - 4 + fl, bx, by); g.quadraticCurveTo(bx + 2, by - 4 + fl, bx + 5, by - fl); g.stroke(); }
+  ridge(g, W, HZ + 1, 13, 3, T.far, HZ + 6); ridge(g, W, HZ + 2, 8, 8, T.mid2, HZ + 6);
+  village(g, 22, HZ + 2, T.mid2, 5, t);
+  kikar(g, 232, HZ + 2, 24, T.mid2); kikar(g, 372, HZ + 2, 15, T.far);
+  tree(g, 566, HZ + 6, 78, T.near, T.rim, sx, 4);
+  /* field floor, then the canal as a strip of mirrored sky */
+  let gr = g.createLinearGradient(0, HZ + 2, 0, H); gr.addColorStop(0, T.f0); gr.addColorStop(.3, T.fm); gr.addColorStop(1, T.f1); g.fillStyle = gr; g.fillRect(-60, HZ + 2, W + 120, H - HZ + 60);
+  if (img) { const k = .42; g.save(); g.beginPath(); g.moveTo(0, 245); g.lineTo(W, 241); g.lineTo(W, 247); g.lineTo(0, 258); g.closePath(); g.clip(); g.translate(0, 243 + HZ * k); g.scale(1, -k); g.drawImage(img, 0, 0, 640, 360); g.restore();
+    g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#fff3c4'; g.lineWidth = .8; const r = rng(71); for (let i = 0; i < 26; i++) { const x = sx + (r() - .5) * 150, y = 243 + r() * 8, l = 3 + r() * 9; g.globalAlpha = (.25 + .6 * r()) * (.6 + .4 * Math.sin(t * 5 + i * 2.1)); g.beginPath(); g.moveTo(x - l, y); g.lineTo(x + l, y); g.stroke(); } g.restore(); }
+  g.save(); g.translate(sx, HZ + 20); g.scale(1, .045); puff(g, 0, 0, 560, T.flower, .8); g.restore();
+  g.save(); g.globalCompositeOperation = 'lighter'; g.translate(sx, HZ + 14); g.scale(1, .2); puff(g, 0, 0, 300, T.rim, .45); g.translate(0, -70); g.scale(1, .5); puff(g, 0, 0, 430, css(T.sunc), .22); g.restore();
+  /* mustard in rows that converge under the sun */
+  const r = rng(o.seed || 7);
+  for (let i = -50; i <= 50; i++) { const bx = sx + i * 22 + 6;
+    for (let j = 0; j < 40; j++) { const d = Math.pow((j + r()) / 40, 2.0), y = HZ + 12 + d * (H - HZ - 6), sz = .45 + d * 2.7, x = sx + (bx - sx) * (d + .05) + Math.sin(t * 1.5 + y * .06 + i) * d * 2.4 + (r() - .5) * sz * 4, k = r();
+      const lum = (.3 + .7 * Math.exp(-Math.abs(x - sx) / 190)) * (1 - d * .4);
+      if (d > .3) { g.globalAlpha = .55; g.strokeStyle = T.leaf; g.lineWidth = sz * .5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.sin(t * 1.5 + i) * .6, y + sz * 2.6); g.stroke(); }
+      g.globalAlpha = lum * (.6 + .4 * k); g.fillStyle = k > .82 ? '#fff2a6' : T.flower;
+      if (sz < 1.1) g.fillRect(x, y, sz * 1.8, sz); else { g.beginPath(); g.ellipse(x, y, sz * 1.05, sz * .78, 0, 0, TAU); g.fill(); } } }
+  g.globalAlpha = 1;
+}
+/* The field, front half: light shafts, pollen, out-of-focus crop, and the grade. */
+function fieldFront(g, W, H, tone, o) {
+  o = o || {}; const t = o.t || 0, T = TONE[tone], sx = T.sun[0] * 640, sy = (1 - T.sun[1]) * 360;
+  g.save(); g.globalCompositeOperation = 'lighter';
+  { const soft = 'filter' in g; if (soft) g.filter = 'blur(5px)';
+    for (let i = 0; i < 7; i++) { const a = (-170 + i * 52 + Math.sin(t * .13 + i) * 4) * D, w = (4 + (i % 3) * 2.4) * D, L = 600, gr = g.createRadialGradient(sx, sy, 30, sx, sy, L); gr.addColorStop(0, 'rgba(255,214,150,.085)'); gr.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + Math.cos(a - w) * L, sy + Math.sin(a - w) * L); g.lineTo(sx + Math.cos(a + w) * L, sy + Math.sin(a + w) * L); g.fill(); }
+    if (soft) g.filter = 'none'; }
+  const r = rng(91);
+  for (let i = 0; i < 70; i++) { const sp = .3 + r(), x = (r() * W + t * 9 * sp) % (W + 20) - 10, y = 110 + r() * 240 + Math.sin(t * .8 + i) * 5, R = .7 + Math.pow(r(), 3) * 5, a = (.18 + .5 * r()) * (.6 + .4 * Math.sin(t * 1.7 + i * 1.3)); if (R > 2.2) puff(g, x, y, R * 2, T.mote, a * .55); else { g.globalAlpha = a; g.fillStyle = T.mote; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill(); } }
+  g.restore();
+  if (!o.noFore) { const r2 = rng(13), soft = 'filter' in g; g.save(); if (soft) g.filter = 'blur(2.4px)'; g.lineCap = 'round';
+    for (let i = 0; i < 16; i++) { const left = i % 2 === 0, bx = left ? -24 + r2() * 128 : 522 + r2() * 140, h = 70 + r2() * 110, sw = Math.sin(t * 1.3 + i * 1.7) * 7 + (left ? 1 : -1) * r2() * 30, tx = bx + sw, ty = H + 10 - h, cx = bx + sw * .15, cy = H - h * .5;
+      const at = u => { const v = 1 - u; return [v * v * bx + 2 * v * u * cx + u * u * tx, v * v * (H + 10) + 2 * v * u * cy + u * u * ty]; };
+      g.strokeStyle = T.leaf; g.lineWidth = 2 + r2() * 1.4; g.beginPath(); g.moveTo(bx, H + 10); g.quadraticCurveTo(cx, cy, tx, ty); g.stroke();
+      g.fillStyle = T.leaf; for (const u of [.3, .5]) { const q = at(u), sd = r2() < .5 ? -1 : 1; g.beginPath(); g.ellipse(q[0] + sd * 7, q[1] - 3, 9, 2.6, sd * -.5, 0, TAU); g.fill(); }
+      for (let j = 0; j < 20; j++) { const q = at(.58 + r2() * .44), k = r2(); g.fillStyle = k > .75 ? '#fff4b0' : k < .2 ? '#d9961a' : T.flower; g.globalAlpha = .7 + r2() * .3; g.beginPath(); g.arc(q[0] + (r2() - .5) * 13, q[1] + (r2() - .5) * 6, 2 + r2() * 2.8, 0, TAU); g.fill(); } g.globalAlpha = 1; }
+    g.restore(); }
+  const vg = g.createRadialGradient(320, 196, 170, 320, 196, 430); vg.addColorStop(0, 'rgba(' + T.vig + ',0)'); vg.addColorStop(1, 'rgba(' + T.vig + ',.62)'); g.fillStyle = vg; g.fillRect(-60, -60, W + 120, H + 120);
+}
+
+/* A fighter in backlight: local colour in shadow, a rim of light on the side facing the sun, a long cast shadow. */
+const SCR = [0, 1, 2].map(() => document.createElement('canvas'));
+function actor(g, o, T, sun) {
+  const cw = g.canvas.width, ch = g.canvas.height, M = g.getTransform();
+  const [A, B, S2] = SCR.map(c => { if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; } const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, cw, ch); return x; });
+  A.setTransform(M); const res = o.rot ? figRot(A, o, o.rot, o.x, o.pivotY == null ? o.ground : o.pivotY) : fig(A, o);
+  const sc = Math.hypot(M.a, M.b), rw = (o.rimW || 1.5) * sc; let vx = o.x - sun[0], vy = (o.ground - o.s) - sun[1]; const l = Math.hypot(vx, vy) || 1; vx /= l; vy /= l;
+  B.drawImage(A.canvas, 0, 0); B.globalCompositeOperation = 'source-in'; B.fillStyle = T.rim; B.fillRect(0, 0, cw, ch); B.globalCompositeOperation = 'destination-out'; B.drawImage(A.canvas, vx * rw, vy * rw);
+  S2.drawImage(A.canvas, 0, 0); S2.globalCompositeOperation = 'source-in'; S2.fillStyle = T.shadow; S2.fillRect(0, 0, cw, ch);
+  const gp = new DOMPoint(o.x, o.ground).matrixTransform(M);
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  if (!o.noShadow) { g.save(); g.globalAlpha = .5; g.translate(gp.x, gp.y); g.transform(1, 0, -clamp((o.x - sun[0]) / 230, -1.3, 1.3), -.34, 0, 0); g.translate(-gp.x, -gp.y); g.drawImage(S2.canvas, 0, 0); g.restore(); }
+  g.drawImage(A.canvas, 0, 0); g.drawImage(B.canvas, 0, 0);
+  g.restore(); return res;
+}
+
+/* The akhara at night: moon, banyan, torches, a crowd lit from the front. */
+function akhara(g, W, H, o) {
+  o = o || {}; const t = o.t || 0, T = TONE.night, mx = T.sun[0] * 640, my = (1 - T.sun[1]) * 360;
+  skyDraw(g, 'night', o);
+  g.save(); g.globalCompositeOperation = 'lighter'; puff(g, mx, my, 110, '#7f95d8', .32); g.restore();
+  g.fillStyle = '#f6f0dc'; g.beginPath(); g.arc(mx, my, 12, 0, TAU); g.fill(); g.fillStyle = 'rgba(150,160,200,.3)'; for (const [dx, dy, rr] of [[-4, -2, 3.4], [3, 4, 2.4], [4, -5, 1.6]]) { g.beginPath(); g.arc(mx + dx, my + dy, rr, 0, TAU); g.fill(); }
+  /* the haveli on the skyline */
+  g.fillStyle = '#0b0e2a'; g.fillRect(330, 150, 250, 60); g.fillRect(360, 128, 60, 24); g.fillRect(500, 136, 46, 16);
+  for (const [dx, rr] of [[390, 17], [523, 11], [455, 9]]) { g.beginPath(); g.arc(dx, dx === 390 ? 128 : dx === 523 ? 136 : 150, rr, Math.PI, 0); g.fill(); g.fillRect(dx - .8, (dx === 390 ? 128 : dx === 523 ? 136 : 150) - rr - 7, 1.6, 8); }
+  g.save(); g.globalCompositeOperation = 'lighter'; for (const [wx, wy] of [[372, 140], [404, 140], [350, 168], [438, 166], [476, 170], [512, 146], [556, 172]]) { puff(g, wx, wy, 9, '#ff9a3a', .5); g.fillStyle = '#ffd58a'; g.beginPath(); g.moveTo(wx - 1.6, wy + 3); g.lineTo(wx - 1.6, wy - 1); g.arc(wx, wy - 1, 1.6, Math.PI, 0); g.lineTo(wx + 1.6, wy + 3); g.fill(); } g.restore();
+  ridge(g, W, 196, 22, 14, '#080a20', 230);
+  /* torches behind the crowd, with bloom and rising embers */
+  const tor = [318, 452, 590];
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < tor.length; i++) { const tx = tor[i], fl = .85 + .15 * Math.sin(t * 9 + i * 2.3) + .08 * Math.sin(t * 23 + i); puff(g, tx, 150, 120 * fl, '#ff7a1c', .34); puff(g, tx, 150, 42 * fl, '#ffc060', .6);
+    for (let j = 0; j < 7; j++) { const u = ((t * .22 + j / 7 + i * .13) % 1), ex = tx + Math.sin(u * 9 + j * 2 + i) * (5 + u * 12), ey = 146 - u * 92; g.globalAlpha = (1 - u) * .9; g.fillStyle = '#ffb44a'; g.beginPath(); g.arc(ex, ey, 1.1 * (1 - u * .5), 0, TAU); g.fill(); } g.globalAlpha = 1; }
+  g.restore();
+  for (let i = 0; i < tor.length; i++) { const tx = tor[i], fl = 1 + .12 * Math.sin(t * 11 + i * 1.9); g.fillStyle = '#05040a'; g.fillRect(tx - 1.6, 150, 3.2, 74); g.fillStyle = '#ff9d2e'; g.beginPath(); g.moveTo(tx - 6, 153); g.quadraticCurveTo(tx - 1, 153 - 30 * fl, tx + 2, 136); g.quadraticCurveTo(tx + 9, 144, tx + 6, 153); g.fill(); g.fillStyle = '#fff3c0'; g.beginPath(); g.ellipse(tx, 149, 2.6, 4.5 * fl, 0, 0, TAU); g.fill(); }
+  /* two rows of watchers, their turbans catching the fire */
   const r = rng(31);
-  for (const tx of [70, 210, 430, 580]) puff(g, tx, 150, 95, '#ff9a3a', .42);
-  g.fillStyle = '#0a0810'; for (let x = -6; x < W + 10; x += 13 + r() * 5) { const y = 196 + r() * 12; g.beginPath(); g.arc(x, y, 7, 0, TAU); g.fill(); g.fillRect(x - 9, y + 4, 18, 60); g.beginPath(); g.ellipse(x, y - 5, 9, 5.5, 0, 0, TAU); g.fill(); }
-  for (const tx of [70, 210, 430, 580]) { g.fillStyle = '#0a0810'; g.fillRect(tx - 1.5, 150, 3, 70); g.fillStyle = '#ffb347'; g.beginPath(); g.moveTo(tx - 6, 152); g.quadraticCurveTo(tx, 124, tx + 2, 134); g.quadraticCurveTo(tx + 8, 142, tx + 6, 152); g.fill(); g.fillStyle = '#fff1b8'; g.beginPath(); g.arc(tx, 148, 3, 0, TAU); g.fill(); }
-  gr = g.createRadialGradient(320, 300, 20, 320, 300, 330); gr.addColorStop(0, '#c98a4a'); gr.addColorStop(.7, '#7a4a2a'); gr.addColorStop(1, '#2a1812'); g.fillStyle = gr; g.beginPath(); g.ellipse(320, 312, 350, 84, 0, 0, TAU); g.fill();
+  for (const [y0, sz, col, al] of [[196, 6.4, '#090716', .5], [214, 8.6, '#050409', .8]]) for (let x = -8; x < W + 12; x += sz * 1.9 + r() * 4) { const y = y0 + r() * 9; g.fillStyle = col; g.fillRect(x - sz * 1.35, y + sz * .6, sz * 2.7, 90); g.beginPath(); g.arc(x, y, sz, 0, TAU); g.fill(); g.beginPath(); g.ellipse(x, y - sz * .6, sz * 1.25, sz * .78, 0, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(255,150,60,' + al + ')'; g.lineWidth = 1.1; g.beginPath(); g.ellipse(x, y - sz * .6, sz * 1.25, sz * .78, 0, -160 * D, -20 * D); g.stroke(); }
+  /* the pit: tilled earth, bright where the torches reach */
+  let gr = g.createRadialGradient(330, 300, 20, 330, 316, 360); gr.addColorStop(0, '#e0a058'); gr.addColorStop(.45, '#a8663a'); gr.addColorStop(.8, '#4a2620'); gr.addColorStop(1, '#120a10'); g.fillStyle = gr; g.beginPath(); g.ellipse(330, 322, 372, 86, 0, 0, TAU); g.fill();
+  g.strokeStyle = 'rgba(40,16,10,.22)'; g.lineWidth = 1; for (let i = 0; i < 7; i++) { g.beginPath(); g.ellipse(330, 322, 120 + i * 38, 22 + i * 9, 0, 0, TAU); g.stroke(); }
+  g.save(); g.globalCompositeOperation = 'lighter'; g.translate(330, 300); g.scale(1, .3); puff(g, 0, 0, 250, '#ff9a40', .3); g.restore();
 }
-function dhol(g, x, y, s, f) { g.save(); g.translate(x, y); g.rotate(-12 * D * f); g.fillStyle = '#5a2a12'; g.beginPath(); g.ellipse(0, 0, .34 * s, .2 * s, 0, 0, TAU); g.fill(); g.strokeStyle = C.sarson; g.lineWidth = 1.2; for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(i * .08 * s, -.19 * s); g.lineTo((i + .5) * .08 * s, .19 * s); g.stroke(); } g.fillStyle = C.bone; g.beginPath(); g.ellipse(.33 * s * f, 0, .05 * s, .19 * s, 0, 0, TAU); g.fill(); g.restore(); }
+function akharaFront(g, W, H, o) {
+  o = o || {}; const t = o.t || 0;
+  /* a banyan frames the left edge: trunk, hanging roots, lanterns */
+  g.save(); g.fillStyle = '#04030a'; g.strokeStyle = '#04030a'; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(-10, 360); g.quadraticCurveTo(22, 250, 8, 120); g.lineTo(58, 96); g.quadraticCurveTo(50, 240, 78, 360); g.fill();
+  g.lineWidth = 15; g.beginPath(); g.moveTo(34, 120); g.quadraticCurveTo(130, 60, 268, 84); g.stroke(); g.lineWidth = 8; g.beginPath(); g.moveTo(150, 72); g.quadraticCurveTo(220, 36, 330, 46); g.stroke();
+  const r = rng(52); for (let i = 0; i < 60; i++) { const x = -20 + r() * 380, y = -12 + r() * 92 * (1 - x / 520); g.beginPath(); g.ellipse(x, y, 22 + r() * 26, 12 + r() * 12, 0, 0, TAU); g.fill(); }
+  g.lineWidth = 1.1; for (let i = 0; i < 16; i++) { const x = 66 + r() * 210, y0 = 82 - (x - 66) * .02, l = 22 + r() * 70, sw = Math.sin(t * .9 + i) * 2.5; g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x + sw * .5, y0 + l * .5, x + sw, y0 + l); g.stroke(); }
+  g.restore();
+  g.save(); for (const [lx, ll, i] of [[108, 50, 0], [182, 72, 1], [246, 42, 2]]) { const sw = Math.sin(t * 1.1 + i * 2) * 3, x = lx + sw, y = 84 + ll; g.strokeStyle = '#04030a'; g.lineWidth = 1; g.beginPath(); g.moveTo(lx, 80); g.lineTo(x, y - 6); g.stroke(); g.globalCompositeOperation = 'lighter'; puff(g, x, y, 46, '#ff8c2a', .42); puff(g, x, y, 12, '#ffe0a0', .9); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#ffe9b0'; g.fillRect(x - 3, y - 5, 6, 9); g.fillStyle = '#04030a'; g.fillRect(x - 4, y - 7, 8, 2); g.fillRect(x - 4, y + 4, 8, 1.6); } g.restore();
+  g.save(); g.globalCompositeOperation = 'lighter'; const r2 = rng(66);
+  for (let i = 0; i < 40; i++) { const x = (r2() * W + t * 5 * (.3 + r2())) % W, y = 120 + r2() * 220 - ((t * 6 * (.2 + r2())) % 40), a = (.2 + .5 * r2()) * (.5 + .5 * Math.sin(t * 2 + i * 1.9)); g.globalAlpha = a; g.fillStyle = i % 5 ? '#ffb060' : '#d8ff9a'; g.beginPath(); g.arc(x, y, .7 + r2() * 1.3, 0, TAU); g.fill(); }
+  g.restore();
+  const hz = g.createLinearGradient(0, 170, 0, 260); hz.addColorStop(0, 'rgba(255,140,60,0)'); hz.addColorStop(.5, 'rgba(255,140,60,.09)'); hz.addColorStop(1, 'rgba(255,140,60,0)'); g.fillStyle = hz; g.fillRect(-60, 170, W + 120, 90);
+  const vg = g.createRadialGradient(330, 220, 160, 330, 220, 440); vg.addColorStop(0, 'rgba(2,2,10,0)'); vg.addColorStop(1, 'rgba(2,2,10,.72)'); g.fillStyle = vg; g.fillRect(-60, -60, W + 120, H + 120);
+}
+function dhol(g, x, y, s, f) { g.save(); g.translate(x, y); g.rotate(-12 * D * f); g.fillStyle = '#6a2f12'; g.beginPath(); g.ellipse(0, 0, .34 * s, .2 * s, 0, 0, TAU); g.fill(); g.strokeStyle = C.sarson; g.lineWidth = 1.2; for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(i * .08 * s, -.19 * s); g.lineTo((i + .5) * .08 * s, .19 * s); g.stroke(); } g.fillStyle = '#ffe2b0'; g.beginPath(); g.ellipse(.33 * s * f, 0, .05 * s, .19 * s, 0, 0, TAU); g.fill(); g.restore(); }
+const dressed = (T, who) => who === 'hero'
+  ? { ink:T.skin, kurta:T.kurta, cloth:T.lacha, turban:C.lal, steel:T.steel, hem:C.sarson, scarf:C.sarson }
+  : { ink:T.skin, kurta:T.skin, cloth:T.shadow, turban:C.mor, steel:T.steel, scarf:'#0f5f5c' };
 
 /* ---------- the duel shot used by several panels and the animatic ---------- */
 function duel(g, W, H, o) {
-  const inv = o.inv, gy = 318;
-  const hero = Object.assign({ x:262, ground:gy, s:66, face:1, pose:POSE.guard, weapon:'gandasa', turban:inv ? C.ink : C.lal, steel:inv ? C.ink : C.bone, hem:inv ? null : C.sarson, cloth:inv ? C.ink : '#1a1626' }, o.hero || {});
-  const riv = Object.assign({ x:392, ground:gy, s:68, face:-1, pose:POSE.guard, weapon:'gandasa', turban:inv ? C.ink : C.mor, steel:inv ? C.ink : C.bone, cloth:inv ? C.ink : '#1c1410' }, o.rival || {});
+  const inv = o.inv, gy = 318, drained = o.tone === 'ochre', base = drained ? 'dusk' : (o.tone || 'dusk'), T0 = TONE[base], sun = [T0.sun[0] * 640, (1 - T0.sun[1]) * 360];
+  const T = drained ? Object.assign({}, T0, { skin:'#0e0707', kurta:'#160b08', lacha:'#0e0707', shadow:'#140a06', rim:'#fbe9c0', steel:'#f6e8c6' }) : T0;
+  const flat = { ink:C.ink, kurta:C.ink, cloth:C.ink, turban:C.ink, steel:C.ink, hem:null, scarf:null };
+  const hero = Object.assign({ x:262, ground:gy, s:66, face:1, pose:POSE.guard, weapon:'gandasa', wind:o.wind }, inv ? flat : dressed(T, 'hero'), o.hero || {});
+  const riv = Object.assign({ x:392, ground:gy, s:68, face:-1, pose:POSE.guard, weapon:'gandasa', wind:o.wind }, inv ? flat : dressed(T, 'rival'), o.rival || {});
   const dry = fig(g, Object.assign({}, hero, { dry:true })), hit = dry.W ? [dry.W.tip[0] - dry.W.dir[0] * hero.s * .2, dry.W.tip[1] - dry.W.dir[1] * hero.s * .2] : [380, 250];
-  if (inv) { g.fillStyle = C.bone; g.fillRect(0, 0, W, H); rays(g, hit[0], hit[1], W, H, 4, C.ink, 60, 70); g.fillStyle = C.ink; g.fillRect(0, gy, W, H - gy); }
-  else field(g, W, H, o.tone || 'dusk', 7);
-  if (!inv) { g.fillStyle = 'rgba(0,0,0,.35)'; for (const c of [hero, riv]) { g.beginPath(); g.ellipse(c.x, gy + 2, c.s * .5, 5, 0, 0, TAU); g.fill(); } }
-  if (o.ghost) { g.save(); g.globalAlpha = .28; fig(g, Object.assign({}, hero, o.ghost, { ink:C.bone, cloth:C.bone, turban:C.bone, hem:null })); g.restore(); }
-  if (o.rival && o.rival.rot) figRot(g, riv, o.rival.rot, riv.x, gy); else fig(g, riv);
+  if (inv) { g.fillStyle = C.bone; g.fillRect(-60, -60, W + 120, H + 120); rays(g, hit[0], hit[1], W, H, 4, C.ink, 60, 70); g.fillStyle = C.ink; g.fillRect(-60, gy, W + 120, H - gy + 60); }
+  else { field(g, W, H, base, o); if (drained) drain(g, W, H); }
+  const put = a => inv ? (a.rot ? figRot(g, a, a.rot, a.x, a.ground) : fig(g, a)) : actor(g, a, T, sun);
+  if (o.ghost) { g.save(); g.globalAlpha = .28; fig(g, Object.assign({}, hero, o.ghost, { ink:C.bone, kurta:C.bone, cloth:C.bone, turban:C.bone, hem:null })); g.restore(); }
+  put(riv);
   if (o.smear) {                       /* the blade drawn as the path it travelled */
     const a = o.smear[0], b = o.smear[1], n = 14, outer = [], inner = [];
     for (let i = 0; i <= n; i++) { const r = fig(g, Object.assign({}, hero, { pose:lerpPose(a, b, i / n), dry:true })); outer.push(r.W.tip); inner.push([r.W.tip[0] - r.W.dir[0] * hero.s * .55, r.W.tip[1] - r.W.dir[1] * hero.s * .55]); }
-    for (let i = 0; i < n; i++) { g.fillStyle = inv ? C.ink : C.bone; g.globalAlpha = .08 + .8 * Math.pow(i / n, 2); g.beginPath(); g.moveTo(outer[i][0], outer[i][1]); g.lineTo(outer[i + 1][0], outer[i + 1][1]); g.lineTo(inner[i + 1][0], inner[i + 1][1]); g.lineTo(inner[i][0], inner[i][1]); g.fill(); } g.globalAlpha = 1;
+    g.save(); if (!inv) g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < n; i++) { g.fillStyle = inv ? C.ink : '#ffe9c0'; g.globalAlpha = .06 + .8 * Math.pow(i / n, 2); g.beginPath(); g.moveTo(outer[i][0], outer[i][1]); g.lineTo(outer[i + 1][0], outer[i + 1][1]); g.lineTo(inner[i + 1][0], inner[i + 1][1]); g.lineTo(inner[i][0], inner[i][1]); g.fill(); } g.restore();
   }
-  const h = fig(g, hero);
-  if (o.sparks) { const r = rng(9), c = hit; g.save(); g.strokeStyle = C.sarson; g.lineCap = 'round'; for (let i = 0; i < 16; i++) { const a = r() * TAU, d0 = 6 + r() * 8, d1 = d0 + 8 + r() * 26; g.lineWidth = 1 + r() * 2; g.beginPath(); g.moveTo(c[0] + Math.cos(a) * d0, c[1] + Math.sin(a) * d0); g.lineTo(c[0] + Math.cos(a) * d1, c[1] + Math.sin(a) * d1); g.stroke(); } g.fillStyle = '#fff'; g.beginPath(); g.arc(c[0], c[1], 7, 0, TAU); g.fill(); g.restore(); }
-  if (o.dust) for (const d of o.dust) puff(g, d[0], d[1], d[2], inv ? '#000' : '#d8b98a', d[3] || .5);
+  const h = put(hero);
+  if (o.sparks) { const r = rng(9), c = hit; g.save(); g.globalCompositeOperation = 'lighter'; puff(g, c[0], c[1], 60, '#ffb040', .7); g.strokeStyle = '#ffe08a'; g.lineCap = 'round'; for (let i = 0; i < 18; i++) { const a = r() * TAU, d0 = 6 + r() * 8, d1 = d0 + 8 + r() * 30; g.lineWidth = 1 + r() * 2; g.beginPath(); g.moveTo(c[0] + Math.cos(a) * d0, c[1] + Math.sin(a) * d0); g.lineTo(c[0] + Math.cos(a) * d1, c[1] + Math.sin(a) * d1); g.stroke(); } g.fillStyle = '#fff'; g.beginPath(); g.arc(c[0], c[1], 7, 0, TAU); g.fill(); g.restore(); }
+  if (o.dust) for (const d of o.dust) puff(g, d[0], d[1], d[2], inv ? '#000' : T.mote, d[3] || .5);
+  if (!inv) fieldFront(g, W, H, base, o);
   return h;
 }
 function cam(g, W, H, z, cx, cy, sh) { g.translate(W / 2 + (sh ? sh[0] : 0), H / 2 + (sh ? sh[1] : 0)); if (sh && sh[2]) g.rotate(sh[2] * D); g.scale(z, z); g.translate(-cx, -cy); }
+
+/* ---------- three finished frames, one per colour script ---------- */
+const LOOK = {
+  dusk(g, W, H, t, live) {
+    const T = TONE.dusk, sun = [T.sun[0] * 640, (1 - T.sun[1]) * 360], w = 1 + .35 * Math.sin(t * 2.3);
+    field(g, W, H, 'dusk', { t, live });
+    actor(g, Object.assign({ x:148, ground:306, s:48, face:1, pose:POSE.shoulder, weapon:'gandasa', wind:w }, dressed(T, 'hero')), T, sun);
+    actor(g, Object.assign({ x:506, ground:298, s:41, face:-1, pose:POSE.plant, weapon:'gandasa', wind:.7 + .3 * Math.sin(t * 2.9 + 1) }, dressed(T, 'rival')), T, sun);
+    fieldFront(g, W, H, 'dusk', { t });
+  },
+  dawn(g, W, H, t, live) {
+    g.save(); cam(g, W, H, 1.3, 330, 222);
+    duel(g, W, H, { tone:'dawn', t, live, wind:1 + .35 * Math.sin(t * 2.3), hero:{ pose:POSE.guard, x:246 }, rival:{ pose:POSE.guard, x:410 } });
+    g.restore();
+  },
+  night(g, W, H, t, live) {
+    const T = TONE.night, fire = [330, 150];
+    akhara(g, W, H, { t, live });
+    actor(g, { x:122, ground:310, s:50, face:1, pose:POSE.drum, ink:T.skin, kurta:T.kurta, cloth:T.lacha, turban:C.sarson }, T, fire); dhol(g, 142, 272, 50, 1);
+    g.save(); g.strokeStyle = C.sarson; g.lineWidth = 1.4; for (const R of [34, 50, 66]) { g.globalAlpha = (1 - R / 90) * (.6 + .4 * Math.sin(t * 8 - R * .2)); g.beginPath(); g.arc(160, 270, R, -40 * D, 40 * D); g.stroke(); } g.restore();
+    actor(g, Object.assign({ x:278, ground:320, s:60, face:1, pose:POSE.kushti, wind:.8 }, dressed(T, 'hero')), T, fire);
+    actor(g, { x:446, ground:324, s:98, face:-1, pose:POSE.bossUp, weapon:'gada', bulk:1.45, bare:true, bareHead:true, ink:'#120a0c', kurta:'#120a0c', wood:'#120a0c', rimW:2 }, T, fire);
+    akharaFront(g, W, H, { t });
+  }
+};
 
 /* ---------- posters ---------- */
 function poster(g, W, H, kind, t) {
@@ -774,14 +1059,7 @@ function poster(g, W, H, kind, t) {
 
 /* ---------- scenes ---------- */
 const S = {
-  a1(g, W, H) {
-    field(g, W, H, 'dusk', 7); windLines(g, W, 3, '#fff3c9');
-    g.strokeStyle = C.ink; g.lineWidth = 1.2; for (const [x, y] of [[300, 70], [322, 60], [344, 74], [120, 96]]) { g.beginPath(); g.moveTo(x - 6, y); g.quadraticCurveTo(x - 3, y - 5, x, y); g.quadraticCurveTo(x + 3, y - 5, x + 6, y); g.stroke(); }
-    fig(g, { x:120, ground:300, s:46, face:1, pose:POSE.shoulder, weapon:'gandasa', turban:C.lal, steel:C.bone, hem:C.sarson });
-    fig(g, { x:520, ground:292, s:40, face:-1, pose:POSE.plant, weapon:'gandasa', turban:C.mor, steel:C.bone });
-    g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(160, 302, 60, 4, 0, 0, TAU); g.fill();
-    bars(g, W, H, .07); grain(g, W, H, 1, 1100);
-  },
+  a1(g, W, H) { LOOK.dusk(g, W, H, 40, false); bars(g, W, H, .07); grain(g, W, H, 1, 700); },
   a2(g, W, H) {
     g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
     const y0 = 122, y1 = 238;
@@ -832,13 +1110,13 @@ const S = {
   h5(g, W, H) { cam(g, W, H, 1.2, 330, 222); duel(g, 640, 360, { hero:{ pose:POSE.follow }, rival:{ pose:POSE.broken, x:430, face:-1 }, dust:[[410, 312, 34, .55], [448, 306, 26, .45], [300, 314, 22, .4]] }); },
 
   b1(g, W, H) {
-    const h = duel(g, W, H, { tone:'ochre', hero:{ pose:POSE.guard, x:236, turban:C.lal }, rival:{ pose:POSE.broken, x:400, turban:C.ink } });
+    duel(g, W, H, { tone:'ochre', noFore:true, hero:{ pose:POSE.guard, x:236 }, rival:{ pose:POSE.broken, x:400, turban:'#160b08' } });
     const r = rng(17); g.save(); g.strokeStyle = C.lal; g.lineWidth = 4; g.lineCap = 'round';
     for (let i = 0; i < 9; i++) { const a0 = i * 40 * D + r() * .2, a1 = a0 + (18 + r() * 14) * D, R = 66 + r() * 16; g.beginPath(); g.arc(398, 262, R, a0, a1); g.stroke(); }
     g.restore();
     g.fillStyle = C.ink; g.fillRect(292, 80, 40, 36); g.fillStyle = C.bone; g.font = '500 20px ' + MONO; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('K', 312, 99);
     g.strokeStyle = C.bone; g.lineWidth = 2; g.strokeRect(292, 80, 40, 36);
-    bars(g, W, H, .07); grain(g, W, H, 4, 1100);
+    bars(g, W, H, .07); grain(g, W, H, 4, 700);
   },
   b2(g, W, H) { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); cue(g, 596, 40); grain(g, W, H, 5, 500); },
   b3(g, W, H, t) {
@@ -852,23 +1130,16 @@ const S = {
   b5(g, W, H) { poster(g, W, H, 'kushti', 1); },
   b6(g, W, H, t) {
     duel(g, W, H, { tone:'dawn', hero:{ pose:POSE.shoulder, x:250 }, rival:{ pose:POSE.recoil, x:430, rot:84, face:-1, weapon:null }, dust:[[430, 310, 70, .6], [500, 304, 52, .5], [372, 314, 40, .45]] });
-    const gr = g.createRadialGradient(320, 180, 120, 320, 180, 420); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,.4)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    grain(g, W, H, 7, 1000);
+    grain(g, W, H, 7, 700);
   },
-  c1(g, W, H) {
-    akhara(g, W, H);
-    const d = fig(g, { x:66, ground:306, s:50, face:1, pose:POSE.drum, turban:C.sarson }); dhol(g, 86, 268, 50, 1);
-    g.strokeStyle = C.sarson; g.lineWidth = 1.5; for (const R of [34, 50, 66]) { g.globalAlpha = 1 - R / 90; g.beginPath(); g.arc(104, 266, R, -40 * D, 40 * D); g.stroke(); } g.globalAlpha = 1;
-    fig(g, { x:250, ground:318, s:60, face:1, pose:POSE.kushti, turban:C.lal, hem:C.sarson, cloth:'#1a1626' });
-    fig(g, { x:430, ground:322, s:98, face:-1, pose:POSE.bossUp, weapon:'gada', bulk:1.45, bare:true, bareHead:true, ink:'#0c0808', wood:'#0c0808' });
-    grain(g, W, H, 8, 1100);
-  },
+  c1(g, W, H) { LOOK.night(g, W, H, 40, false); grain(g, W, H, 8, 700); },
   c2(g, W, H) {
-    g.save(); cam(g, W, H, 1.08, 320, 214); akhara(g, 640, 360);
-    brush(g, qpts([190, 330], [230, 60], [500, 170], 40), 26, 'rgba(240,230,210,.8)', 23, 1);
-    const hero = fig(g, { x:310, ground:330, s:84, face:1, pose:POSE.lift, turban:C.lal, hem:C.sarson, cloth:'#1a1626' });
-    figRot(g, { x:348, ground:hero.HF[1] + 14, s:96, face:1, pose:POSE.limp, bulk:1.4, bare:true, bareHead:true, ink:'#0c0808' }, -96, 348, hero.HF[1] - 34);
-    g.restore(); grain(g, W, H, 9, 1000);
+    const T = TONE.night, fire = [330, 150];
+    g.save(); cam(g, W, H, 1.08, 320, 214); akhara(g, 640, 360, { t:40 });
+    g.save(); g.globalCompositeOperation = 'lighter'; brush(g, qpts([190, 330], [230, 60], [500, 170], 40), 26, 'rgba(255,220,170,.55)', 23, 1); g.restore();
+    const hero = actor(g, Object.assign({ x:310, ground:330, s:84, face:1, pose:POSE.lift, wind:.6 }, dressed(T, 'hero')), T, fire);
+    actor(g, { x:348, ground:hero.HF[1] + 14, s:96, face:1, pose:POSE.limp, bulk:1.4, bare:true, bareHead:true, ink:'#120a0c', kurta:'#120a0c', rot:-96, pivotY:hero.HF[1] - 34, noShadow:true, rimW:2 }, T, [330, 330]);
+    akharaFront(g, 640, 360, { t:40 }); g.restore(); grain(g, W, H, 9, 700);
   },
   c3(g, W, H) {
     g.fillStyle = '#e9dcb8'; g.fillRect(0, 0, W, H);
@@ -887,8 +1158,8 @@ const DUR = 6.0;
 const BEATS = [[0, 'Dum is broken. The swing is charged.'], [.72, 'Swing. Two frames of smear.'], [.84, 'Impact frame.'], [.96, 'Cut to black. Silence.'], [1.3, 'One brush stroke, along the path of the blade.'], [2.15, 'The painting. One bass hit.'], [2.6, 'The word lands.'], [4.5, 'Back to the field. The dhol returns.']];
 function anim(g, W, H, t) {
   g.save();
-  if (t < .72) { const k = ease(clamp(t / .5, 0, 1)), z = 1.05 + .06 * (t / .72); cam(g, W, H, z, 330, 200); duel(g, W, H, { tone:'ochre', hero:{ pose:lerpPose(POSE.guard, POSE.windup, k), x:262 }, rival:{ pose:POSE.broken, x:392, turban:C.ink } }); }
-  else if (t < .84) { const k = clamp((t - .72) / .12, 0, 1), p = lerpPose(POSE.windup, POSE.contact, k); cam(g, W, H, 1.14, 330, 200); duel(g, W, H, { tone:'ochre', hero:{ pose:p, x:262 }, rival:{ pose:POSE.broken, x:392, turban:C.ink }, smear:[POSE.windup, p] }); }
+  if (t < .72) { const k = ease(clamp(t / .5, 0, 1)), z = 1.05 + .06 * (t / .72); cam(g, W, H, z, 330, 200); duel(g, W, H, { tone:'ochre', noFore:true, hero:{ pose:lerpPose(POSE.guard, POSE.windup, k), x:262 }, rival:{ pose:POSE.broken, x:392, turban:'#160b08' } }); }
+  else if (t < .84) { const k = clamp((t - .72) / .12, 0, 1), p = lerpPose(POSE.windup, POSE.contact, k); cam(g, W, H, 1.14, 330, 200); duel(g, W, H, { tone:'ochre', noFore:true, hero:{ pose:p, x:262 }, rival:{ pose:POSE.broken, x:392, turban:'#160b08' }, smear:[POSE.windup, p] }); }
   else if (t < .96) { cam(g, W, H, 1.2, 330, 205, [6, -4, -1.5]); duel(g, W, H, { inv:true, hero:{ pose:POSE.contact, x:262 }, rival:{ pose:POSE.recoil, x:398 } }); }
   else if (t < 1.3) { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); cue(g, 596, 40); }
   else if (t < 2.1) { S.b3(g, W, H, ease(clamp((t - 1.3) / .75, .02, 1))); }
@@ -900,6 +1171,7 @@ function anim(g, W, H, t) {
   if (t < .96 || t >= 4.5) bars(g, W, H, .07);
 }
 S.anim = (g, W, H) => anim(g, W, H, 3.6);
+let lookTone = 'dusk';
 
 /* synthesised placeholder sound, started only from the Play click */
 let AC = null, muted = false;
@@ -925,11 +1197,11 @@ function sound() {
 
 /* ---------- mount ---------- */
 function paint(c, t) {
-  const W = +c.dataset.w || 640, H = +c.dataset.h || 360, k = 2;
+  const W = +c.dataset.w || 640, H = +c.dataset.h || 360, k = +c.dataset.k || 2;
   if (c.width !== W * k) { c.width = W * k; c.height = H * k; }
   const g = c.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
   g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip();
-  try { if (c.dataset.scene === 'anim' && t != null) anim(g, W, H, t); else S[c.dataset.scene](g, W, H); } catch (e) { console.error(c.dataset.scene, e); }
+  try { const sc = c.dataset.scene; if (sc === 'look') LOOK[lookTone](g, W, H, t == null ? 40 : t, t != null); else if (sc === 'anim' && t != null) anim(g, W, H, t); else S[sc](g, W, H); } catch (e) { console.error(c.dataset.scene, e); }
   g.restore();
 }
 const all = [...document.querySelectorAll('canvas[data-scene]')];
@@ -953,7 +1225,27 @@ playBtn.addEventListener('click', () => {
   raf = requestAnimationFrame(step);
 });
 muteBtn.addEventListener('click', () => { muted = !muted; muteBtn.textContent = muted ? 'Sound is off' : 'Sound is on'; muteBtn.setAttribute('aria-pressed', String(muted)); });
-window.__lalkara = { paint, stage };
+/* the look test runs only while it is on screen, and holds still if the viewer prefers reduced motion */
+const lookC = document.getElementById('lookcanvas'), stillBtn = document.getElementById('still'), lookCap = document.getElementById('lookcap');
+const CAPS = { dusk:'Dusk. The sun is on the horizon behind both men, so each gets a rim of light and a long shadow toward the camera.',
+  night:'Night. The moon lights the cloud, the torches light the crowd, and the drummer stands in the scene.',
+  dawn:'Dawn. The closer camera used in a duel. Cloth and crop move with the wind.' };
+let lookOn = false, lookStill = matchMedia('(prefers-reduced-motion: reduce)').matches, lookRaf = 0;
+let lookLast = 0, lookSlow = 0;
+const setStill = v => { lookStill = v; stillBtn.textContent = v ? 'Play motion' : 'Pause motion'; stillBtn.setAttribute('aria-pressed', String(v)); };
+/* slow machine: first halve the resolution, then hold the frame still */
+const lookStep = now => { lookRaf = 0; if (!lookOn || lookStill) return;
+  if (now - lookLast > 30) { lookLast = now; const t0 = performance.now(); paint(lookC, 40 + now / 1000); const cost = performance.now() - t0;
+    lookSlow = cost > 45 ? lookSlow + 1 : Math.max(0, lookSlow - 1);
+    if (lookSlow === 4 && lookC.dataset.k !== '1') { lookC.dataset.k = '1'; }
+    if (lookSlow >= 10) { lookSlow = 0; setStill(true); delete lookC.dataset.k; paint(lookC); lookCap.textContent = 'Motion paused because this device is drawing slowly. Press Play motion to try again.'; return; } }
+  lookRaf = requestAnimationFrame(lookStep); };
+const lookKick = () => { if (lookOn && !lookStill && !lookRaf) lookRaf = requestAnimationFrame(lookStep); };
+setStill(lookStill);
+stillBtn.addEventListener('click', () => { setStill(!lookStill); lookSlow = 0; if (!lookStill) lookCap.textContent = CAPS[lookTone]; lookKick(); });
+document.querySelectorAll('.lookbox button[data-tone]').forEach(b => b.addEventListener('click', () => { lookTone = b.dataset.tone; document.querySelectorAll('.lookbox button[data-tone]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); lookCap.textContent = CAPS[lookTone]; paint(lookC); lookKick(); }));
+if ('IntersectionObserver' in window) new IntersectionObserver(es => { lookOn = es[0].isIntersecting; lookKick(); }, { threshold:.05 }).observe(lookC); else { lookOn = true; lookKick(); }
+window.__lalkara = { paint, stage, setTone:t => { lookTone = t; paint(lookC); } };
 })();
 </script>
 </body>
