@@ -233,8 +233,8 @@ footer{padding:40px 0 60px;color:var(--dust);font-size:.9rem;border-top:1px soli
       <li><b>Clouds are lit volumes</b>The light is placed first. Each cloud is shaded by how much cloud sits between it and the light, then settled into a few bands with a dark base and a bright edge.</li>
       <li><b>Trees are built in clumps</b>A tree is grown branch by branch. Every leaf clump gets a shadow mass, a body and light on the side that faces the sun, and near clumps overlap far ones.</li>
       <li><b>Land is a real plane</b>Fields, rivers, canals and roads are laid out on a ground plane and seen from a hill, so they narrow correctly toward the horizon.</li>
-      <li><b>A brush filter goes over everything</b>A Kuwahara filter flattens fine detail into brush-sized patches and keeps edges sharp. It is the step that makes shapes read as paint.</li>
-      <li><b>Light is added last</b>Bloom around bright areas, shafts of light from the sun or moon that trees and clouds block, a slight grade and paper grain.</li>
+      <li><b>Fighters get the same three tones</b>Each fighter is drawn over a moving skeleton as cloth, skin and steel: turban and tail, kurta and sash, a bordered lacha, a face in profile. Every part has shadow, body and a lit edge facing the scene's light.</li>
+      <li><b>A brush filter and light go on last</b>A Kuwahara filter flattens fine detail into brush-sized patches and keeps edges sharp. Then bloom, shafts of light that trees and clouds block, a slight grade and paper grain.</li>
     </ol>
     <p class="note">These steps follow published practice: descriptions of Kazuo Oga's base coat and opaque overpainting at Studio Ghibli, illustrators' guides to shading clouds as volumes from a chosen light, and the Kuwahara painterly filter with polynomial weights (Kyprianidis and others, 2010) as used in browser shaders. The plan draws on search summaries of these sources, not the full articles. They are listed under Sources.</p>
 
@@ -677,8 +677,101 @@ function lerpPose(a, b, t) {
     hB:(Array.isArray(a.hB) && Array.isArray(b.hB)) ? n(a.hB, b.hB) : b.hB };
 }
 
+/* ---------- the painted fighter: same skeleton, drawn as cloth, skin and steel in three tones ---------- */
+/* shadow, body and light on one shape: the light band hugs the edge that faces the light, the shadow fills the far side */
+function celFill(g, path, t3, L, d2, d3) { g.save(); g.clip(path); g.fillStyle = t3[2]; g.fill(path);
+  g.save(); g.translate(-L[0] * d2, -L[1] * d2); g.fillStyle = t3[1]; g.fill(path); g.restore();
+  g.translate(-L[0] * d3, -L[1] * d3); g.fillStyle = t3[0]; g.fill(path); g.restore(); }
+const capsule = (a, b, wa, wb) => { const th = Math.atan2(b[1] - a[1], b[0] - a[0]), mx = -Math.sin(th), my = Math.cos(th), p = new Path2D();
+  p.moveTo(a[0] + mx * wa, a[1] + my * wa); p.lineTo(b[0] + mx * wb, b[1] + my * wb); p.arc(b[0], b[1], wb, th + Math.PI / 2, th - Math.PI / 2, true); p.lineTo(a[0] - mx * wa, a[1] - my * wa); p.arc(a[0], a[1], wa, th - Math.PI / 2, th + Math.PI / 2, true); p.closePath(); return p; };
+const isHex = c => /^#[0-9a-f]{6}$/i.test(c || '');
+function figPaint(g, o, J) {
+  const { f, s, b, hip, neck, head, kF, fF, kB, fB, shF, shB, eF, HF, eB, HB, W, sp, hd } = J, L = o.paint.L, rimC = o.paint.rim, wd = o.wind == null ? 1 : o.wind;
+  const T3 = c => isHex(c) ? [shadeHex(c, -.34), c, isHex(rimC) ? hx(c, rimC, .4) : shadeHex(c, .25)] : [c, c, c], dim = t => [t[0], t[0], t[1]];
+  const inkC = o.ink || C.ink, skin = T3(inkC), kur = T3(o.bare ? inkC : (o.kurta || inkC)), lac = T3(o.cloth || inkC), tur = T3(o.turban || C.lal), steel = T3(o.steel || C.bone), wood = T3(o.wood || inkC);
+  const hairC = o.hair || (isHex(inkC) ? shadeHex(inkC, -.62) : inkC), sash = T3(o.sash || o.hem || o.turban || C.lal), shoeT = T3(o.shoe || (isHex(inkC) ? shadeHex(inkC, -.4) : inkC));
+  const n = [-sp[1], sp[0]], fr = [n[0] * f, n[1] * f], at = (p, a, c) => [p[0] + fr[0] * a * s * b + sp[0] * c * s, p[1] + fr[1] * a * s * b + sp[1] * c * s];
+  const hv = [-hd[1] * f, hd[0] * f], hp = (a, c) => [head[0] + hv[0] * a * s + hd[0] * c * s, head[1] + hv[1] * a * s + hd[1] * c * s];
+  const poly = (pts, curved) => { const p = new Path2D(); p.moveTo(pts[0][0], pts[0][1]); if (curved) { for (let i = 1; i < pts.length; i++) { const a = pts[i], c = pts[(i + 1) % pts.length]; p.quadraticCurveTo(a[0], a[1], (a[0] + c[0]) / 2, (a[1] + c[1]) / 2); } } else for (let i = 1; i < pts.length; i++) p.lineTo(pts[i][0], pts[i][1]); p.closePath(); return p; };
+  const cap = (a, c, wa, wb, t3) => celFill(g, capsule(a, c, wa * s * b, wb * s * b), t3, L, Math.min(wa, wb) * s * b * .55, Math.max(wa, wb) * s * b * 1.15);
+  const line = (pts, col, w, al) => { g.save(); g.strokeStyle = col; g.lineWidth = w * s; g.globalAlpha = al == null ? 1 : al; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); if (pts.length === 3) g.quadraticCurveTo(pts[1][0], pts[1][1], pts[2][0], pts[2][1]); else for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.stroke(); g.restore(); };
+  const fist = (p, t3) => celFill(g, capsule(p, [p[0] + .001, p[1]], .056 * s * b, .056 * s * b), t3, L, .02 * s, .07 * s);
+  const shoe = (p, t3) => { const x = p[0], y = p[1], k = f * s, q = new Path2D(); q.moveTo(x - .06 * k, y - .05 * s); q.lineTo(x + .05 * k, y - .055 * s); q.quadraticCurveTo(x + .14 * k, y - .035 * s, x + .185 * k, y - .095 * s); q.quadraticCurveTo(x + .185 * k, y + .0 * s, x + .10 * k, y + .006 * s); q.lineTo(x - .065 * k, y + .006 * s); q.closePath(); celFill(g, q, t3, L, .012 * s, .05 * s); };
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+
+  /* far arm and far leg sit in shade */
+  cap(shB, eB, .066, .056, dim(kur)); cap(eB, HB, .05, .04, dim(skin));
+  cap(hip, kB, .082, .062, dim(skin)); cap(kB, fB, .058, .04, dim(skin)); shoe(fB, dim(shoeT));
+  cap(hip, kF, .086, .064, skin); cap(kF, fF, .06, .042, skin); shoe(fF, shoeT);
+
+  /* the lacha: a wrap from the waist over both legs, with folds and a border */
+  if (!o.bare) {
+    const aF = mix(kF, fF, .76), aB = mix(kB, fB, .76), k = f * s, wF = at(hip, .175, .05), wB = at(hip, -.175, .05);
+    const cF = [kF[0] + .15 * k, kF[1]], cB = [kB[0] - (.15 + .04 * wd) * k, kB[1]], hF2 = [aF[0] + .10 * k, aF[1]], hB2 = [aB[0] - (.11 + .07 * wd) * k, aB[1] - .02 * wd * s];
+    const p = new Path2D(); p.moveTo(wB[0], wB[1]); p.lineTo(wF[0], wF[1]); p.quadraticCurveTo(cF[0], cF[1], hF2[0], hF2[1]);
+    const hm = mix(hF2, hB2, .5); p.quadraticCurveTo(hm[0], hm[1] + .05 * s, hB2[0], hB2[1]); p.quadraticCurveTo(cB[0], cB[1], wB[0], wB[1]); p.closePath();
+    celFill(g, p, lac, L, .03 * s, .2 * s);
+    g.save(); g.clip(p);
+    for (const [u, col, al] of [[.16, lac[0], .9], [.36, lac[0], .7], [.52, lac[2], .55], [.68, lac[0], .8], [.86, lac[0], .6]]) line([mix(wB, wF, u), mix(cB, cF, u + (u - .5) * .1), mix(hB2, hF2, u)], col, .016, al);
+    if (o.hem) { const h1 = [hF2[0], hF2[1] - .035 * s], h2 = [hm[0], hm[1] + .012 * s], h3 = [hB2[0], hB2[1] - .035 * s]; line([h1, h2, h3], o.hem, .062); line([[h1[0], h1[1] - .06 * s], [h2[0], h2[1] - .06 * s], [h3[0], h3[1] - .06 * s]], o.hem, .014, .8); }
+    g.restore();
+  }
+
+  /* the body: a long kurta, or a bare chest for the wrestler */
+  const mid = mix(hip, neck, .55);
+  const torso = o.bare ? poly([at(neck, .04, .0), at(neck, .19, -.06), at(mid, .25, .02), at(hip, .19, .08), at(hip, .16, -.06), at(hip, -.15, -.06), at(hip, -.17, .1), at(mid, -.21, .0), at(neck, -.21, -.05), at(neck, -.07, .02)], true)
+    : poly([at(neck, .04, .0), at(neck, .17, -.06), at(mid, .215, .0), at(hip, .18, .06), at(hip, .2 + .02 * wd, -.31), at(hip, .0, -.335), at(hip, -.17 - .05 * wd, -.3), at(hip, -.165, .06), at(mid, -.18, .0), at(neck, -.19, -.05), at(neck, -.07, .02)], true);
+  celFill(g, torso, kur, L, .04 * s * b, .22 * s * b);
+  if (o.bare) { celFill(g, poly([at(hip, .19, .06), at(hip, .17, -.12), at(hip, -.02, -.2), at(hip, -.17, -.1), at(hip, -.18, .06)], true), lac, L, .02 * s, .16 * s); line([at(mid, .2, .1), at(mid, .1, .0), at(mid, .02, .08)], skin[0], .014, .8); }
+  else { line([at(neck, .07, -.02), at(mid, .13, .0), at(hip, .13, .0)], kur[0], .013, .75); line([at(hip, -.02, -.05), at(hip, -.03, -.3)], kur[0], .012, .6);
+    celFill(g, poly([at(hip, .19, .09), at(hip, .19, -.0), at(hip, -.175, -.0), at(hip, -.175, .09)]), sash, L, .02 * s, .2 * s);
+    celFill(g, poly([at(hip, -.15, .05), at(hip, -.2 - .06 * wd, -.14), at(hip, -.13 - .05 * wd, -.2), at(hip, -.11, .0)], true), sash, L, .015 * s, .06 * s); }
+
+  /* the parna over the shoulder, blown back */
+  if (o.scarf) { const a = [neck[0] - .02 * f * s, neck[1] + .03 * s], k = f * s, sc = T3(o.scarf), p = new Path2D(); p.moveTo(a[0] + .10 * k, a[1] - .035 * s);
+    p.quadraticCurveTo(a[0] - .16 * k, a[1] - .08 * s * wd, a[0] - (.28 + .22 * wd) * k, a[1] + (.12 - .16 * wd) * s); p.lineTo(a[0] - (.25 + .2 * wd) * k, a[1] + (.215 - .16 * wd) * s);
+    p.quadraticCurveTo(a[0] - .13 * k, a[1] + .085 * s, a[0] + .08 * k, a[1] + .075 * s); p.closePath(); celFill(g, p, sc, L, .016 * s, .06 * s);
+    line([[a[0] + .02 * k, a[1] + .02 * s], [a[0] - .15 * k, a[1] + .0 * s], [a[0] - (.26 + .2 * wd) * k, a[1] + (.17 - .16 * wd) * s]], sc[0], .012, .8); }
+
+  /* neck and head in profile */
+  cap(at(neck, .0, -.02), hp(-.01, -.07), .052, .05, skin);
+  const big = b > 1 ? 1.14 : 1, HP = (a, c) => hp(a * big, c * big);
+  celFill(g, poly([HP(-.09, -.07), HP(-.135, .03), HP(-.07, .12), HP(.05, .125), HP(.1, .07), HP(.108, .028), HP(.1, .01), HP(.16, -.03), HP(.112, -.046), HP(.12, -.064), HP(.104, -.078), HP(.108, -.122), HP(.03, -.132), HP(-.03, -.095)], false), skin, L, .022 * s, .13 * s);
+  line([HP(-.012, -.0), HP(-.03, -.025), HP(-.008, -.045)], skin[0], .012, .9);
+  if (o.beard) g.fill((g.fillStyle = hairC, poly([HP(-.02, -.02), HP(.06, -.07), HP(.125, -.07), HP(.13, -.15), HP(.04, -.2), HP(-.03, -.13)], true)));
+  line([HP(.128, -.052), HP(.07, -.098), HP(.0, -.05)], hairC, .03); line([HP(.128, -.052), HP(.15, -.07), HP(.165, -.05)], hairC, .018);
+  line([HP(.05, .04), HP(.108, .02)], hairC, .024); line([HP(.064, .006), HP(.096, .0)], isHex(inkC) ? shadeHex(inkC, -.75) : inkC, .016);
+  if (o.bareHead) g.fill((g.fillStyle = hairC, poly([HP(-.1, -.06), HP(-.15, .04), HP(-.08, .14), HP(.06, .14), HP(.1, .085), HP(.02, .07), HP(-.03, .0)], true)));
+  else {
+    celFill(g, poly([HP(.124, .03), HP(.14, .12), HP(.07, .215), HP(-.07, .225), HP(-.175, .14), HP(-.17, .0), HP(-.1, -.035), HP(-.02, .03)], true), tur, L, .03 * s, .17 * s);
+    const F0 = HP(.1, .055); for (const [e, c, col, al] of [[HP(-.17, .07), HP(-.03, .09), tur[0], .85], [HP(-.14, .16), HP(-.02, .15), tur[0], .7], [HP(-.04, .22), HP(.04, .16), tur[2], .6], [HP(.07, .2), HP(.1, .13), tur[0], .6]]) line([F0, c, e], col, .014, al);
+    celFill(g, poly([HP(-.03, .2), HP(.02, .31), HP(-.05, .325), HP(-.1, .27), HP(-.09, .2)], true), tur, L, .012 * s, .05 * s);
+    const tc = HP(-.13, .06), k = f * s, tl = new Path2D(); tl.moveTo(tc[0], tc[1] - .06 * s);
+    tl.quadraticCurveTo(tc[0] - (.16 + .1 * wd) * k, tc[1] - .12 * s, tc[0] - (.2 + .3 * wd) * k, tc[1] + (.2 - .16 * wd) * s); tl.lineTo(tc[0] - (.13 + .26 * wd) * k, tc[1] + (.3 - .16 * wd) * s);
+    tl.quadraticCurveTo(tc[0] - (.1 + .08 * wd) * k, tc[1] + .06 * s, tc[0], tc[1] + .05 * s); tl.closePath(); celFill(g, tl, tur, L, .014 * s, .07 * s);
+    line([[tc[0] - .02 * k, tc[1]], [tc[0] - (.12 + .1 * wd) * k, tc[1] - .02 * s], [tc[0] - (.17 + .28 * wd) * k, tc[1] + (.25 - .16 * wd) * s]], tur[0], .012, .8); }
+
+  /* the weapon */
+  if (W) { const u = W.dir, e = [-u[1] * f, u[0] * f], pt = (a, c) => [W.tip[0] + u[0] * a * s + e[0] * c * s, W.tip[1] + u[1] * a * s + e[1] * c * s];
+    celFill(g, capsule(W.butt, W.tip, .024 * s, .021 * s), wood, L, .008 * s, .028 * s);
+    const brass = isHex(inkC) ? hx(C.sarson, inkC, .3) : C.sarson;
+    if (o.weapon === 'gandasa') { for (const a of [-.44, -.5, -.9]) line([pt(a, -.03), pt(a, .03)], brass, .022);
+      const bl = new Path2D(), p0 = pt(-.42, 0), p1 = pt(-.39, .13), p2 = pt(-.13, .23), p3 = pt(.08, .075), p4 = pt(.045, 0); bl.moveTo(p0[0], p0[1]); bl.lineTo(p1[0], p1[1]); bl.quadraticCurveTo(p2[0], p2[1], p3[0], p3[1]); bl.lineTo(p4[0], p4[1]); bl.closePath();
+      celFill(g, bl, steel, L, .02 * s, .11 * s); const q1 = pt(-.38, .105), q2 = pt(-.13, .195), q3 = pt(.06, .06);
+      line([q1, q2, q3], isHex(steel[1]) ? shadeHex(steel[1], .5) : steel[1], .02); line([pt(-.4, .025), pt(.03, .02)], steel[0], .014, .8); for (const a of [-.34, -.1]) { g.fillStyle = steel[0]; g.beginPath(); g.arc(...pt(a, .035), .011 * s, 0, TAU); g.fill(); } }
+    else if (o.weapon === 'gada') { const c = pt(-.08, 0); celFill(g, capsule(c, [c[0] + .001, c[1]], .2 * s, .2 * s), wood, L, .05 * s, .24 * s); for (const a of [-.06, .06]) line([pt(-.08 + a, -.19), pt(-.08 + a * 1.4, 0), pt(-.08 + a, .19)], wood[0], .016, .8); celFill(g, capsule(pt(.12, 0), pt(.17, 0), .04 * s, .03 * s), wood, L, .01 * s, .04 * s); line([pt(-.3, -.03), pt(-.3, .03)], brass, .024); }
+    else for (const a of [-.03, -.2, -1.7, -1.87]) line([pt(a, -.03), pt(a, .03)], brass, .022); }
+
+  /* near arm, sleeve rolled to the elbow, a steel kara on the wrist */
+  fist(HB, dim(skin));
+  cap(shF, shF, .082, .082, kur); cap(shF, eF, .072, .062, kur); cap(eF, HF, .052, .042, skin);
+  if (!o.bare) { const c = mix(shF, eF, .88), d = [eF[0] - shF[0], eF[1] - shF[1]], l = Math.hypot(d[0], d[1]) || 1, m = [-d[1] / l * .065 * s * b, d[0] / l * .065 * s * b]; line([[c[0] + m[0], c[1] + m[1]], [c[0] - m[0], c[1] - m[1]]], kur[2], .03); }
+  { const c = mix(eF, HF, .8), d = [HF[0] - eF[0], HF[1] - eF[1]], l = Math.hypot(d[0], d[1]) || 1, m = [-d[1] / l * .046 * s * b, d[0] / l * .046 * s * b]; line([[c[0] + m[0], c[1] + m[1]], [c[0] - m[0], c[1] - m[1]]], isHex(steel[1]) ? steel[2] : C.bone, .018); }
+  fist(HF, skin);
+  g.restore();
+}
 function fig(g, o) {
-  if (o.rim) fig(g, Object.assign({}, o, { rim:null, x:o.x - 2.2 * (o.face || 1), ground:o.ground - 2.2, ink:o.rim, cloth:o.rim, turban:o.rim, steel:o.rim, hem:null, scarf:o.scarf ? o.rim : null }));
+  if (o.rim && !o.paint) fig(g, Object.assign({}, o, { rim:null, x:o.x - 2.2 * (o.face || 1), ground:o.ground - 2.2, ink:o.rim, cloth:o.rim, turban:o.rim, steel:o.rim, hem:null, scarf:o.scarf ? o.rim : null }));
   const P = o.pose, f = o.face || 1, s = o.s, b = o.bulk || 1, gr = o.ground, air = (o.air || 0) * s;
   const ink = o.ink || C.ink, cloth = o.cloth || ink, tcol = o.turban || C.lal;
   const hip = [o.x, gr - P.hip * s - air];
@@ -699,6 +792,7 @@ function fig(g, o) {
   let [eB, HB] = ik(shB, hbT, .31 * s, .29 * s, f);
   const out = { head, neck, hip, HF, HB, W, fF, fB };
   if (o.dry) return out;
+  if (o.paint) { figPaint(g, o, { f, s, b, hip, neck, head, kF, fF, kB, fB, shF, shB, eF, HF, eB, HB, W, sp, hd }); return out; }
 
   g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
   const limb = (a, m, c, w) => { g.strokeStyle = ink; g.lineWidth = w; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(m[0], m[1]); g.lineTo(c[0], c[1]); g.stroke(); };
@@ -992,8 +1086,10 @@ const SCR = [0, 1, 2].map(() => document.createElement('canvas'));
 function actor(g, o, T, sun) {
   const cw = g.canvas.width, ch = g.canvas.height, M = g.getTransform();
   const [A, B, S2] = SCR.map(c => { if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; } const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, cw, ch); return x; });
-  A.setTransform(M); const res = o.rot ? figRot(A, o, o.rot, o.x, o.pivotY == null ? o.ground : o.pivotY) : fig(A, o);
-  const sc = Math.hypot(M.a, M.b), rw = (o.rimW || 1.5) * sc; let vx = o.x - sun[0], vy = (o.ground - o.s) - sun[1]; const l = Math.hypot(vx, vy) || 1; vx /= l; vy /= l;
+  let vx = o.x - sun[0], vy = (o.ground - o.s) - sun[1]; const l = Math.hypot(vx, vy) || 1; vx /= l; vy /= l;
+  const po = Object.assign({}, o, { paint:{ L:[-vx, -vy], rim:T.rim } });
+  A.setTransform(M); const res = o.rot ? figRot(A, po, o.rot, o.x, o.pivotY == null ? o.ground : o.pivotY) : fig(A, po);
+  const sc = Math.hypot(M.a, M.b), rw = (o.rimW || 1.5) * sc;
   B.drawImage(A.canvas, 0, 0); B.globalCompositeOperation = 'source-in'; B.fillStyle = T.rim; B.fillRect(0, 0, cw, ch); B.globalCompositeOperation = 'destination-out'; B.drawImage(A.canvas, vx * rw, vy * rw);
   S2.drawImage(A.canvas, 0, 0); S2.globalCompositeOperation = 'source-in'; S2.fillStyle = T.shadow; S2.fillRect(0, 0, cw, ch);
   const gp = new DOMPoint(o.x, o.ground).matrixTransform(M);
