@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lalkara plan and storyboard</title>
-<meta name="claude:search" content="Design plan and storyboard for Lalkara, a browser duel game that mixes Punjabi gandasa cinema with anime action and modern action RPG combat. It opens with a live animated look test of three scenes, then covers art direction, research on game feel, the combat system, a frame-by-frame anatomy of one hit, illustrated storyboard panels, a playable animatic of the painted finisher, sound and music, story and build milestones. Dark film-poster look with red, mustard and teal.">
+<meta name="claude:search" content="Design plan and storyboard for Lalkara, a browser duel game that mixes Punjabi gandasa cinema with anime action and modern action RPG combat. It opens with a live animated look test of six painted Punjab scenes (gulmohar dusk, moonrise on the Chenab, Milky Way night, Basant noon, the duel camera and the akhara), then covers art direction, research on game feel, the combat system, a frame-by-frame anatomy of one hit, illustrated storyboard panels, a playable animatic of the painted finisher, sound and music, story and build milestones. Dark film-poster look with red, mustard and teal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Nastaliq+Urdu:wght@500;700&family=Rakkas&display=swap" rel="stylesheet">
@@ -210,47 +210,50 @@ footer{padding:40px 0 60px;color:var(--dust);font-size:.9rem;border-top:1px soli
 
 <section id="look">
   <div class="wrap">
-    <div class="reel">Look test · drawn live in your browser</div>
+    <div class="reel">Look test · painted live in your browser</div>
     <h2>Every frame a wallpaper</h2>
-    <p class="col">The bar for the art is one test. Pause the game anywhere, hide the interface, and the frame should be good enough to set as your desktop. The picture below is not an image file. The sky, cloud and light are computed by a shader on your graphics card, and the land, crop and fighters are redrawn over it about thirty times a second. This is the renderer the game will use.</p>
+    <p class="col">The bar for the art is one test. Pause the game anywhere, hide the interface, and the frame should be good enough to set as your desktop. The four worlds below take the painted look of your reference images and set it in Punjab. None of them is an image file. The sky, cloud, moon, stars, mountains and water are painted by a shader on your graphics card, and the trees, land and fighters are drawn over it about thirty times a second. This is the renderer the game will use.</p>
     <div class="lookbox">
       <canvas id="lookcanvas" data-scene="look" aria-label="Live look test of a game scene"></canvas>
       <div class="bar">
-        <button type="button" data-tone="dusk" aria-pressed="true">Dusk · the first lalkara</button>
-        <button type="button" data-tone="night" aria-pressed="false">Night · the akhara</button>
-        <button type="button" data-tone="dawn" aria-pressed="false">Dawn · the last duel</button>
+        <button type="button" data-tone="gul" aria-pressed="true">Gulmohar dusk</button>
+        <button type="button" data-tone="chand" aria-pressed="false">Moonrise on the Chenab</button>
+        <button type="button" data-tone="raat" aria-pressed="false">Milky Way night</button>
+        <button type="button" data-tone="din" aria-pressed="false">Basant noon</button>
+        <button type="button" data-tone="dusk" aria-pressed="false">Duel camera</button>
+        <button type="button" data-tone="night" aria-pressed="false">Akhara</button>
         <button type="button" id="still" class="ghost" aria-pressed="false">Pause motion</button>
-        <span class="cap" id="lookcap">Dusk. The sun is on the horizon behind both men, so each gets a rim of light and a long shadow toward the camera.</span>
+        <span class="cap" id="lookcap"></span>
       </div>
     </div>
 
     <h3>Nine rules that keep it beautiful</h3>
     <ol class="rules">
-      <li><b>Light comes from behind</b>Every arena has one low light behind the fighters: a sun, a moon, a ring of torches. It gives each figure a bright rim, a long shadow and a shape you can read at speed.</li>
-      <li><b>The sky owns the frame</b>The horizon sits in the lower third. Cloud drifts and the light shifts over the length of a duel, so no two fights are lit alike.</li>
-      <li><b>Seven layers of depth</b>Sky, cloud, far haze, land, fighters, out-of-focus foreground, floating particles. Each moves at its own speed when the camera moves.</li>
-      <li><b>Nothing is ever still</b>Crop sways, cloth flutters, smoke rises, pollen drifts, water glitters, birds cross. A paused frame should look like it is about to move.</li>
-      <li><b>Three colours and an accent</b>Each reel has a sky ramp of three colours and one accent, set in the colour script below. Nothing else is allowed in the frame.</li>
-      <li><b>Fighters win the contrast</b>The two fighters are always the darkest or the brightest things on screen. Every frame must still read in black and white.</li>
-      <li><b>Lines lead to the fight</b>Crop rows, the canal, shadows and cloud all converge on the space between the two men.</li>
-      <li><b>A lens, not a screen</b>Bloom around lights, shafts of light through dust, soft focus up close, darkened corners, a little film grain.</li>
+      <li><b>Painted, not shaded</b>Every object gets three flat tones with hard edges: shadow, body and light. Only the sky is allowed a soft gradient. This is what makes a frame read as anime.</li>
+      <li><b>Two colours that fight</b>Each world pairs opposites at full strength: flame red on violet, pink on blue, mustard on sky blue, magenta on black.</li>
+      <li><b>One giant thing in the sky</b>A moon as wide as a village, a tower of cloud, the Milky Way, a snow range. The sky takes two thirds of the frame.</li>
+      <li><b>Small people, big world</b>In the wide shot a fighter is a tenth of the frame tall. The camera pushes in only when blades cross.</li>
+      <li><b>A hero tree</b>Every arena has one: gulmohar, kikar, peepal or banyan. It frames the fight and sheds something into the wind.</li>
+      <li><b>Something is always falling</b>Petals, pollen, fireflies, embers, kite strings. A paused frame should look like it is about to move.</li>
+      <li><b>Water repeats the sky</b>A river, a canal or a flooded field doubles the best part of the picture.</li>
+      <li><b>Fighters win the contrast</b>The two fighters are the darkest or the brightest things on screen, with a rim of light from the low sun or moon behind them.</li>
       <li><b>The interface gets out of the way</b>Meters are thin, sit at the edges and fade when nothing changes. Photo mode ships in the first build: one key hides everything and holds the frame.</li>
     </ol>
 
     <h3>Colour script</h3>
     <div class="scroll">
       <table>
-        <thead><tr><th>Reel</th><th>Light</th><th>Sky ramp</th><th>Accent</th><th>What it should feel like</th></tr></thead>
+        <thead><tr><th>Reel</th><th>World</th><th>Sky ramp</th><th>Accent</th><th>What it should feel like</th></tr></thead>
         <tbody>
-          <tr><td><strong>1 · Mela</strong></td><td>Late afternoon into dusk</td><td><span class="sw"><i style="background:#0d174a"></i><i style="background:#99386a"></i><i style="background:#ff993d"></i></span></td><td>Mustard yellow</td><td>The last warm hour before trouble</td></tr>
-          <tr><td><strong>2 · Vair</strong></td><td>Monsoon night, one lantern</td><td><span class="sw"><i style="background:#070b24"></i><i style="background:#1b4252"></i><i style="background:#5f7f86"></i></span></td><td>Lantern amber</td><td>Wet, close, hard to see</td></tr>
-          <tr><td><strong>3 · Akhara</strong></td><td>Moon and torches</td><td><span class="sw"><i style="background:#02040f"></i><i style="background:#090f30"></i><i style="background:#1f1c40"></i></span></td><td>Fire orange</td><td>A village holding its breath</td></tr>
-          <tr><td><strong>4 · Haveli</strong></td><td>Red moon over tiled courts</td><td><span class="sw"><i style="background:#14060f"></i><i style="background:#6e1a24"></i><i style="background:#c9584a"></i></span></td><td>Peacock teal</td><td>Wealth with blood under it</td></tr>
-          <tr><td><strong>5 · Lalkara</strong></td><td>First light</td><td><span class="sw"><i style="background:#243880"></i><i style="background:#f28f94"></i><i style="background:#ffdb9e"></i></span></td><td>Bone white</td><td>Clean, cold, final</td></tr>
+          <tr><td><strong>1 · Mela</strong></td><td>Basant noon. Mustard, wheat, kites, snow on the far ranges</td><td><span class="sw"><i style="background:#0a45bd"></i><i style="background:#2480ed"></i><i style="background:#c2ebfc"></i></span></td><td>Mustard yellow</td><td>A festival day when nothing bad can happen</td></tr>
+          <tr><td><strong>2 · Vair</strong></td><td>Gulmohar dusk above the river plain</td><td><span class="sw"><i style="background:#0a1445"></i><i style="background:#8a216b"></i><i style="background:#ffc266"></i></span></td><td>Flame red</td><td>Beauty with a threat in it</td></tr>
+          <tr><td><strong>3 · Akhara</strong></td><td>Milky Way night, torches and a banyan</td><td><span class="sw"><i style="background:#02030e"></i><i style="background:#5c2175"></i><i style="background:#fc7599"></i></span></td><td>Torch orange</td><td>A village holding its breath</td></tr>
+          <tr><td><strong>4 · Haveli</strong></td><td>Red moon over tiled courts. Not painted yet</td><td><span class="sw"><i style="background:#14060f"></i><i style="background:#6e1a24"></i><i style="background:#c9584a"></i></span></td><td>Peacock teal</td><td>Wealth with blood under it</td></tr>
+          <tr><td><strong>5 · Lalkara</strong></td><td>Moonrise on the Chenab, a sandbar in the river</td><td><span class="sw"><i style="background:#1733a8"></i><i style="background:#5480ed"></i><i style="background:#fc8fb8"></i></span></td><td>Bone white</td><td>Clean, cold, final</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="note">What code can and cannot do here. Skies, light, weather, land, crowds and full-figure fighters can all reach this standard in code, as the frame above shows. Faces cannot. Close-ups, the title poster and the painted finishers need a human illustrator to be truly anime-grade. That is decision 6 below.</p>
+    <p class="note">What code can and cannot do here. Composition, colour, cloud, water, trees, land and full figures can reach this standard in code, as the frames above show. Hand brushwork cannot, and neither can faces. Close-ups, the title poster and the painted finishers need a human illustrator to be truly anime-grade. That is decision 6 below.</p>
   </div>
 </section>
 
@@ -761,52 +764,79 @@ function bars(g, W, H, k) { g.fillStyle = '#000'; g.fillRect(0, 0, W, H * k); g.
 function cue(g, x, y) { g.save(); g.fillStyle = C.bone; g.globalAlpha = .9; g.beginPath(); g.arc(x, y, 9, 0, TAU); g.fill(); g.globalAlpha = 1; g.strokeStyle = C.ink; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 5, 0, TAU); g.stroke(); g.restore(); }
 function scallop(g, W, y, col, flip) { g.save(); g.fillStyle = col; for (let x = 0; x < W + 20; x += 20) { g.beginPath(); g.arc(x, y, 11, flip ? Math.PI : 0, flip ? TAU : Math.PI); g.fill(); } g.restore(); }
 
-/* ---------- sky: a fragment shader, so clouds and light are computed, not drawn ---------- */
+/* ---------- painted worlds: one fragment shader paints sky, cel-shaded cloud, moon, stars, mountains and water ---------- */
 const HZ = 236;
-const SKY = (() => {
+const PAINT = (() => {
   const cv = document.createElement('canvas'); let gl = null, ok = false; const U = {};
+  const F1 = ['HZ', 'GLOW', 'STARS', 'MW', 'WL', 'SHOOT'], V2 = ['LDIR', 'VP', 'MWP'], V3 = ['S0', 'S1', 'S2', 'S3', 'DC', 'DG', 'CA0', 'CA1', 'CA2', 'CB0', 'CB1', 'CB2', 'M0', 'M1', 'MS', 'WT'], V4 = ['DISC', 'CA', 'CB', 'MT'];
   const FS = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
 precision mediump float;
 #endif
-uniform vec2 R; uniform float T, HZ, STARS, COV, BANK, GLOW, SUNR; uniform vec3 ZEN, MID, HOR, SUNC, CLIT, CSH; uniform vec2 SUN;
+uniform vec2 R, LDIR, VP, MWP; uniform float T, HZ, GLOW, STARS, MW, WL, SHOOT;
+uniform vec3 S0, S1, S2, S3, DC, DG, CA0, CA1, CA2, CB0, CB1, CB2, M0, M1, MS, WT; uniform vec4 DISC, CA, CB, MT;
+float asp;
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), f.x), f.y); }
-float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 6; i++) { s += a * noise(p); p = p * 2.02 + vec2(13.7, 7.1); a *= .5; } return s; }
-void main(){
-  vec2 uv = gl_FragCoord.xy / R; float asp = R.x / R.y;
-  float hc = clamp((uv.y - HZ) / (1. - HZ), 0., 1.);
-  vec3 col = mix(HOR, MID, smoothstep(0., .46, hc)); col = mix(col, ZEN, smoothstep(.3, 1., hc));
-  vec2 p = vec2((uv.x - .5) * asp, uv.y), sp = vec2((SUN.x - .5) * asp, SUN.y); float d = length(p - sp);
-  vec2 sg = floor(gl_FragCoord.xy / 2.);
-  float st = step(.9968, hash(sg)) * (.55 + .45 * sin(T * 2.2 + hash(sg + 3.) * 40.));
-  col += vec3(.85, .92, 1.) * st * STARS * smoothstep(.42, .9, hc);
-  col += SUNC * GLOW * (.75 * exp(-d * 2.4) + .55 * exp(-d * 7.));
-  col = mix(col, vec3(1., .96, .82), smoothstep(SUNR, SUNR - .006, d));
-  float prox = exp(-d * 1.5);
-  /* high cloud on a receding plane */
-  float k = 1. / (hc * 1.15 + .17);
-  vec2 cp = vec2((uv.x - .5) * asp * k, k * 1.35) + vec2(T * .010, 0.);
-  float n = fbm(cp * .85 + 2.), n2 = fbm(cp * .85 + 2. + vec2(0., -.24));
-  float dA = smoothstep(COV, COV + .24, n) * smoothstep(0., .12, hc);
-  float litA = clamp(.5 + (n2 - n) * 3.6, 0., 1.);
-  vec3 cA = mix(CSH, CLIT, litA * (.32 + .68 * prox)) + SUNC * pow(1. - dA, 2.) * prox * .45 * GLOW;
-  col = mix(col, cA, dA * .9);
-  /* towering cloud bank along the horizon */
-  vec2 q = vec2(uv.x * asp * 1.25 + T * .0028, hc * 2.3);
-  float nb = fbm(q + 9.);
-  float edge = nb * 1.32 + .2 * fbm(q * 3.1 + 4.) - hc * 3.0 - .13;
-  float dB = smoothstep(0., .09, edge) * BANK;
-  float litB = clamp(.5 + (fbm(q + 9. + vec2(.07 * sign(sp.x - p.x), .09)) - nb) * 4.2, 0., 1.);
-  vec3 cB = mix(CSH, CLIT, litB * (.34 + .66 * prox)) + SUNC * (1. - smoothstep(0., .22, edge)) * prox * .55 * GLOW;
-  col = mix(col, cB, dB * .96);
-  col = mix(col, HOR + SUNC * .22 * GLOW * exp(-abs(p.x - sp.x) * 1.3), exp(-hc * 10.) * .65);
-  col = col / (1. + .16 * dot(col, vec3(.333)));
-  gl_FragColor = vec4(col, 1.);
-}`;
+float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a * noise(p); p = p * 2.03 + vec2(13.7, 7.1); a *= .5; } return s; }
+mat2 rot(float a){ float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+float star(vec2 p, float sc, float th){ vec2 g = floor(p * sc), f = fract(p * sc) - .5; float r = hash(g); vec2 o = vec2(hash(g + 7.), hash(g + 13.)) - .5;
+  return step(th, r) * smoothstep(.10 * (.35 + r), 0., length(f - o * .7)) * (.6 + .4 * sin(T * (1. + r * 3.) + r * 50.)); }
+/* cumulus: domain-warped so it piles up in towers */
+float cumu(vec2 p){ vec2 q = vec2(p.x * CA.y + T * .004, p.y * CA.y * 1.7); vec2 w = vec2(fbm(q * 1.1 + 1.7), fbm(q * 1.1 + 9.2));
+  float h = (p.y - HZ) / (1. - HZ); return fbm(q + w * 1.15) + exp(-pow((h - CA.z) / CA.w, 2.)) * .24 - .12; }
+/* streaks that fan out from a vanishing point on the horizon */
+float streak(vec2 p){ float z = 1. / (max((p.y - HZ) / (1. - HZ), 0.) + CB.w); vec2 q = vec2((p.x - VP.x * asp) * z * CB.y * 2.0 + T * .012, z * CB.y * .5 + CB.z);
+  return fbm(q + vec2(fbm(q * 1.3 + 2.), fbm(q * 1.3 + 7.)) * .75); }
+float rdg(float x, float s){ float r = 0., a = .5, f = 1.; for (int j = 0; j < 5; j++) { r += a * (1. - abs(2. * noise(vec2(x * f, s)) - 1.)); f *= 2.07; a *= .5; } return pow(r, 1.7); }
+/* three flat tones with hard edges: the anime cloud */
+vec3 cel(vec3 col, float n, float nl, float thr, vec3 c0, vec3 c1, vec3 c2, float k){
+  float d = n - thr, a = smoothstep(0., .016, d), s = n - nl + .004;
+  vec3 c = mix(c0, c1, smoothstep(-.007, .009, s)); c = mix(c, c2, smoothstep(.034, .046, s));
+  c = mix(c, c2, (1. - smoothstep(0., .035, d)) * smoothstep(-.012, .02, s) * .75);
+  return mix(col, c, a * k); }
+vec3 scene(vec2 p){
+  float h = clamp((p.y - HZ) / (1. - HZ), 0., 1.);
+  vec3 col = mix(S0, S1, smoothstep(0., .26, h)); col = mix(col, S2, smoothstep(.18, .6, h)); col = mix(col, S3, smoothstep(.5, 1., h));
+  col += (fbm(p * 2.3 + 4.) - .5) * .05;
+  float up = smoothstep(.12, .7, h);
+  if (STARS > 0.) col += vec3(.9, .93, 1.) * (star(p, 70., .86) + star(p + 3.3, 34., .93) * 1.7) * STARS * up;
+  if (MW > 0.) { vec2 q = rot(MWP.y) * (p - vec2(asp * MWP.x, .70)); float band = exp(-q.y * q.y * 6.5);
+    float n = fbm(q * vec2(1.4, 4.5) + vec2(T * .002, 0.)), n2 = fbm(q * vec2(2.6, 8.) + 5.), n3 = fbm(q * vec2(2., 6.) + 11.);
+    float core = smoothstep(.34, .58, n * band * 1.5);
+    vec3 c = mix(vec3(.30, .12, .66), vec3(1., .36, .74), smoothstep(.38, .60, n2)); c = mix(c, vec3(.25, .58, 1.), smoothstep(.50, .66, n3));
+    float lanes = smoothstep(.46, .55, fbm(q * vec2(2.4, 11.) + 20.));
+    col += (c * core * (1. - .7 * lanes) * 1.25 + vec3(1., .86, .96) * smoothstep(.52, .8, n * band * 1.5) * .6 + c * band * .12) * MW * up + vec3(1.) * star(p * 1.7, 110., .68) * band * .7 * MW * up; }
+  if (SHOOT > 0.) for (int i = 0; i < 3; i++) { float fi = float(i), ph = fract(T * .06 + fi * .37); vec2 dd = normalize(vec2(.5, -.3));
+    vec2 rel = p - (vec2(asp * (.18 + fi * .27), .98 - fi * .07) + dd * ph * 1.2); float al = dot(rel, dd), ac = abs(dot(rel, vec2(-dd.y, dd.x)));
+    col += vec3(.8, .95, 1.) * smoothstep(-.14, 0., al) * step(al, 0.) * smoothstep(.0028, 0., ac) * SHOOT * sin(ph * 3.14159) * up; }
+  vec2 dp = vec2(DISC.x * asp, DISC.y); float d = length(p - dp), r = DISC.z;
+  col += DG * GLOW * (.55 * exp(-d * d / (r * r * 7. + .02)) + .30 * exp(-d * 2.6));
+  if (r > 0.) { float m = smoothstep(r, r - .004, d); vec3 mc = DC;
+    if (DISC.w > .5) { vec2 mq = (p - dp) / r; float mn = fbm(mq * 2.1 + 3.); mc = mix(DC, DC * vec3(.97, .90, .94), smoothstep(.53, .55, mn)); mc = mix(mc, DC * vec3(.93, .82, .92), smoothstep(.63, .65, mn)); mc *= 1. - .10 * smoothstep(.55, 1., length(mq)); }
+    col = mix(col, mc, m); }
+  float haze = 1. - exp(-h * 9.) * .75;
+  if (CB.x > 0.) col = cel(col, streak(p), streak(p + LDIR * .035), mix(.72, .42, CB.x), CB0, CB1, CB2, haze * (1. - smoothstep(VP.y, VP.y + .3, h)));
+  if (CA.x > 0.) col = cel(col, cumu(p), cumu(p + LDIR * .03), mix(.70, .40, CA.x), CA0, CA1, CA2, haze);
+  if (MT.x > 0.) for (int i = 0; i < 3; i++) { float fi = float(i), k = fi / 2., fr = mix(1.25, 3.4, k), amp = MT.y * mix(1., .30, k), base = HZ + MT.y * mix(.06, -.03, k), sd = fi * 9.1;
+    float x = p.x * fr + fi * 37., top = base + amp * rdg(x, sd);
+    if (p.y < top) { float xs = x + (top - p.y) * fr * 1.5 * sign(LDIR.x + .001), lit = step(rdg(xs - .035, sd), rdg(xs + .035, sd)); if (LDIR.x > 0.) lit = 1. - lit;
+      vec3 c = mix(M1, M0, k) * mix(.80, 1.12, lit);
+      if (MT.z > 0. && i < 2) { float sl = base + amp * (.60 - .42 * MT.z + .5 * k) + (noise(vec2(p.x * 16., 3. + fi)) - .5) * amp * .22 - lit * amp * .06; if (p.y > sl) c = MS * mix(vec3(.72, .80, .96), vec3(1.), lit); }
+      col = mix(c, S0, (1. - k) * .30 + smoothstep(top, HZ - .02, p.y) * .30 * (1. - k)); } }
+  return col; }
+void main(){ asp = R.x / R.y; vec2 uv = gl_FragCoord.xy / R, p = vec2(uv.x * asp, uv.y); vec3 col;
+  if (WL > 0. && p.y < WL) { float dep = (WL - p.y) / WL;
+    vec2 rp = vec2(p.x + (noise(vec2(p.x * 5., p.y * 90. - T * .5)) - .5) * .035 * dep + sin(p.y * 260. + T * 1.4) * .0012, WL + (WL - p.y) * 1.3);
+    col = mix(scene(rp), WT, .14 + .30 * dep);
+    col += DG * step(.68, noise(vec2(p.x * 16. + T * .15, p.y * 240.))) * exp(-abs(p.x - DISC.x * asp) * 2.6) * smoothstep(0., .05, dep) * .5;
+    col += vec3(1.) * smoothstep(.004, 0., WL - p.y) * .3;
+  } else col = scene(p);
+  col = mix(vec3(dot(col, vec3(.3, .59, .11))), col, 1.1);
+  gl_FragColor = vec4(col, 1.); }`;
   try {
     gl = cv.getContext('webgl', { preserveDrawingBuffer:true, antialias:false, alpha:false });
     if (gl) {
@@ -816,36 +846,50 @@ void main(){
       if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('link failed');
       gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       const a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-      for (const n of ['R', 'T', 'HZ', 'STARS', 'COV', 'BANK', 'GLOW', 'SUNR', 'ZEN', 'MID', 'HOR', 'SUNC', 'CLIT', 'CSH', 'SUN']) U[n] = gl.getUniformLocation(pr, n);
+      for (const n of ['R', 'T'].concat(F1, V2, V3, V4)) U[n] = gl.getUniformLocation(pr, n);
       ok = true;
     }
-  } catch (e) { console.warn('Sky shader unavailable, using a flat gradient.', e); ok = false; }
+  } catch (e) { console.warn('Paint shader unavailable, using a flat gradient.', e); ok = false; }
   return { render(w, h, P, t) {
     if (!ok || gl.isContextLost()) return null;
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-    gl.viewport(0, 0, w, h); gl.uniform2f(U.R, w, h); gl.uniform1f(U.T, t); gl.uniform1f(U.HZ, 1 - HZ / 360);
-    gl.uniform1f(U.STARS, P.stars); gl.uniform1f(U.COV, P.cov); gl.uniform1f(U.BANK, P.bank); gl.uniform1f(U.GLOW, P.glow); gl.uniform1f(U.SUNR, P.sunr);
-    for (const [n, v] of [['ZEN', P.zen], ['MID', P.mid], ['HOR', P.hor], ['SUNC', P.sunc], ['CLIT', P.clit], ['CSH', P.csh]]) gl.uniform3f(U[n], v[0], v[1], v[2]);
-    gl.uniform2f(U.SUN, P.sun[0], P.sun[1]); gl.drawArrays(gl.TRIANGLES, 0, 3); return cv;
+    gl.viewport(0, 0, w, h); gl.uniform2f(U.R, w, h); gl.uniform1f(U.T, t);
+    for (const n of F1) gl.uniform1f(U[n], P[n] || 0); for (const n of V2) gl.uniform2fv(U[n], P[n] || [0, 0]);
+    for (const n of V3) gl.uniform3fv(U[n], P[n] || [0, 0, 0]); for (const n of V4) gl.uniform4fv(U[n], P[n] || [0, 0, 0, 0]);
+    gl.drawArrays(gl.TRIANGLES, 0, 3); return cv;
   } };
 })();
 const css = a => 'rgb(' + a.map(v => Math.round(clamp(v, 0, 1) * 255)).join(',') + ')';
 
-/* Colour scripts. One per time of day: sky ramp, light, cloud, then the land and figure tones that light implies. */
+/* Presets for the shader. S0..S3 run from horizon to zenith. DISC is x, y, radius, and 1 for a textured moon.
+   CA is cumulus (cover, scale, height, spread). CB is streak cloud (cover, scale, seed, fan). MT is mountains (on, height, snow). */
+const PRE = {
+  gul:   { HZ:.36, S0:[1,.76,.40], S1:[.99,.36,.33], S2:[.54,.13,.42], S3:[.04,.08,.27], DISC:[.80,.412,.040,0], DC:[1,.95,.78], DG:[1,.52,.22], GLOW:1.15,
+           CB:[.62,.42,3,.16], CB0:[.20,.07,.24], CB1:[.93,.22,.33], CB2:[1,.68,.38], VP:[.80,2], LDIR:[.5,-.86], STARS:.7, MT:[1,.13,0,0], M0:[.12,.06,.19], M1:[.82,.36,.40] },
+  chand: { HZ:.42, S0:[1,.83,.68], S1:[.99,.56,.72], S2:[.33,.50,.93], S3:[.09,.20,.66], DISC:[.60,.69,.25,1], DC:[1,.985,.93], DG:[1,.80,.86], GLOW:.6,
+           CA:[.60,2.0,.17,.26], CA0:[.50,.35,.75], CA1:[1,.58,.72], CA2:[1,.91,.84], CB:[.40,.40,7,.20], CB0:[.46,.30,.78], CB1:[1,.46,.72], CB2:[1,.82,.88], VP:[.12,2], LDIR:[.25,.97],
+           STARS:.6, SHOOT:1, MT:[1,.06,0,0], M0:[.18,.12,.44], M1:[.72,.50,.82], WL:.42, WT:[.38,.38,.86] },
+  raat:  { HZ:.20, S0:[.99,.46,.60], S1:[.36,.13,.46], S2:[.045,.045,.18], S3:[.008,.01,.055], DISC:[.47,.213,.011,0], DC:[1,.92,.88], DG:[1,.42,.60], GLOW:.85,
+           CB:[.34,.5,5,.12], CB0:[.09,.045,.21], CB1:[.72,.22,.62], CB2:[1,.55,.82], VP:[.47,.16], LDIR:[0,-1], STARS:1.4, MW:1, MWP:[.56,-.60], SHOOT:.8, MT:[1,.05,0,0], M0:[.04,.025,.09], M1:[.46,.17,.38] },
+  din:   { HZ:.46, S0:[.76,.92,.99], S1:[.40,.74,.98], S2:[.14,.50,.93], S3:[.04,.27,.74], DISC:[.10,1.25,.05,0], DC:[1,1,.9], DG:[1,.98,.82], GLOW:.45,
+           CA:[.60,1.5,.46,.30], CA0:[.60,.72,.93], CA1:[.97,.985,1], CA2:[1,1,1], LDIR:[-.5,.86], MT:[1,.40,.95,0], M0:[.16,.46,.36], M1:[.50,.66,.90], MS:[1,1,1] }
+};
+PRE.dusk  = Object.assign({}, PRE.gul,   { HZ:1 - HZ / 360, DISC:[.672,.375,.048,0], VP:[.672,2], MT:[0,0,0,0] });
+PRE.dawn  = Object.assign({}, PRE.chand, { HZ:1 - HZ / 360, DISC:[.672,.385,.046,0], DC:[1,.97,.86], DG:[1,.74,.52], GLOW:1, CA:[.56,2.0,.22,.30], VP:[.672,2], LDIR:[.4,-.9], STARS:.2, SHOOT:0, MT:[0,0,0,0], WL:0 });
+PRE.night = Object.assign({}, PRE.raat,  { HZ:1 - HZ / 360, S0:[.20,.13,.36], S1:[.08,.07,.25], DISC:[.80,.86,0,0], DG:[.5,.6,.95], GLOW:.5, VP:[.5,.3], MWP:[.42,-.5], MT:[0,0,0,0] });
+
+/* Land and figure tones for the duel panels. */
 const TONE = {
-  dusk:  { zen:[.05,.09,.29], mid:[.60,.22,.40], hor:[1,.60,.24], sunc:[1,.56,.20], clit:[1,.60,.40], csh:[.25,.15,.35], sun:[.672,.375], sunr:.048, stars:.3, cov:.47, bank:1, glow:1,
-           far:'#8a4556', mid2:'#4a2340', near:'#1c0e1e', f0:'#b07a14', fm:'#3b2530', f1:'#120a0c', leaf:'#2a2a14', steel:'#dcc6c2', flower:'#ffd23f', rim:'#ffc470', skin:'#24121c', kurta:'#4b3352', lacha:'#1c1434', shadow:'#10071a', mote:'#ffd9a0', vig:'12,4,22' },
-  dawn:  { zen:[.14,.22,.50], mid:[.95,.56,.58], hor:[1,.86,.62], sunc:[1,.76,.50], clit:[1,.86,.78], csh:[.42,.40,.64], sun:[.672,.39], sunr:.044, stars:.1, cov:.5, bank:.95, glow:.85,
-           far:'#b98a98', mid2:'#6a4d72', near:'#2c2140', f0:'#c79a2c', fm:'#5a4a56', f1:'#221a22', leaf:'#3a3a26', steel:'#f0e8f0', flower:'#ffe36e', rim:'#ffe6bc', skin:'#34222e', kurta:'#6e5e84', lacha:'#2c2448', shadow:'#241a34', mote:'#fff1d6', vig:'20,10,40' },
-  night: { zen:[.008,.015,.06], mid:[.035,.06,.19], hor:[.12,.11,.25], sunc:[.5,.6,.9], clit:[.42,.5,.74], csh:[.025,.04,.12], sun:[.80,.86], sunr:.03, stars:1, cov:.55, bank:.3, glow:.5,
-           steel:'#c9ae90', rim:'#ffa24a', skin:'#150b10', kurta:'#2c1a20', lacha:'#170f22', shadow:'#060308', mote:'#ffb060', vig:'2,2,10' }
+  dusk:  { sun:[.672,.375], sunc:[1,.56,.20], far:'#8a3a52', mid2:'#4a1c40', near:'#1c0c1e', f0:'#c8861a', fm:'#3b2030', f1:'#120a0c', leaf:'#2a2a14', steel:'#f0cdb8', flower:'#ffd23f', rim:'#ffc070', skin:'#24121c', kurta:'#4b3352', lacha:'#1c1434', shadow:'#10071a', mote:'#ffd9a0', vig:'12,4,22' },
+  dawn:  { sun:[.672,.385], sunc:[1,.76,.50], far:'#b888b0', mid2:'#6a4c86', near:'#2c2150', f0:'#d0a030', fm:'#5a4a6a', f1:'#221a30', leaf:'#3a3a26', steel:'#f4ecf4', flower:'#ffe36e', rim:'#ffe6c8', skin:'#34222e', kurta:'#7a6a94', lacha:'#2c2452', shadow:'#241a3c', mote:'#fff1d6', vig:'20,10,46' },
+  night: { sun:[.80,.86], sunc:[.5,.6,.9], steel:'#c9ae90', rim:'#ffa24a', skin:'#150b10', kurta:'#2c1a20', lacha:'#170f22', shadow:'#060308', mote:'#ffb060', vig:'2,2,10' }
 };
 const skyCache = {};
-function skyStatic(tone) { if (!(tone in skyCache)) { const c = SKY.render(1280, 720, TONE[tone], 40); if (c) { const k = document.createElement('canvas'); k.width = 1280; k.height = 720; k.getContext('2d').drawImage(c, 0, 0); skyCache[tone] = k; } else skyCache[tone] = null; } return skyCache[tone]; }
+function skyStatic(tone) { if (!(tone in skyCache)) { const c = PAINT.render(1280, 720, PRE[tone], 40); if (c) { const k = document.createElement('canvas'); k.width = 1280; k.height = 720; k.getContext('2d').drawImage(c, 0, 0); skyCache[tone] = k; } else skyCache[tone] = null; } return skyCache[tone]; }
 function skyDraw(g, tone, o) {
-  const T = TONE[tone], img = o && o.live ? SKY.render(Math.min(1280, g.canvas.width), Math.min(720, g.canvas.height), T, o.t || 0) : skyStatic(tone);
+  const P = PRE[tone], img = o && o.live ? PAINT.render(Math.min(1280, g.canvas.width), Math.min(720, g.canvas.height), P, o.t || 0) : skyStatic(tone);
   if (img) g.drawImage(img, 0, 0, 640, 360);
-  else { const gr = g.createLinearGradient(0, 0, 0, HZ); gr.addColorStop(0, css(T.zen)); gr.addColorStop(.6, css(T.mid)); gr.addColorStop(1, css(T.hor)); g.fillStyle = gr; g.fillRect(0, 0, 640, 360); }
+  else { const gr = g.createLinearGradient(0, 0, 0, 360 * (1 - P.HZ)); gr.addColorStop(0, css(P.S3)); gr.addColorStop(.5, css(P.S2)); gr.addColorStop(.8, css(P.S1)); gr.addColorStop(1, css(P.S0)); g.fillStyle = gr; g.fillRect(0, 0, 640, 360); }
   return img;
 }
 
@@ -1009,7 +1053,7 @@ function duel(g, W, H, o) {
 function cam(g, W, H, z, cx, cy, sh) { g.translate(W / 2 + (sh ? sh[0] : 0), H / 2 + (sh ? sh[1] : 0)); if (sh && sh[2]) g.rotate(sh[2] * D); g.scale(z, z); g.translate(-cx, -cy); }
 
 /* ---------- three finished frames, one per colour script ---------- */
-const LOOK = {
+const WIDE = {
   dusk(g, W, H, t, live) {
     const T = TONE.dusk, sun = [T.sun[0] * 640, (1 - T.sun[1]) * 360], w = 1 + .35 * Math.sin(t * 2.3);
     field(g, W, H, 'dusk', { t, live });
@@ -1030,6 +1074,181 @@ const LOOK = {
     actor(g, Object.assign({ x:278, ground:320, s:60, face:1, pose:POSE.kushti, wind:.8 }, dressed(T, 'hero')), T, fire);
     actor(g, { x:446, ground:324, s:98, face:-1, pose:POSE.bossUp, weapon:'gada', bulk:1.45, bare:true, bareHead:true, ink:'#120a0c', kurta:'#120a0c', wood:'#120a0c', rimW:2 }, T, fire);
     akharaFront(g, W, H, { t });
+  }
+};
+
+/* ---------- painters for the four worlds ---------- */
+const LAY = {};
+function layer(key, draw) { if (!LAY[key]) { const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const x = c.getContext('2d'); x.scale(2, 2); draw(x); LAY[key] = c; } return LAY[key]; }
+const curve = pts => x => { for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1]; if (x <= b[0]) { const u = clamp((x - a[0]) / (b[0] - a[0]), 0, 1); return lerp(a[1], b[1], (1 - Math.cos(u * Math.PI)) / 2); } } return pts[pts.length - 1][1]; };
+function mass(g, f, fill, bottom, x0, x1) { g.fillStyle = fill; g.beginPath(); g.moveTo(x0, bottom); for (let x = x0; x <= x1; x += 3) g.lineTo(x, f(x)); g.lineTo(x1, bottom); g.fill(); }
+function edge(g, f, x0, x1, col, w, al) { g.save(); g.strokeStyle = col; g.lineWidth = w; g.globalAlpha = al; g.beginPath(); for (let x = x0; x <= x1; x += 3) g.lineTo(x, f(x)); g.stroke(); g.restore(); }
+const grad = (g, y0, y1, stops) => { const gr = g.createLinearGradient(0, y0, 0, y1); stops.forEach((c, i) => gr.addColorStop(Array.isArray(c) ? c[0] : i / (stops.length - 1), Array.isArray(c) ? c[1] : c)); return gr; };
+function blades(g, f, x0, x1, n, cols, len, seed, depth) { const r = rng(seed); g.save(); g.lineCap = 'round'; for (let i = 0; i < n; i++) { const x = x0 + r() * (x1 - x0), dz = depth ? Math.pow(r(), 1.5) : 0, y = f(x) + dz * depth, l = len * (.4 + r()) * (1 + dz * 1.6), a = (r() - .5) * 1.0; g.strokeStyle = cols[(r() * cols.length) | 0]; g.lineWidth = (.6 + r() * .8) * (1 + dz); g.beginPath(); g.moveTo(x, y + 1); g.quadraticCurveTo(x + Math.sin(a) * l * .3, y - l * .6, x + Math.sin(a) * l, y - Math.cos(a) * l); g.stroke(); } g.restore(); }
+function shrine(g, x, y, s, col, lit) { g.save(); g.fillStyle = col; g.fillRect(x - 11 * s, y - 12 * s, 22 * s, 12 * s); g.beginPath(); g.arc(x, y - 12 * s, 8 * s, Math.PI, 0); g.fill(); g.fillRect(x - .6 * s, y - 25 * s, 1.2 * s, 6 * s);
+  for (const sx of [-1, 1]) { g.fillRect(x + sx * 14 * s - 1.5 * s, y - 24 * s, 3 * s, 24 * s); g.beginPath(); g.arc(x + sx * 14 * s, y - 24 * s, 2.4 * s, Math.PI, 0); g.fill(); }
+  if (lit) { g.globalCompositeOperation = 'lighter'; puff(g, x, y - 5 * s, 12 * s, lit, .6); g.fillStyle = '#ffe2a8'; g.beginPath(); g.moveTo(x - 2 * s, y); g.lineTo(x - 2 * s, y - 5 * s); g.arc(x, y - 5 * s, 2 * s, Math.PI, 0); g.lineTo(x + 2 * s, y); g.fill(); } g.restore(); }
+
+/* A tree grown by recursion, then clothed in three tones of leaf or blossom. c = [bark, shadow, mid, light, sparkle]. */
+const TREES = {
+  gulmohar:{ depth:5, trunk:.30, girth:.058, split:.62, shrink:.66, gnarl:.8, tri:.4, flat:1.3, leafFrom:1, clump:.105, leaf:.044, squash:.5, dens:10 },
+  peepal:  { depth:6, trunk:.25, girth:.09,  split:.50, shrink:.70, gnarl:.5, tri:.5, flat:.2,  leafFrom:2, clump:.085, leaf:.048, squash:.85, dens:8 },
+  kikar:   { depth:5, trunk:.33, girth:.046, split:.56, shrink:.70, gnarl:1.2, tri:.2, flat:1.7, leafFrom:0, clump:.075, leaf:.03, squash:.36, dens:6 }
+};
+function paintTree(g, o) {
+  const r = rng(o.seed || 1), K = TREES[o.kind], tips = [], segs = [], H = o.h;
+  const grow = (x, y, ang, len, w, dep) => {
+    const bend = (r() - .5) * K.gnarl, mx = x + Math.sin(ang + bend) * len * .55, my = y - Math.cos(ang + bend) * len * .55, x2 = x + Math.sin(ang) * len, y2 = y - Math.cos(ang) * len;
+    segs.push([x, y, mx, my, x2, y2, w]);
+    if (dep <= K.leafFrom) tips.push([x2, y2]);
+    if (dep <= 0) return;
+    const n = r() < K.tri ? 3 : 2;
+    for (let i = 0; i < n; i++) { let a2 = ang + (i - (n - 1) / 2) * K.split * (.75 + r() * .5) + (r() - .5) * .25; a2 += K.flat * Math.sign(a2 || 1) * .12; grow(x2, y2, a2, len * (K.shrink + r() * .12), w * .64, dep - 1); }
+  };
+  grow(o.x, o.y, o.lean || 0, H * K.trunk, H * K.girth, K.depth);
+  const blob = (tone, sc, ox, oy, dens, al) => { g.fillStyle = tone; g.globalAlpha = al || 1; for (const t of tips) for (let k = 0; k < dens; k++) { const a = r() * TAU, d = Math.sqrt(r()) * H * K.clump * (sc > .6 ? 1 : .8), rr = H * K.leaf * (.5 + r()) * sc; g.beginPath(); g.ellipse(t[0] + Math.cos(a) * d + ox * H, t[1] + Math.sin(a) * d * K.squash + oy * H, rr * 1.3, rr * (.5 + K.squash * .5), (r() - .5) * .6, 0, TAU); g.fill(); } g.globalAlpha = 1; };
+  g.save(); g.lineCap = 'round';
+  blob(o.c[1], 1.15, 0, .012, K.dens);
+  g.strokeStyle = o.c[0]; for (const s of segs) { g.lineWidth = s[6]; g.beginPath(); g.moveTo(s[0], s[1]); g.quadraticCurveTo(s[2], s[3], s[4], s[5]); g.stroke(); }
+  { const gw = H * K.girth, lx2 = Math.sin(o.lean || 0) * H * .06; g.fillStyle = o.c[0]; g.beginPath(); g.moveTo(o.x - gw * 1.7, o.y + 2); g.quadraticCurveTo(o.x - gw * .6, o.y - H * .01, o.x - gw * .5 + lx2, o.y - H * .06); g.lineTo(o.x + gw * .5 + lx2, o.y - H * .06); g.quadraticCurveTo(o.x + gw * .6, o.y - H * .01, o.x + gw * 1.7, o.y + 2); g.fill(); }
+  blob(o.c[2], .78, o.lx * .012, -.012, Math.ceil(K.dens * .7));
+  blob(o.c[3], .42, o.lx * .024, -.022, Math.ceil(K.dens * .5));
+  if (o.c[4]) blob(o.c[4], .22, o.lx * .034, -.034, Math.max(1, Math.round(K.dens * (o.sp == null ? .3 : o.sp))), .9);
+  g.restore();
+}
+function petals(g, t, n, cols, o) { const r = rng(o.seed || 5); for (let i = 0; i < n; i++) { const z = r(), life = (t * (.4 + z) * o.speed * .05 + r()) % 1;
+  const x = o.x0 + r() * o.w + life * o.dx + Math.sin(t * 1.1 + i) * 9 * z, y = o.y0 + r() * o.h + life * o.dy + Math.sin(t * .9 + i * 1.7) * 7, s = 1 + z * z * (o.big || 4.2);
+  g.save(); g.translate(x, y); g.rotate(t * (1 + r() * 2) + i); g.globalAlpha = Math.min(1, life * 6) * Math.min(1, (1 - life) * 4) * (.55 + .45 * z); g.fillStyle = cols[i % cols.length]; g.beginPath(); g.ellipse(0, 0, s, s * (.3 + .35 * Math.abs(Math.sin(t * 2.2 + i))), 0, 0, TAU); g.fill(); g.restore(); } }
+function flock(g, t, n, x0, y0, col, sc, sp) { g.save(); g.strokeStyle = col; g.lineCap = 'round'; for (let i = 0; i < n; i++) { const bx = ((x0 + i * 26 * sc - t * sp) % 760 + 760) % 760 - 60, by = y0 + Math.abs(i - (n - 1) / 2) * 9 * sc + Math.sin(t * .6 + i) * 3, fl = Math.sin(t * 6 + i * 1.3) * 3.4 * sc; g.lineWidth = 1.4 * sc; g.beginPath(); g.moveTo(bx - 7 * sc, by - fl); g.quadraticCurveTo(bx - 3 * sc, by - 4 * sc + fl * .4, bx, by); g.quadraticCurveTo(bx + 3 * sc, by - 4 * sc + fl * .4, bx + 7 * sc, by - fl); g.stroke(); } g.restore(); }
+function vignette(g, W, H, rgb, a) { const vg = g.createRadialGradient(320, 185, 190, 320, 185, 440); vg.addColorStop(0, 'rgba(' + rgb + ',0)'); vg.addColorStop(1, 'rgba(' + rgb + ',' + a + ')'); g.fillStyle = vg; g.fillRect(0, 0, W, H); }
+function bg(g, name, t, live) { skyDraw(g, name, { t, live }); }
+
+const HILL = {
+  gul:   curve([[-10, 240], [60, 228], [135, 225], [230, 240], [340, 268], [460, 306], [560, 336], [650, 354]]),
+  chand: curve([[-10, 234], [70, 238], [150, 252], [205, 272], [238, 306], [252, 364]]),
+  din:   curve([[-10, 304], [120, 294], [250, 308], [390, 298], [520, 278], [650, 264]])
+};
+
+const LOOK = {
+  /* Gulmohar in flame at dusk, the plain and the river below. */
+  gul(g, W, H, t, live) {
+    bg(g, 'gul', t, live); const hill = HILL.gul;
+    g.drawImage(layer('gulBack', x => {
+      x.fillStyle = grad(x, 230, 360, [[0, '#d8704a'], [.1, '#8a3350'], [.45, '#33143a'], [1, '#140920']]); x.fillRect(0, 230, 640, 130);
+      const r = rng(3); for (let i = 0; i < 34; i++) { const y = 233 + Math.pow(r(), 1.7) * 76, k = (y - 233) / 76, xx = r() * 640; x.fillStyle = r() < .65 ? '#ffc83a' : '#ff8a3a'; x.globalAlpha = (.12 + .5 * Math.exp(-Math.abs(xx - 512) / 170)) * (1 - k * .8); x.beginPath(); x.ellipse(xx, y, (24 + r() * 90) * (.5 + k * 1.4), .8 + k * 3, 0, 0, TAU); x.fill(); } x.globalAlpha = 1;
+      x.beginPath(); x.moveTo(500, 231); x.bezierCurveTo(474, 248, 566, 260, 522, 288); x.bezierCurveTo(498, 308, 560, 338, 604, 364); x.lineTo(720, 364); x.bezierCurveTo(650, 332, 606, 312, 618, 292); x.bezierCurveTo(634, 262, 524, 250, 508, 231); x.closePath(); x.fillStyle = grad(x, 231, 360, ['#ffe08a', '#ff8a5a', '#c23a6a', '#7a2468']); x.fill();
+      x.save(); x.globalCompositeOperation = 'lighter'; x.strokeStyle = '#fff0c0'; x.lineWidth = .8; for (let i = 0; i < 30; i++) { const y = 236 + r() * 110, cx = 516 + (y - 236) * .55 + (r() - .5) * 40, l = 2 + r() * 7 * (1 + (y - 236) / 60); x.globalAlpha = .3 + r() * .5; x.beginPath(); x.moveTo(cx - l, y); x.lineTo(cx + l, y); x.stroke(); } x.restore();
+      village(x, 300, 232, '#3a1438', 5, 0); shrine(x, 458, 232, .8, '#32102e', '#ff9a3a'); kikar(x, 250, 233, 15, '#3a1438'); kikar(x, 590, 233, 22, '#2a0e2c'); kikar(x, 412, 233, 10, '#4a1a40');
+      mass(x, hill, grad(x, 224, 360, ['#34123a', '#170a20', '#0a0510']), 364, -12, 652);
+      edge(x, hill, 190, 652, '#ff8a52', 1.4, .85); edge(x, hill, 190, 652, '#ffd08a', .6, .8);
+      blades(x, hill, 150, 650, 520, ['#150a1c', '#1c0c22', '#12081a', '#ff9a5a', '#2a1030'], 6, 9);
+      blades(x, hill, -10, 650, 900, ['#1c0d26', '#24102e', '#120818', '#3a1640'], 7, 12, 110);
+      for (let i = 0; i < 260; i++) { const px = r() * 640, py = hill(px) + 2 + Math.pow(r(), 1.4) * 110; x.fillStyle = ['#e0283a', '#ff5a3a', '#b01a3a', '#ff8a5a'][i % 4]; x.globalAlpha = .5 + r() * .5; x.beginPath(); x.ellipse(px, py, 1 + r() * 2.2, .6 + r() * 1.1, r() * 3, 0, TAU); x.fill(); } x.globalAlpha = 1;
+      paintTree(x, { kind:'gulmohar', x:120, y:hill(120) + 4, h:214, lean:.12, seed:7, lx:1, sp:.12, c:['#150612', '#4c0c1e', '#c81f2c', '#ff5630', '#ff9a4a'] });
+    }), 0, 0, 640, 360);
+    const T = { rim:'#ffb070', shadow:'#07030c' };
+    actor(g, { x:312, ground:hill(312) + 1, s:31, face:1, pose:POSE.shoulder, weapon:'gandasa', ink:'#12081a', kurta:'#2c1434', cloth:'#170a26', turban:C.lal, scarf:C.sarson, hem:C.sarson, steel:'#ffd9a8', wind:.9 + .35 * Math.sin(t * 2.3), rimW:1.1 }, T, [512, 232]);
+    petals(g, t, 120, ['#e0283a', '#ff5a3a', '#ff8a5a', '#c01a40', '#ffb48a'], { seed:5, x0:40, w:300, y0:40, h:150, dx:420, dy:150, speed:1 });
+    g.drawImage(layer('gulFront', x => { const f = () => 352;
+      if ('filter' in x) x.filter = 'blur(1.6px)'; blades(x, f, -10, 250, 150, ['#07040c', '#0d0614'], 46, 4); blades(x, f, 520, 650, 60, ['#07040c', '#0d0614'], 30, 6); }), 0, 0, 640, 360);
+    vignette(g, W, H, '10,3,18', .55);
+  },
+  /* The full moon rising over the Chenab. Two men on a sandbar. */
+  chand(g, W, H, t, live) {
+    bg(g, 'chand', t, live); const wl = 209, bank = HILL.chand, bars = [[332, 268, 92, 5], [176, 247, 60, 3.4], [512, 236, 48, 2.4], [566, 294, 74, 5.4], [262, 318, 92, 7], [452, 334, 64, 6]];
+    g.drawImage(layer('chandBack', x => { const r = rng(4);
+      ridge(x, 640, wl + 1, 6, 3, '#3a2a80', wl + 2); shrine(x, 486, wl + 1, .62, '#30227a', '#ffb070'); kikar(x, 566, wl + 1, 15, '#30227a'); kikar(x, 250, wl + 1, 11, '#3a2a80'); kikar(x, 610, wl + 1, 9, '#3a2a80');
+      for (const b of bars) { x.fillStyle = 'rgba(30,20,90,.30)'; x.beginPath(); x.ellipse(b[0], b[1] + b[3] * 1.5, b[2] * .96, b[3] * 1.1, 0, 0, TAU); x.fill();
+        x.fillStyle = '#1e1452'; x.beginPath(); x.ellipse(b[0], b[1], b[2], b[3], 0, 0, TAU); x.fill();
+        x.strokeStyle = '#ffa8cc'; x.lineWidth = .9; x.globalAlpha = .7; x.beginPath(); x.ellipse(b[0], b[1], b[2], b[3], 0, Math.PI * 1.08, Math.PI * 1.92); x.stroke(); x.globalAlpha = 1;
+        x.lineCap = 'round'; for (let i = 0; i < 16; i++) { const rx = b[0] + (r() - .5) * b[2] * 1.7, l = (3 + r() * 9) * (b[3] / 4), a = (r() - .5) * .6; if (Math.abs(rx - b[0]) < b[2] * .45 && b === bars[0]) continue; x.strokeStyle = r() < .2 ? '#ff9ac0' : '#1a1048'; x.lineWidth = .8 + b[3] * .08; x.beginPath(); x.moveTo(rx, b[1]); x.lineTo(rx + Math.sin(a) * l, b[1] - l); x.stroke(); } }
+      x.fillStyle = '#1a1048'; x.beginPath(); x.moveTo(574, 250); x.quadraticCurveTo(592, 257, 612, 250); x.lineTo(606, 247.5); x.lineTo(580, 247.5); x.fill(); x.fillRect(592, 236, 1, 12); x.save(); x.globalCompositeOperation = 'lighter'; puff(x, 593, 240, 12, '#ffb060', .8); x.restore();
+      mass(x, bank, grad(x, 230, 360, ['#2c2068', '#160e3a', '#0a0620']), 366, -12, 254);
+      edge(x, bank, -10, 236, '#ff9ac0', 1.3, .8); blades(x, bank, -10, 240, 240, ['#150e36', '#1e1450', '#ff9ac0', '#120a30'], 7, 14);
+      blades(x, bank, -10, 230, 400, ['#1a1146', '#22175a', '#120a30'], 8, 16, 100);
+      paintTree(x, { kind:'kikar', x:86, y:bank(86) + 3, h:208, lean:.3, seed:11, lx:1, c:['#150e34', '#2a1650', '#b83a78', '#ff8ab4', '#ffd6e4'] });
+    }), 0, 0, 640, 360);
+    const T = { rim:'#ffd6e4', shadow:'#0c0626' }, w = 1 + .3 * Math.sin(t * 2.2);
+    for (const a of [{ x:300, s:27, face:1, pose:POSE.shoulder, turban:C.lal, scarf:C.sarson, hem:C.sarson }, { x:366, s:28, face:-1, pose:POSE.plant, turban:C.mor, scarf:'#1b8a86' }]) {
+      const o = Object.assign({ ground:266, weapon:'gandasa', ink:'#150e34', kurta:'#241a56', cloth:'#120a30', steel:'#ffe8f0', wind:w, rimW:1, noShadow:true }, a);
+      g.save(); g.globalAlpha = .3; g.translate(0, 2 * 266.5); g.scale(1, -1); fig(g, Object.assign({}, o, { turban:'#150e34', scarf:'#150e34', hem:null, steel:'#150e34' })); g.restore();
+      actor(g, o, T, [384, 112]); }
+    flock(g, t, 6, 520, 118, '#fff6f0', 1, 14);
+    petals(g, t, 34, ['#ff8ab4', '#ffd6e4', '#ff5a8a', '#ffb070'], { seed:9, x0:20, w:200, y0:60, h:170, dx:520, dy:110, speed:.7, big:3 });
+    g.drawImage(layer('chandFront', x => { const f = () => 356; if ('filter' in x) x.filter = 'blur(1.8px)'; blades(x, f, 330, 650, 110, ['#0a0622', '#120a30'], 34, 5); x.fillStyle = '#0a0622'; x.beginPath(); x.ellipse(600, 362, 80, 16, 0, 0, TAU); x.fill(); }), 0, 0, 640, 360);
+    vignette(g, W, H, '10,6,40', .42);
+  },
+  /* The Milky Way over a peepal, a canal road, one man with a lantern. */
+  raat(g, W, H, t, live) {
+    bg(g, 'raat', t, live);
+    g.drawImage(layer('raatBack', x => { const r = rng(6), gy = () => 296;
+      x.fillStyle = grad(x, 287, 360, [[0, '#4a1848'], [.2, '#170a24'], [1, '#04020a']]); x.fillRect(0, 287, 640, 80);
+      let gr = x.createLinearGradient(0, 0, 310, 0); gr.addColorStop(0, '#5a1c5a'); gr.addColorStop(1, '#ff7aa8'); x.fillStyle = gr; x.beginPath(); x.moveTo(0, 297); x.lineTo(296, 290.5); x.lineTo(298, 292.6); x.lineTo(0, 308); x.fill();
+      x.fillStyle = '#2c1638'; x.beginPath(); x.moveTo(300.5, 289.5); x.bezierCurveTo(300, 308, 256, 330, 214, 364); x.lineTo(336, 364); x.bezierCurveTo(334, 330, 308, 308, 303.5, 289.5); x.fill();
+      x.strokeStyle = '#ff8ab0'; x.lineWidth = .8; x.globalAlpha = .5; x.beginPath(); x.moveTo(300.5, 289.5); x.bezierCurveTo(300, 308, 256, 330, 214, 364); x.stroke(); x.globalAlpha = 1;
+      kikar(x, 44, 289, 34, '#07040e'); kikar(x, 104, 289, 22, '#0a0614'); kikar(x, 214, 289, 13, '#120a1e'); shrine(x, 160, 289, .8, '#08050f', '#ffa040');
+      x.fillStyle = '#07040e'; for (const [hx, hw, hh] of [[548, 22, 9], [574, 30, 13], [606, 26, 10]]) x.fillRect(hx, 289 - hh, hw, hh);
+      x.save(); x.globalCompositeOperation = 'lighter'; for (const [lx, ly] of [[556, 284], [586, 281], [596, 283], [618, 284]]) { puff(x, lx, ly, 6, '#ff9a3a', .6); x.fillStyle = '#ffd98a'; x.fillRect(lx - 1, ly - 1, 2, 2); } x.restore();
+      paintTree(x, { kind:'peepal', x:436, y:298, h:256, lean:-.04, seed:21, lx:-1, sp:.1, c:['#04020a', '#08051a', '#120926', '#26103e', '#5a2070'] });
+      blades(x, gy, -10, 650, 500, ['#04020a', '#0a0616', '#5a1a5a', '#04020a'], 6, 31, 70);
+    }), 0, 0, 640, 360);
+    g.save(); g.globalCompositeOperation = 'lighter'; puff(g, 268, 293, 26 + Math.sin(t * 5) * 1.5, '#ff9a3a', .75); g.restore();
+    actor(g, { x:262, ground:302, s:16, face:1, pose:POSE.shoulder, weapon:'gandasa', ink:'#04020a', kurta:'#140a22', cloth:'#04020a', turban:C.lal, steel:'#ffb070', wind:.4, rimW:.7, noShadow:true }, { rim:'#ff9a4a', shadow:'#000' }, [300, 290]);
+    g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = '#ffe0a0'; g.beginPath(); g.arc(268, 293, 1.4, 0, TAU); g.fill();
+    const r = rng(77); for (let i = 0; i < 34; i++) { const x = 20 + r() * 600 + Math.sin(t * .5 + i) * 8, y = 250 + r() * 100 + Math.sin(t * .8 + i * 2) * 5; g.globalAlpha = (.3 + .7 * r()) * (.5 + .5 * Math.sin(t * 2.4 + i * 1.9)); g.fillStyle = '#d8ff9a'; g.beginPath(); g.arc(x, y, .8 + r(), 0, TAU); g.fill(); } g.restore();
+    g.drawImage(layer('raatMoon', x => { x.save(); x.globalCompositeOperation = 'lighter'; puff(x, 170, 52, 30, '#b8a8ff', .35); x.restore(); x.fillStyle = '#fbf6ea'; x.beginPath(); x.arc(170, 52, 8, 0, TAU); x.fill(); x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.arc(174, 49.5, 7.4, 0, TAU); x.fill(); }), 0, 0, 640, 360);
+    vignette(g, W, H, '2,1,8', .6);
+  },
+  /* Noon. Mustard and wheat to the horizon, snow on the far line, kites up. */
+  din(g, W, H, t, live) {
+    bg(g, 'din', t, live); const hill = HILL.din, hz = 194, vp = [330, 194], S = y => (y - hz) / 150 + .10;
+    g.drawImage(layer('dinBack', x => { const r = rng(5);
+      x.fillStyle = grad(x, hz, 320, ['#a8dc78', '#5cb84c']); x.fillRect(0, hz, 640, 170);
+      for (let y = hz + 1, n = 0; y < 320; n++) { const hh = 2.2 + (y - hz) * .17; let xb = -700 - r() * 100;
+        while (xb < 1400) { const wb = 70 + r() * 190, k = r(), col = k < .46 ? (r() < .5 ? '#ffd428' : '#f6c416') : k < .9 ? ['#4fae48', '#6cc452', '#3f9a44', '#8ad25c'][(r() * 4) | 0] : '#c49a66';
+          const q = (bx, yy) => vp[0] + (bx - vp[0]) * S(yy); x.fillStyle = col; x.beginPath(); x.moveTo(q(xb, y), y); x.lineTo(q(xb + wb, y) + .6, y); x.lineTo(q(xb + wb, y + hh) + .6, y + hh + .6); x.lineTo(q(xb, y + hh), y + hh + .6); x.fill();
+          x.strokeStyle = 'rgba(30,96,50,.55)'; x.lineWidth = .5 + S(y) * 1.2; x.beginPath(); x.moveTo(q(xb, y), y); x.lineTo(q(xb, y + hh), y + hh); x.stroke(); xb += wb; }
+        x.strokeStyle = 'rgba(30,96,50,.5)'; x.lineWidth = .4 + S(y); x.beginPath(); x.moveTo(0, y); x.lineTo(640, y); x.stroke(); y += hh; }
+      for (let i = 0; i < 2600; i++) { const y = hz + 4 + Math.pow(r(), 1.5) * 120, px = r() * 640; x.fillStyle = r() < .5 ? 'rgba(255,255,200,.35)' : 'rgba(20,80,40,.22)'; x.fillRect(px, y, .6 + S(y) * 1.8, .5 + S(y) * .9); }
+      x.fillStyle = grad(x, hz, 236, ['rgba(214,236,250,.75)', 'rgba(214,236,250,0)']); x.fillRect(0, hz, 640, 44);
+      x.save(); x.globalCompositeOperation = 'multiply'; for (const [cx, cy, rx, ry] of [[150, 262, 150, 16], [520, 232, 110, 9], [380, 296, 170, 18]]) { x.fillStyle = 'rgba(70,110,170,.30)'; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, TAU); x.fill(); } x.restore();
+      const bush = (bx, by, s) => { x.fillStyle = 'rgba(20,70,50,.35)'; x.beginPath(); x.ellipse(bx + s * .5, by + s * .1, s * .9, s * .22, 0, 0, TAU); x.fill(); x.fillStyle = '#3a2a1a'; x.fillRect(bx - s * .06, by - s * .5, s * .12, s * .55);
+        for (const [c, dx, dy, k] of [['#1f6a3a', 0, 0, 1], ['#2f9a48', -.1, -.1, .78], ['#7fd45a', -.2, -.22, .45]]) { x.fillStyle = c; for (let j = 0; j < 5; j++) { x.beginPath(); x.arc(bx + (r() - .5) * s * .8 + dx * s, by - s * .9 + (r() - .5) * s * .5 + dy * s, s * .34 * k, 0, TAU); x.fill(); } } };
+      for (let i = 0; i < 46; i++) { const y = hz + 5 + Math.pow(r(), 1.6) * 100; bush(r() * 640, y, 3 + S(y) * 14); }
+      /* the village: mud walls, a white dome, smoke */
+      for (let i = 0; i < 12; i++) { const hx = 150 + i * 9.5 + r() * 4, hw = 9 + r() * 8, hh = 5 + r() * 6, by = 215 + r() * 3; x.fillStyle = '#f2dcb4'; x.fillRect(hx, by - hh, hw, hh); x.fillStyle = '#b8906c'; x.fillRect(hx + hw * .68, by - hh, hw * .32, hh); x.fillStyle = '#7a5a40'; x.fillRect(hx, by - hh - .8, hw, 1); if (r() < .6) { x.fillStyle = '#5a3a26'; x.fillRect(hx + hw * .25, by - hh * .55, 1.6, hh * .55); } }
+      x.fillStyle = '#fbfaf4'; x.fillRect(196, 200, 22, 12); x.beginPath(); x.arc(207, 200, 8, Math.PI, 0); x.fill(); x.fillStyle = '#cfd8ea'; x.beginPath(); x.arc(210, 200, 6, -1.2, .1); x.lineTo(207, 200); x.fill();
+      for (const mx of [192, 222]) { x.fillStyle = '#fbfaf4'; x.fillRect(mx - 1.3, 186, 2.6, 26); x.fillStyle = '#2f9a6a'; x.beginPath(); x.arc(mx, 186, 2.2, Math.PI, 0); x.fill(); }
+      for (const [bx, s] of [[144, 13], [232, 15], [262, 10], [176, 9]]) bush(bx, 217, s);
+      for (let i = 0; i < 8; i++) puff(x, 246 + i * 3, 204 - i * 6, 3 + i * 1.5, '#ffffff', .22 - i * .02);
+      x.fillStyle = '#f6eccb'; x.beginPath(); x.moveTo(520, 312); x.bezierCurveTo(440, 286, 560, 262, 420, 244); x.bezierCurveTo(330, 232, 300, 226, 262, 219); x.lineTo(264, 217.6); x.bezierCurveTo(304, 223, 336, 228, 424, 239); x.bezierCurveTo(590, 258, 470, 284, 548, 312); x.fill();
+      /* foreground slope, path, grass, flowers */
+      mass(x, hill, grad(x, 262, 360, ['#58c452', '#2f9a48', '#1b6f3a']), 366, -12, 652);
+      x.fillStyle = '#f3e6bc'; x.beginPath(); x.moveTo(250, 364); x.bezierCurveTo(300, 330, 420, 330, 470, hill(470) + 1); x.lineTo(486, hill(486) + 1); x.bezierCurveTo(470, 340, 380, 344, 372, 364); x.fill();
+      edge(x, hill, -10, 652, '#b8f070', 1.2, .8);
+      blades(x, hill, -10, 652, 700, ['#2f9a45', '#55c452', '#1f7f3d', '#c9f27a'], 6, 41);
+      blades(x, hill, -10, 652, 3200, ['#2b8f43', '#3fb14c', '#6fd35a', '#1f7f3d', '#197038', '#c9f27a'], 6, 42, 100);
+      const fl = [['#ffd428', '#fff2a0'], ['#ff8fb0', '#ffe066'], ['#ffffff', '#ffd428'], ['#a878ff', '#ffe066'], ['#ffd428', '#fff2a0']];
+      for (let i = 0; i < 420; i++) { const px = r() * 640, dz = Math.pow(r(), 1.3), py = hill(px) + 3 + dz * 96, s = 1 + dz * 4.6, c = fl[(r() * fl.length) | 0]; if (px > 250 + dz * 0 && px < 380 + dz * 30 && py > 330) continue;
+        if (s < 2.2) { x.fillStyle = c[0]; x.beginPath(); x.arc(px, py, s, 0, TAU); x.fill(); } else { x.strokeStyle = '#1f7f3d'; x.lineWidth = s * .28; x.beginPath(); x.moveTo(px, py); x.lineTo(px + (r() - .5) * 3, py + s * 3); x.stroke(); x.fillStyle = c[0]; for (let p5 = 0; p5 < 5; p5++) { const a = p5 * TAU / 5 + i; x.beginPath(); x.ellipse(px + Math.cos(a) * s * .8, py + Math.sin(a) * s * .6, s * .62, s * .44, a, 0, TAU); x.fill(); } x.fillStyle = c[1]; x.beginPath(); x.arc(px, py, s * .36, 0, TAU); x.fill(); } }
+      paintTree(x, { kind:'peepal', x:62, y:hill(62) + 3, h:176, lean:.05, seed:33, lx:-1, c:['#3a2a1c', '#17603a', '#2f9a48', '#7fd45a', '#d6f58a'] });
+    }), 0, 0, 640, 360);
+    /* kites: Basant colours on long strings */
+    for (const [kx, ky, col, i] of [[352, 64, C.lal, 0], [296, 112, C.sarson, 1], [404, 128, '#1b8a86', 2]]) { const x = kx + Math.sin(t * .7 + i * 2) * 9, y = ky + Math.sin(t * 1.1 + i) * 5, a = Math.sin(t * 1.3 + i) * .25;
+      g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = .5; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x - 40, y + 90, 240 + i * 10, 214); g.stroke();
+      g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = col; g.beginPath(); g.moveTo(0, -7); g.lineTo(6, 0); g.lineTo(0, 8); g.lineTo(-6, 0); g.fill(); g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.moveTo(0, -7); g.lineTo(6, 0); g.lineTo(0, 0); g.fill();
+      g.strokeStyle = col; g.lineWidth = 1; g.beginPath(); g.moveTo(0, 8); g.quadraticCurveTo(4 * Math.sin(t * 3 + i), 14, -3 * Math.sin(t * 3 + i), 21); g.stroke(); g.restore(); }
+    flock(g, t, 5, 300, 60, '#2a4a7a', .7, 10);
+    const T = { rim:'#fffbe6', shadow:'#144a30' }, sun = [60, -60];
+    actor(g, { x:452, ground:hill(452) + 4, s:25, face:-1, pose:POSE.drum, ink:'#7a4a30', kurta:'#e9c46a', cloth:'#7a2a2a', turban:C.sarson, wind:.5, rimW:.8 }, T, sun); dhol(g, 444, hill(452) - 15, 25, -1);
+    actor(g, { x:480, ground:hill(480) + 4, s:27, face:-1, pose:POSE.shoulder, weapon:'gandasa', ink:'#7a4a30', kurta:'#f6f0e4', cloth:'#2a3a8a', turban:C.lal, scarf:C.sarson, hem:C.sarson, steel:'#eef2f6', wood:'#5a3a22', wind:.7 + .3 * Math.sin(t * 2.2), rimW:.8 }, T, sun);
+    petals(g, t, 26, ['#ffffff', '#fff2a0', '#ffd428'], { seed:15, x0:0, w:640, y0:200, h:150, dx:120, dy:-20, speed:.5, big:1.6 });
+    g.drawImage(layer('dinFront', x => { const r = rng(12);
+      const tips = []; x.strokeStyle = '#3a2a1c'; x.lineCap = 'round'; x.lineWidth = 7; x.beginPath(); x.moveTo(660, -8); x.quadraticCurveTo(560, 30, 452, 58); x.stroke(); x.lineWidth = 3;
+      for (const [a, b, c, d] of [[600, 14, 560, 78], [540, 38, 496, 96], [500, 48, 430, 40], [580, 22, 610, 70]]) { x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke(); tips.push([c, d]); } tips.push([452, 58], [640, 30], [600, 6], [540, 36], [660, 70]);
+      for (const [col, sc, off] of [['#14502e', 1.1, 0], ['#1f7a3c', .8, -3], ['#3fae4c', .5, -6], ['#a6e860', .22, -9]]) { x.fillStyle = col; for (const tp of tips) for (let k = 0; k < 16; k++) { const a = r() * TAU, d = Math.sqrt(r()) * 30; x.beginPath(); x.ellipse(tp[0] + Math.cos(a) * d + off, tp[1] + Math.sin(a) * d * .7 + off, (5 + r() * 7) * sc, (3 + r() * 4) * sc, r() * 3, 0, TAU); x.fill(); } }
+      for (let i = 0; i < 18; i++) { const px = i < 9 ? r() * 200 : 470 + r() * 180, py = 326 + r() * 30, s = 5 + r() * 7, col = ['#ff8fb0', '#ffffff', '#ffd428', '#a878ff'][i % 4]; x.strokeStyle = '#1b6f3a'; x.lineWidth = 2.4; x.beginPath(); x.moveTo(px, py); x.lineTo(px + 4, 370); x.stroke(); x.fillStyle = col; for (let p5 = 0; p5 < 5; p5++) { const a = p5 * TAU / 5 + i; x.beginPath(); x.ellipse(px + Math.cos(a) * s * .8, py + Math.sin(a) * s * .6, s * .6, s * .42, a, 0, TAU); x.fill(); } x.fillStyle = '#ffe066'; x.beginPath(); x.arc(px, py, s * .34, 0, TAU); x.fill(); }
+    }), 0, 0, 640, 360);
   }
 };
 
@@ -1059,7 +1278,7 @@ function poster(g, W, H, kind, t) {
 
 /* ---------- scenes ---------- */
 const S = {
-  a1(g, W, H) { LOOK.dusk(g, W, H, 40, false); bars(g, W, H, .07); grain(g, W, H, 1, 700); },
+  a1(g, W, H) { WIDE.dusk(g, W, H, 40, false); bars(g, W, H, .07); grain(g, W, H, 1, 700); },
   a2(g, W, H) {
     g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
     const y0 = 122, y1 = 238;
@@ -1132,7 +1351,7 @@ const S = {
     duel(g, W, H, { tone:'dawn', hero:{ pose:POSE.shoulder, x:250 }, rival:{ pose:POSE.recoil, x:430, rot:84, face:-1, weapon:null }, dust:[[430, 310, 70, .6], [500, 304, 52, .5], [372, 314, 40, .45]] });
     grain(g, W, H, 7, 700);
   },
-  c1(g, W, H) { LOOK.night(g, W, H, 40, false); grain(g, W, H, 8, 700); },
+  c1(g, W, H) { WIDE.night(g, W, H, 40, false); grain(g, W, H, 8, 700); },
   c2(g, W, H) {
     const T = TONE.night, fire = [330, 150];
     g.save(); cam(g, W, H, 1.08, 320, 214); akhara(g, 640, 360, { t:40 });
@@ -1171,7 +1390,7 @@ function anim(g, W, H, t) {
   if (t < .96 || t >= 4.5) bars(g, W, H, .07);
 }
 S.anim = (g, W, H) => anim(g, W, H, 3.6);
-let lookTone = 'dusk';
+let lookTone = 'gul';
 
 /* synthesised placeholder sound, started only from the Play click */
 let AC = null, muted = false;
@@ -1201,7 +1420,7 @@ function paint(c, t) {
   if (c.width !== W * k) { c.width = W * k; c.height = H * k; }
   const g = c.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
   g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip();
-  try { const sc = c.dataset.scene; if (sc === 'look') LOOK[lookTone](g, W, H, t == null ? 40 : t, t != null); else if (sc === 'anim' && t != null) anim(g, W, H, t); else S[sc](g, W, H); } catch (e) { console.error(c.dataset.scene, e); }
+  try { const sc = c.dataset.scene; if (sc === 'look') (LOOK[lookTone] || WIDE[lookTone])(g, W, H, t == null ? 40 : t, t != null); else if (sc === 'anim' && t != null) anim(g, W, H, t); else S[sc](g, W, H); } catch (e) { console.error(c.dataset.scene, e); }
   g.restore();
 }
 const all = [...document.querySelectorAll('canvas[data-scene]')];
@@ -1227,9 +1446,13 @@ playBtn.addEventListener('click', () => {
 muteBtn.addEventListener('click', () => { muted = !muted; muteBtn.textContent = muted ? 'Sound is off' : 'Sound is on'; muteBtn.setAttribute('aria-pressed', String(muted)); });
 /* the look test runs only while it is on screen, and holds still if the viewer prefers reduced motion */
 const lookC = document.getElementById('lookcanvas'), stillBtn = document.getElementById('still'), lookCap = document.getElementById('lookcap');
-const CAPS = { dusk:'Dusk. The sun is on the horizon behind both men, so each gets a rim of light and a long shadow toward the camera.',
-  night:'Night. The moon lights the cloud, the torches light the crowd, and the drummer stands in the scene.',
-  dawn:'Dawn. The closer camera used in a duel. Cloth and crop move with the wind.' };
+const CAPS = { gul:'Gulmohar dusk. The flame tree flowers in May. Petals blow across the hill, the river takes the colour of the sky, and the hero is small on purpose.',
+  chand:'Moonrise on the Chenab. Two men meet on a sandbar in the river of Sohni and Mahiwal. The water mirrors the sky.',
+  raat:'Milky Way night. A peepal, a canal road, a shrine lamp and one man with a lantern. Fireflies drift over the crop.',
+  din:'Basant noon. Mustard and wheat to the horizon, kites up for the spring festival, and the snow line you can see from north Punjab on a clear day.',
+  dusk:'The duel camera at dusk. The same painted sky, closer in. The sun sits behind both men, so each gets a rim of light and a long shadow.',
+  night:'The akhara at night. Torches light the crowd, and the drummer stands in the scene.' };
+lookCap.textContent = CAPS[lookTone];
 let lookOn = false, lookStill = matchMedia('(prefers-reduced-motion: reduce)').matches, lookRaf = 0;
 let lookLast = 0, lookSlow = 0;
 const setStill = v => { lookStill = v; stillBtn.textContent = v ? 'Play motion' : 'Pause motion'; stillBtn.setAttribute('aria-pressed', String(v)); };
@@ -1245,7 +1468,7 @@ setStill(lookStill);
 stillBtn.addEventListener('click', () => { setStill(!lookStill); lookSlow = 0; if (!lookStill) lookCap.textContent = CAPS[lookTone]; lookKick(); });
 document.querySelectorAll('.lookbox button[data-tone]').forEach(b => b.addEventListener('click', () => { lookTone = b.dataset.tone; document.querySelectorAll('.lookbox button[data-tone]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); lookCap.textContent = CAPS[lookTone]; paint(lookC); lookKick(); }));
 if ('IntersectionObserver' in window) new IntersectionObserver(es => { lookOn = es[0].isIntersecting; lookKick(); }, { threshold:.05 }).observe(lookC); else { lookOn = true; lookKick(); }
-window.__lalkara = { paint, stage, setTone:t => { lookTone = t; paint(lookC); } };
+window.__lalkara = { paint, stage, setTone:(t, at) => { lookTone = t; paint(lookC, at); } };
 })();
 </script>
 </body>
