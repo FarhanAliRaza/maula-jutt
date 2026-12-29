@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lalkara plan and storyboard</title>
+<meta name="claude:search" content="Design plan and storyboard for Lalkara, a browser duel game that mixes Punjabi gandasa cinema with anime action and modern action RPG combat. It covers research on game feel, the combat system, a frame-by-frame anatomy of one hit, illustrated storyboard panels, a playable animatic of the painted finisher, sound and music, story and build milestones. Dark film-poster look with red, mustard and teal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Nastaliq+Urdu:wght@500;700&family=Rakkas&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one reading column for the plan, wide film-strip grids for the boards */
+  --kohl:#14100d;      /* page: cinema dark */
+  --soot:#1f1915;      /* raised surfaces */
+  --line:#3b2f26;      /* rules and borders */
+  --bone:#f0e6d2;      /* text: poster paper */
+  --dust:#b9a78c;      /* secondary text */
+  --lal:#d3261c;       /* hoarding red */
+  --sarson:#f0b51f;    /* mustard-flower yellow */
+  --mor:#2aa39e;       /* peacock teal */
+  --display:"Rakkas","Georgia",serif;
+  --body:"Alegreya Sans","Segoe UI",system-ui,sans-serif;
+  --nasta:"Noto Nastaliq Urdu","Noto Naskh Arabic","Geeza Pro",serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--kohl);color:var(--bone);font:400 18px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+a{color:var(--sarson);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--sarson);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.col{max-width:68ch}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(3rem,9vw,5.6rem);letter-spacing:.01em}
+h2{font-size:clamp(1.9rem,4.4vw,2.7rem);margin-bottom:.5em}
+h3{font-size:1.4rem;margin:1.6em 0 .4em;color:var(--sarson)}
+p{margin:0 0 1em}
+.ur{font-family:var(--nasta);direction:rtl;unicode-bidi:isolate;line-height:2}
+.mono{font-family:var(--mono);font-size:.78em;letter-spacing:.02em}
+.muted{color:var(--dust)}
+
+/* masthead */
+.mast{padding:44px 0 30px;border-bottom:1px solid var(--line)}
+.mast .kicker{font-family:var(--mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dust);margin-bottom:14px}
+.mast .title{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 28px}
+.mast .title .ur{font-size:clamp(1.8rem,5vw,3rem);color:var(--lal);line-height:1.6}
+.mast p.lede{font-size:1.25rem;max-width:60ch;margin:18px 0 0}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px 10px;padding:16px 0;border-bottom:1px solid var(--line)}
+nav.toc a{font-family:var(--mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:var(--dust);border:1px solid var(--line);padding:5px 10px;border-radius:2px}
+nav.toc a:hover{color:var(--kohl);background:var(--sarson);border-color:var(--sarson)}
+
+section{padding:56px 0 8px}
+section>.wrap>.reel{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--lal);margin-bottom:10px}
+
+/* tables */
+.scroll{overflow-x:auto;margin:18px 0 8px}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--line)}
+th{font-family:var(--mono);font-weight:500;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--dust)}
+td strong{color:var(--sarson);font-weight:700}
+td.rule{color:var(--bone)}
+td .src{display:block;color:var(--dust);font-size:.86em;margin-top:3px}
+.tier{font-family:var(--display);font-size:1.5rem;color:var(--lal);white-space:nowrap}
+
+/* three worlds */
+.worlds{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:20px}
+.world{background:var(--soot);border-top:4px solid var(--lal);padding:18px 20px 8px}
+.world:nth-child(2){border-color:var(--sarson)}
+.world:nth-child(3){border-color:var(--mor)}
+.world h3{margin-top:0;color:var(--bone)}
+.world ul{margin:0 0 12px;padding-left:1.1em}
+.world li{margin-bottom:.5em}
+.world li b{color:var(--sarson);font-weight:700}
+
+/* glossary */
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 34px;margin-top:10px}
+.gloss dl{margin:0}
+.gloss dt{font-weight:700;margin-top:.9em;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.gloss dt .ur{font-size:1.05rem;color:var(--sarson);line-height:1.5}
+.gloss dd{margin:0;color:var(--dust);font-size:.95rem}
+.gloss h3{border-bottom:1px solid var(--line);padding-bottom:6px}
+
+/* pillars */
+.pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0;margin-top:20px;border:1px solid var(--line)}
+.pillars div{padding:18px 20px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
+.pillars .n{font-family:var(--display);font-size:2.4rem;color:var(--lal);line-height:1}
+.pillars h3{margin:.2em 0 .3em;color:var(--bone)}
+.pillars p{color:var(--dust);font-size:.96rem;margin:0}
+
+/* controls */
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px 26px;margin:16px 0}
+.keys div{display:flex;gap:12px;align-items:baseline;border-bottom:1px solid var(--line);padding:8px 0}
+kbd{font-family:var(--mono);font-size:.74rem;border:1px solid var(--dust);border-bottom-width:3px;border-radius:4px;padding:2px 7px;color:var(--bone);white-space:nowrap}
+.keys b{min-width:74px}
+.keys span{color:var(--dust);font-size:.93rem}
+
+/* hit timeline */
+.tl{min-width:1060px;font-family:var(--mono);font-size:.68rem}
+.tl .row{display:grid;grid-template-columns:104px repeat(40,1fr);align-items:stretch;border-bottom:1px solid var(--line)}
+.tl .row>b{font-weight:500;color:var(--dust);text-transform:uppercase;letter-spacing:.08em;padding:9px 0}
+.tl .row>i{font-style:normal;grid-column:calc(var(--a) + 2)/calc(var(--b) + 2);margin:5px 1px;padding:4px 1px 4px 4px;background:var(--soot);border-left:3px solid var(--dust);color:var(--bone);line-height:1.25;overflow-wrap:anywhere}
+.tl .row>i.r{border-color:var(--lal);background:#3a1512}
+.tl .row>i.y{border-color:var(--sarson);background:#3a2e10}
+.tl .row>i.t{border-color:var(--mor);background:#10302f}
+.tl .ruler{border-bottom:1px solid var(--dust)}
+.tl .ruler>i{background:none;border-left:1px solid var(--dust);color:var(--dust);padding:2px 4px;margin:0}
+
+/* boards */
+.strip{display:grid;grid-template-columns:repeat(5,minmax(170px,1fr));gap:10px;min-width:900px}
+.strip figure,.board figure{margin:0}
+canvas{display:block;width:100%;height:auto;background:#000;border:1px solid var(--line)}
+.strip figcaption{font-size:.88rem;color:var(--dust);padding-top:8px}
+.strip figcaption b{display:block;font-family:var(--mono);font-weight:500;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--sarson)}
+.seq{margin:38px 0 14px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;border-top:1px solid var(--line);padding-top:22px}
+.seq h3{margin:0;font-size:1.7rem;color:var(--bone)}
+.seq .ur{color:var(--lal);font-size:1.3rem;line-height:1.5}
+.seq p{flex-basis:100%;margin:4px 0 0;color:var(--dust);max-width:70ch}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:26px 22px}
+.board figcaption{padding-top:10px}
+.board .shot{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--sarson)}
+.board h4{font:400 1.25rem/1.15 var(--display);margin:2px 0 8px}
+.board dl{margin:0;display:grid;grid-template-columns:62px 1fr;gap:4px 10px;font-size:.92rem}
+.board dt{font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--dust);padding-top:4px}
+.board dd{margin:0;color:var(--bone)}
+
+/* animatic */
+.animatic{margin:26px 0 10px;background:var(--soot);border:1px solid var(--line);padding:16px}
+.animatic .bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px}
+button{font:500 .8rem var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;border-radius:2px;padding:10px 16px;border:1px solid var(--sarson);background:var(--sarson);color:var(--kohl)}
+button.ghost{background:transparent;color:var(--sarson)}
+button:hover{filter:brightness(1.1)}
+.animatic .beat{font-family:var(--mono);font-size:.74rem;color:var(--dust);min-height:1.4em}
+
+/* story */
+.reels{counter-reset:reel;display:grid;gap:0;margin-top:18px}
+.reels article{display:grid;grid-template-columns:120px 1fr;gap:6px 22px;padding:18px 0;border-top:1px solid var(--line)}
+.reels .num{font-family:var(--display);font-size:1.5rem;color:var(--lal);line-height:1.1}
+.reels .num small{display:block;font:500 .66rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dust);margin-top:4px}
+.reels h3{margin:0 0 .2em;color:var(--bone)}
+.reels p{margin:0;color:var(--dust)}
+.reels .interval{grid-template-columns:1fr;text-align:center;font-family:var(--display);font-size:1.3rem;color:var(--sarson);letter-spacing:.2em}
+@media (max-width:560px){.reels article{grid-template-columns:1fr}}
+
+/* milestones */
+.steps{list-style:none;padding:0;margin:18px 0;display:grid;gap:0}
+.steps li{display:grid;grid-template-columns:64px 1fr;gap:4px 18px;padding:16px 0;border-top:1px solid var(--line)}
+.steps .m{font-family:var(--display);font-size:1.7rem;color:var(--sarson);line-height:1}
+.steps b{font-size:1.08rem}
+.steps p{margin:2px 0 0;color:var(--dust)}
+.steps em{color:var(--bone);font-style:normal}
+
+.decide{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:18px}
+.decide div{border:1px solid var(--line);border-left:4px solid var(--sarson);padding:16px 18px;background:var(--soot)}
+.decide h3{margin:0 0 .3em;color:var(--bone);font-size:1.25rem}
+.decide p{margin:0 0 .5em;color:var(--dust);font-size:.96rem}
+.decide p b{color:var(--sarson)}
+
+.note{border-left:3px solid var(--mor);padding:4px 0 4px 16px;color:var(--dust);font-size:.95rem;max-width:68ch;margin:18px 0}
+ol.src{padding-left:1.3em;font-size:.93rem;color:var(--dust);columns:2 340px;column-gap:40px}
+ol.src li{margin-bottom:.55em;break-inside:avoid}
+footer{padding:40px 0 60px;color:var(--dust);font-size:.9rem;border-top:1px solid var(--line);margin-top:50px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <div class="wrap">
+    <div class="kicker">Plan and storyboard · draft 1 · browser game</div>
+    <div class="title">
+      <h1>Lalkara</h1>
+      <span class="ur" lang="pa-Arab">للکارا</span>
+    </div>
+    <p class="lede">A duel game about the challenge shouted across a mustard field. It takes its honour code from gandasa cinema, its motion from anime action, and its combat structure from modern action RPGs. Every finishing blow ends as a hand-painted film hoarding.</p>
+    <p class="muted" style="margin-top:12px;max-width:68ch">Lalkara is a working title. It means the shouted challenge that opens a fight. The characters and story here are new, written in the tradition of the 1979 film Maula Jatt and the Sultan Rahi era, because the names and dialogue of those films belong to their rights holders. That choice is the first item under <a href="#decisions">Decisions</a>.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="toc" aria-label="Sections">
+    <a href="#research">Research</a>
+    <a href="#worlds">Three worlds</a>
+    <a href="#words">Vocabulary</a>
+    <a href="#combat">Combat</a>
+    <a href="#hit">One hit</a>
+    <a href="#storyboard">Storyboard</a>
+    <a href="#sound">Sound</a>
+    <a href="#story">Story</a>
+    <a href="#build">Build</a>
+    <a href="#decisions">Decisions</a>
+    <a href="#sources">Sources</a>
+  </nav>
+</div>
+
+<section id="research">
+  <div class="wrap">
+    <div class="reel">Reel 1 · why hits feel good</div>
+    <h2>What the research says, and the rule we take from it</h2>
+    <p class="col">Game feel has a small but real research literature. Six findings shape this plan. Each one becomes a rule the build has to pass.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th style="width:44%">Finding</th><th>Rule for Lalkara</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Three features make or break impact.</strong> A study that ranked Steam action games by how players describe their impact, then compared the best eight with the worst eight across 19 feedback features, found that hit stop, sound coherence and camera control matter most. Neglecting any one of the three can ruin the feel.<span class="src">Lin et al., 2022</span></td>
+            <td class="rule">No attack ships until it has all three: a freeze, a sound that matches what the eye sees, and a camera response. They are authored together in one move table.</td>
+          </tr>
+          <tr>
+            <td><strong>Louder feedback alone backfires.</strong> A pre-registered experiment with 1,699 players of a purpose-built action RPG found that simply amplifying feedback lowered players' sense of competence. Tying feedback to success raised every motive measured. Varied feedback tied to success led to longer voluntary play.<span class="src">Kao et al., CHI 2024</span></td>
+            <td class="rule">Spectacle is earned. Feedback scales in five tiers with how well you played, and the top tier never looks the same twice. See the <a href="#combat">satisfaction ladder</a>.</td>
+          </tr>
+          <tr>
+            <td><strong>Juice is redundancy.</strong> Juiciness is defined as one player action setting off several reactions that repeat the same information.<span class="src">Hicks et al., CHI PLAY 2019</span></td>
+            <td class="rule">Every landed hit says the same thing in four channels at once: pose, camera, sound and paint.</td>
+          </tr>
+          <tr>
+            <td><strong>Polish has three jobs.</strong> A survey of more than 200 sources sorts game feel into physicality (tuned by movement values), amplification (juicing) and support (streamlining what the player meant to do).<span class="src">Pichlmair and Johansen, 2022</span></td>
+            <td class="rule">Build in that order. Movement and frame data first, then forgiveness such as input buffering and soft lock-on, then juice. Juice cannot rescue bad timing.</td>
+          </tr>
+          <tr>
+            <td><strong>Sound effects carry measurable weight.</strong> A 2026 meta-analysis found game audio gives a more positive experience than silence, with sound effects showing a consistent benefit. God of War's combat team describe a hit as a low-end slam that ends in a high-frequency slash, with attacker and target both held on the first contact frame.<span class="src">PLOS ONE 2026; PlayStation Blog 2022</span></td>
+            <td class="rule">Sound is written into the frame data, not added afterwards. Each hit has a transient, a body and a tail, and the whoosh starts before contact.</td>
+          </tr>
+          <tr>
+            <td><strong>Blades should be lethal both ways.</strong> Sucker Punch call this the lethality contract for Ghost of Tsushima. Sekiro is often described as a rhythm game in disguise.<span class="src">GDC 2021; PC Gamer</span></td>
+            <td class="rule">Duels are short. Difficulty comes from reading tells and keeping rhythm, never from long health bars.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">I could read abstracts and summaries of these papers but not the full texts, because this workspace blocks most sites. Frame counts later in this plan are starting values from practitioner guides, to be tuned by playtest. They are not research results.</p>
+  </div>
+</section>
+
+<section id="worlds">
+  <div class="wrap">
+    <div class="reel">Reel 2 · the mashup</div>
+    <h2>Three worlds, and what we take from each</h2>
+    <div class="worlds">
+      <div class="world">
+        <h3>Gandasa cinema</h3>
+        <ul>
+          <li><b>The bharak.</b> Fights open with grandiose boasting. The Tribune sums up the genre formula as honour, bharaks, machismo and violence.</li>
+          <li><b>The honourable enemy.</b> Maula Jatt's rival is remembered as menacing but honourable. Our villain keeps a code too.</li>
+          <li><b>The gandasa.</b> A farm tool with a long wooden handle and a wide blade. The hero is a farmer first.</li>
+          <li><b>Lines people still quote.</b> Dialogue from the 1979 film entered everyday speech. Our bharaks need to be written and voiced in Punjabi by someone who can do that.</li>
+          <li><b>Painted hoardings.</b> Lahore's Royal Park painters scaled film stills onto giant canvases by eye, with rage and sorrow laid bare. This is our finisher art.</li>
+        </ul>
+      </div>
+      <div class="world">
+        <h3>Anime action</h3>
+        <ul>
+          <li><b>Smear frames</b> draw the path of a fast move. We generate them from the weapon tip.</li>
+          <li><b>Impact frames</b> are a split second of extreme contrast at the moment of collision. We use two frames of black on white.</li>
+          <li><b>Postcard memories.</b> Osamu Dezaki's shows fade a dramatic beat into a detailed painted still. Our finisher does this with a hoarding painter's brush.</li>
+          <li><b>The swap to drawing.</b> Persona 5's All-Out Attack ends by replacing the 3D character with a hand-drawn one on a splash screen. The game steps aside for the picture.</li>
+        </ul>
+      </div>
+      <div class="world">
+        <h3>Wukong and Yōtei</h3>
+        <ul>
+          <li><b>Stances and focus.</b> Black Myth: Wukong has three staff stances and focus points earned by landing hits and perfect dodges. We use three weapons and a meter called Josh.</li>
+          <li><b>The afterimage.</b> A perfect dodge in Wukong leaves a ghost of the hero. Ours leaves an ink ghost.</li>
+          <li><b>The right tool.</b> Ghost of Yōtei swaps whole weapons to counter enemy types and lets both sides disarm each other, warned by a glint.</li>
+          <li><b>Director modes.</b> Yōtei ships Kurosawa, Miike and Watanabe modes. Ours is Hoarding mode, where the whole game is rendered as painted poster.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="words">
+  <div class="wrap">
+    <div class="reel">Reel 3 · the words</div>
+    <h2>Shared vocabulary</h2>
+    <p class="col">Three crafts, three sets of terms. The Punjabi words name systems in the game, so they appear on screen. A native speaker should check my spellings and choose between near-synonyms.</p>
+    <div class="gloss">
+      <dl>
+        <h3>Game feel</h3>
+        <dt>Hit stop</dt><dd>Attacker and target freeze for a few frames on contact. Sells weight.</dd>
+        <dt>Anticipation, active, recovery</dt><dd>The three phases of every attack: wind-up, the frames that can hit, and the return.</dd>
+        <dt>Cancel window</dt><dd>Frames in recovery where the next action may start. The main tuning knob for flow.</dd>
+        <dt>Input buffer</dt><dd>A press slightly early still counts. Makes controls feel generous.</dd>
+        <dt>Tell</dt><dd>The readable wind-up of an enemy attack. Fairness lives here.</dd>
+        <dt>Trauma shake</dt><dd>Camera shake driven by a value that decays, so big hits shake more and overlap sensibly.</dd>
+        <dt>Posture</dt><dd>A guard meter separate from health. Breaking it opens a finisher.</dd>
+      </dl>
+      <dl>
+        <h3>Animation</h3>
+        <dt>Sakuga</dt><dd>Fan term for passages where the animation itself becomes the spectacle.</dd>
+        <dt>Smear</dt><dd>A stretched drawing between two poses that reads as speed.</dd>
+        <dt>Impact frame</dt><dd>One or two high-contrast frames at the instant of collision.</dd>
+        <dt>Postcard memory</dt><dd>A freeze that turns the shot into a painted still.</dd>
+        <dt>Key pose</dt><dd>The storytelling drawing. Our rig snaps to these, then eases.</dd>
+        <dt>Silhouette</dt><dd>If the pose reads in solid black, it reads at speed. Our base look.</dd>
+      </dl>
+      <dl>
+        <h3>Punjab</h3>
+        <dt>Lalkara <span class="ur" lang="pa-Arab">للکارا</span></dt><dd>The shouted challenge. Our opening stand-off.</dd>
+        <dt>Bharak <span class="ur" lang="pa-Arab">بڑھک</span></dt><dd>The boast or roar. A meter-spending move that staggers.</dd>
+        <dt>Gandasa <span class="ur" lang="pa-Arab">گنڈاسا</span></dt><dd>The long-handled fodder blade. Heavy weapon.</dd>
+        <dt>Daang <span class="ur" lang="pa-Arab">ڈانگ</span></dt><dd>A long staff. Fast, long-reach weapon.</dd>
+        <dt>Kushti, akhara, dangal <span class="ur" lang="pa-Arab">کُشتی · اکھاڑا · دنگل</span></dt><dd>Wrestling, its earthen pit, and the tournament. Bare-hand stance and the boss arena.</dd>
+        <dt>Dum <span class="ur" lang="pa-Arab">دم</span></dt><dd>Breath. Our posture meter.</dd>
+        <dt>Josh <span class="ur" lang="pa-Arab">جوش</span></dt><dd>Fervour. Our earned resource.</dd>
+        <dt>Vaar <span class="ur" lang="pa-Arab">وار</span></dt><dd>A blow. The light attack, and the word on the gandasa finisher.</dd>
+        <dt>Tasveer <span class="ur" lang="pa-Arab">تصویر</span></dt><dd>Picture. The painted finisher.</dd>
+        <dt>Dagga and tili</dt><dd>The dhol's bass and treble sticks. Bass marks heavy events, treble marks light ones.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section id="combat">
+  <div class="wrap">
+    <div class="reel">Reel 4 · the fight</div>
+    <h2>Combat design</h2>
+    <div class="pillars">
+      <div><div class="n">1</div><h3>Words before blades</h3><p>Every duel opens with a lalkara. How you answer it sets the first exchange.</p></div>
+      <div><div class="n">2</div><h3>The dhol is the fight</h3><p>A drummer stands at the edge of every arena. His playing is the music, the combo meter and the pulse you attack on.</p></div>
+      <div><div class="n">3</div><h3>Every finisher is a painting</h3><p>The game cuts to black and paints the killing blow as a film hoarding, using the path your swing took.</p></div>
+      <div><div class="n">4</div><h3>Short, lethal, readable</h3><p>A duel lasts under two minutes. You lose because you misread a tell, and you know which one.</p></div>
+    </div>
+
+    <h3>What your hands do</h3>
+    <div class="keys">
+      <div><b>Vaar</b><kbd>J</kbd><kbd>X</kbd><span>Light attack. Three-hit chain.</span></div>
+      <div><b>Heavy</b><kbd>K</kbd><kbd>Y</kbd><span>Hold to charge. Spends Josh for more reach and guard break.</span></div>
+      <div><b>Rok</b><kbd>L</kbd><kbd>LB</kbd><span>Guard. Press on the tell for a perfect Rok.</span></div>
+      <div><b>Dodge</b><kbd>Space</kbd><kbd>B</kbd><span>Step through. Perfect timing leaves an ink ghost.</span></div>
+      <div><b>Bharak</b><kbd>F</kbd><kbd>RB</kbd><span>Roar. Spends Josh, staggers, breaks grabs.</span></div>
+      <div><b>Weapon</b><kbd>1 2 3</kbd><kbd>D-pad</kbd><span>Swap between gandasa, daang and bare hands.</span></div>
+    </div>
+
+    <h3>Three weapons, three answers</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Weapon</th><th>How it plays</th><th>Beats</th><th>Finisher painting</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Gandasa</strong></td><td>Slow, wide cleaves. Long anticipation, heavy hit stop, breaks guards.</td><td>Shields and armour</td><td>Red and mustard, one diagonal stroke, the word vaar</td></tr>
+          <tr><td><strong>Daang</strong></td><td>Fast pokes and low sweeps at long reach. Short recovery, small hit stop.</td><td>Groups and spearmen</td><td>Black on mustard, many thin strokes, a ring of fallen men</td></tr>
+          <tr><td><strong>Kushti</strong></td><td>Grabs, throws and disarms at arm's length. No reach, highest Dum damage.</td><td>Big slow brutes</td><td>Teal and mustard, a rising arc, the word chit</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Three meters</h3>
+    <p class="col"><strong style="color:var(--sarson)">Dum</strong> is breath. Both fighters have it. Blocked hits, perfect Roks and throws drain it. At zero the fighter is broken and open to a Tasveer. <strong style="color:var(--sarson)">Josh</strong> is fervour, three pips earned by clean hits, perfect Roks and perfect dodges, spent on charged heavies and the Bharak. <strong style="color:var(--sarson)">Taal</strong> is the drummer's beat. Attacks that land on it do extra Dum damage. It is a bonus for players who hear it and is never required.</p>
+
+    <h3>The satisfaction ladder</h3>
+    <p class="col">Feedback grows only as the player's success grows. This is the direct answer to the finding that amplified feedback without success makes players feel less capable.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Tier</th><th>You did this</th><th>Time</th><th>Camera</th><th>Paint</th><th>Sound</th></tr></thead>
+        <tbody>
+          <tr><td class="tier">1</td><td>Hit a guard</td><td>2 frames</td><td>None</td><td>Dust puff</td><td>Dull wood knock</td></tr>
+          <tr><td class="tier">2</td><td>Clean hit</td><td>5 frames</td><td>Small shake</td><td>Smear arc, sparks</td><td>Crack and thud, tili accent</td></tr>
+          <tr><td class="tier">3</td><td>Perfect Rok or dodge</td><td>8 frames, then brief slow motion</td><td>Punch in</td><td>Two-frame impact frame, ink ghost</td><td>Clang with bass, music ducks</td></tr>
+          <tr><td class="tier">4</td><td>Broke their Dum</td><td>12 frames</td><td>Hard shake, tilt</td><td>Colour drains to two tones, guard ring shatters</td><td>Dhol roll, crowd gasp</td></tr>
+          <tr><td class="tier">5</td><td>Tasveer on a broken enemy</td><td>2 to 3 seconds</td><td>Game leaves the screen</td><td>Full-screen painted hoarding</td><td>Silence, then one dagga</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="col muted">Tier 5 happens about once per duel or boss phase. It can be skipped with any button, and it shortens after you have seen a given weapon's painting three times. The stroke follows your real swing, the palette follows the weapon, and the arena light tints the paper.</p>
+  </div>
+</section>
+
+<section id="hit">
+  <div class="wrap">
+    <div class="reel">Reel 5 · forty frames</div>
+    <h2>Anatomy of one hit</h2>
+    <p class="col">A charged gandasa cleave, drawn at 60 frames per second. The five drawings are the key poses. The chart below them shows what each channel does on each frame.</p>
+    <div class="scroll">
+      <div class="strip">
+        <figure><canvas data-scene="h1" data-w="320" data-h="240"></canvas><figcaption><b>Frames 0 to 11 · anticipation</b>Weight goes to the back foot. The blade climbs. The camera drifts in.</figcaption></figure>
+        <figure><canvas data-scene="h2" data-w="320" data-h="240"></canvas><figcaption><b>Frames 12 to 13 · smear</b>Two frames carry the whole swing. The blade is drawn as its path.</figcaption></figure>
+        <figure><canvas data-scene="h3" data-w="320" data-h="240"></canvas><figcaption><b>Frames 14 to 15 · impact frame</b>Colour is thrown away. Black figures on white, lines from the point of contact.</figcaption></figure>
+        <figure><canvas data-scene="h4" data-w="320" data-h="240"></canvas><figcaption><b>Frames 14 to 21 · hit stop</b>Both fighters hold. The target has already snapped to its hit pose. The camera shakes while they stay still.</figcaption></figure>
+        <figure><canvas data-scene="h5" data-w="320" data-h="240"></canvas><figcaption><b>Frames 22 to 39 · release</b>Time returns. The target slides, dust rises, and the next input may cancel from frame 30.</figcaption></figure>
+      </div>
+    </div>
+    <div class="scroll">
+      <div class="tl" role="img" aria-label="Timeline of a 40 frame heavy attack across six channels">
+        <div class="row ruler"><b>Frame</b><i style="--a:0;--b:12">0</i><i style="--a:12;--b:14">12</i><i style="--a:14;--b:22">14</i><i style="--a:22;--b:30">22</i><i style="--a:30;--b:40">30 to 39</i></div>
+        <div class="row"><b>Pose</b><i style="--a:0;--b:12">Wind-up</i><i class="y" style="--a:12;--b:14">Swing</i><i class="r" style="--a:14;--b:22">Contact, held</i><i style="--a:22;--b:30">Follow through</i><i class="t" style="--a:30;--b:40">Recover. Cancel window open on hit</i></div>
+        <div class="row"><b>Time</b><i style="--a:0;--b:14">Normal speed</i><i class="r" style="--a:14;--b:22">Frozen for both fighters</i><i style="--a:22;--b:26">Ease back</i><i style="--a:26;--b:40">Normal speed</i></div>
+        <div class="row"><b>Camera</b><i style="--a:0;--b:12">Slow push in</i><i class="r" style="--a:14;--b:18">Punch, shake peak</i><i style="--a:18;--b:28">Shake decays</i><i style="--a:28;--b:40">Settle back</i></div>
+        <div class="row"><b>Paint</b><i class="y" style="--a:12;--b:14">Smear</i><i class="r" style="--a:14;--b:16">Flash</i><i style="--a:16;--b:30">Sparks, then dust</i></div>
+        <div class="row"><b>Sound</b><i style="--a:0;--b:10">Breath, cloth</i><i class="y" style="--a:10;--b:14">Whoosh rises</i><i class="r" style="--a:14;--b:17">Crack and thud</i><i style="--a:17;--b:32">Steel ring, grunt, dust</i></div>
+        <div class="row"><b>Dhol</b><i style="--a:0;--b:14">Groove</i><i class="t" style="--a:14;--b:23">Ducks under the hit</i><i class="y" style="--a:23;--b:40">Tili accent on the next beat</i></div>
+      </div>
+    </div>
+    <p class="col muted">The whoosh leads contact by four frames because the ear expects it. The crack lands on the same frame as the impact drawing, which is what the research calls sound coherence. The screen shakes during the freeze and the fighters do not, so the pose stays readable.</p>
+  </div>
+</section>
+
+<section id="storyboard">
+  <div class="wrap">
+    <div class="reel">Reel 6 · the boards</div>
+    <h2>Storyboard</h2>
+    <p class="col">Three sequences cover the full arc of a duel, and a fourth shows a boss. Every panel is drawn in code by a small pose rig, the same approach the game will use for its fighters. Each caption lists what is on screen, what you hear and what your hands are doing.</p>
+
+    <div class="seq"><h3>A. The lalkara</h3><span class="ur" lang="pa-Arab">للکارا</span><p>The opening of every duel. Tension is built by removing things: first movement, then music, then most of the picture.</p></div>
+    <div class="board">
+      <figure><canvas data-scene="a1"></canvas><figcaption><div class="shot">A1 · wide · 4 seconds</div><h4>Two men and a field</h4><dl><dt>Screen</dt><dd>Mustard in flower at dusk. The hero on the left with the gandasa on his shoulder, the rival far right. Only turbans and crops have colour.</dd><dt>Sound</dt><dd>Wind in the crop. The dhol plays a slow heartbeat on the bass side only.</dd><dt>Hands</dt><dd>Walk forward. Nothing else is asked yet.</dd></dl></figcaption></figure>
+      <figure><canvas data-scene="a2"></canvas><figcaption><div class="shot">A2 · extreme close · 1.5 seconds</div><h4>The look</h4><dl><dt>Screen</dt><dd>The frame closes to a slit and splits. His eyes, then yours.</dd><dt>Sound</dt><dd>The dhol stops. Wind only, pitched down.</dd><dt>Hands</dt><dd>Hold <kbd>F</kbd> to draw breath. A ring begins to fill.</dd></dl></figcaption></figure>
+      <figure><canvas data-scene="a3"></canvas><figcaption><div class="shot">A3 · medium · the bharak</div><h4>The roar</h4><dl><dt>Screen</dt><dd>The screen floods red. The word fills the frame as it is shouted. The rival flinches for six frames.</dd><dt>Sound</dt><dd>The voiced bharak, doubled by one dagga hit and a crowd answering.</dd><dt>Hands</dt><dd>Release on the flinch. Early or late and he strikes first.</dd></dl></figcaption></figure>
+      <figure><canvas data-scene="a4"></canvas><figcaption><div class="shot">A4 · impact frame · 2 frames</div><h4>First blood</h4><dl><dt>Screen</dt><dd>Both men have crossed. Black on white, one brush stroke between them.</dd><dt>Sound</dt><dd>Steel crack, then the full dhol groove starts.</dd><dt>Hands</dt><dd>A perfect release opens the duel with his Dum already cracked.</dd></dl></figcaption></figure>
+    </div>
+
+    <div class="seq"><h3>B. The Tasveer</h3><span class="ur" lang="pa-Arab">تصویر</span><p>The signature moment. The game leaves the screen and a painter takes over. Play it below, then read the panels.</p></div>
+
+    <div class="animatic">
+      <canvas id="animatic" data-scene="anim" aria-label="Animatic of the painted finisher"></canvas>
+      <div class="bar">
+        <button id="play" type="button">Play the finisher</button>
+        <button id="mute" type="button" class="ghost" aria-pressed="false">Sound is on</button>
+        <span class="beat" id="beat">Six seconds. Sound is synthesised in the page as a placeholder for real dhol and voice.</span>
+      </div>
+    </div>
+
+    <div class="board">
+      <figure><canvas data-scene="b1"></canvas><figcaption><div class="shot">B1 · tier 4 · Dum breaks</div><h4>He has no breath left</h4><dl><dt>Screen</dt><dd>Colour drains to two tones. His guard ring shatters. He folds forward.</dd><dt>Sound</dt><dd>Dhol roll that stops dead. One long exhale.</dd><dt>Hands</dt><dd>Hold <kbd>K</kbd>. The swing you make now is the stroke that gets painted.</dd></dl></figcaption></figure>
+      <figure><canvas data-scene="b2"></canvas><figcaption><div class="shot">B2 · cut to black · 15 frames</div><h4>The game is gone</h4><dl><dt>Screen</dt><dd>Nothing, except the reel-change mark in the corner.</dd><dt>Sound</dt><dd>Complete silence. This is the loudest moment in the fight.</dd><dt>Hands</dt><dd>Nothing. Any button skips ahead.</dd></dl></figcaption></figure>
+      <figure><canvas data-scene="b3"></canvas><figcaption><div class="shot">B3 · the stroke · 45 frames</div><h4>One brush stroke</h4><dl><dt>Screen</dt><dd>A dry brush travels the exact path your blade took, at the speed you swung.</dd><dt>Sound</dt><dd>Bristle on canvas. Nothing else.</dd><dt>Hands</dt><dd>Controller rumble follows the brush.</dd></dl></figcaption></figure>
+      <figure><canvas data-scene="b4"></canvas><figcaption><div class="shot">B4 · the painting · 90 frames</div><h4>Hoarding</h4><dl><dt>Screen</dt><dd>The stroke becomes the blade's path in a full painted poster. The word vaar is lettered in.</dd><dt>Sound</dt><dd>One dagga hit on the reveal. A chimta rattle as the word lands.</dd><dt>Hands</dt><dd>Nothing. The picture holds, then drips.</dd></dl></figcaption></figure>
+      <figure><canvas data-scene="b5"></canvas><figcaption><div class="shot">B5 · variation</div><h4>Never the same picture</h4><dl><dt>Screen</dt><dd>The same moment won bare-handed. Different palette, different stroke, the wrestler's word chit.</dd><dt>Sound</dt><dd>Same structure, with a pit crowd in place of the chimta.</dd><dt>Hands</dt><dd>The throw direction you chose sets the arc.</dd></dl></figcaption></figure>
+      <figure><canvas data-scene="b6"></canvas><figcaption><div class="shot">B6 · back to the field</div><h4>Dust settles</h4><dl><dt>Screen</dt><dd>A white flash returns the game. He is down. Colour comes back from the ground up.</dd><dt>Sound</dt><dd>The dhol returns one layer fuller than before.</dd><dt>Hands</dt><dd>Control is back at once. Josh is full.</dd></dl></figcaption></figure>
+    </div>
+
+    <div class="seq"><h3>C. The akhara</h3><span class="ur" lang="pa-Arab">اکھاڑا</span><p>A boss built to teach the weapon triangle. The pehlwan cannot be cut down with the gandasa. He has to be thrown.</p></div>
+    <div class="board">
+      <figure><canvas data-scene="c1"></canvas><figcaption><div class="shot">C1 · wide · arena</div><h4>The pit at night</h4><dl><dt>Screen</dt><dd>Torches ring an earthen pit. The village watches in silhouette. The drummer is on screen, left.</dd><dt>Sound</dt><dd>The dhol is in the scene, so it pans and gets louder as you move near him.</dd><dt>Hands</dt><dd>The gandasa bounces off him. The game is asking you to switch to bare hands.</dd></dl></figcaption></figure>
+      <figure><canvas data-scene="c2"></canvas><figcaption><div class="shot">C2 · close · the throw</div><h4>Under and over</h4><dl><dt>Screen</dt><dd>A perfect Rok against his grab turns into a lift. The camera drops low to make him huge.</dd><dt>Sound</dt><dd>The crowd rises with him and cuts when he lands.</dd><dt>Hands</dt><dd>Rotate the stick to finish the throw. Its direction becomes the painted arc.</dd></dl></figcaption></figure>
+      <figure><canvas data-scene="c3"></canvas><figcaption><div class="shot">C3 · card</div><h4>Interval</h4><dl><dt>Screen</dt><dd>The film stops for its interval, as it would in a Lahore cinema in 1979. It is the save point.</dd><dt>Sound</dt><dd>Projector hum, a tea seller calling outside.</dd><dt>Hands</dt><dd>Upgrade, change outfit, or carry on.</dd></dl></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="sound">
+  <div class="wrap">
+    <div class="reel">Reel 7 · the ears</div>
+    <h2>Sound and music</h2>
+    <div class="col">
+      <h3>The drummer is in the scene</h3>
+      <p>Punjabi fairs and wrestling bouts are played in by a dhol. We put the drummer at the edge of the arena and make him the adaptive score. He has five states: a bass heartbeat during the lalkara, a walking groove when blades meet, double time when either fighter's Dum is nearly gone, a dead stop for the Tasveer, and one bass hit when the painting lands. Because he is visible, the player learns to read the fight by ear.</p>
+      <h3>Instruments</h3>
+      <p>Dhol for pulse. Chimta, the jingling fire tongs, for sparkle on perfect actions. Algoza, the double flute, as a held drone for open country. Tumbi, one string, for the hero's motif. Sarangi for loss. Human voice sits above all of them: bharaks, grunts, a crowd that answers.</p>
+      <h3>Recipe for one hit</h3>
+      <p>Three layers, each with four to six variations and a small random pitch shift. A <strong style="color:var(--sarson)">transient</strong> in the first 20 milliseconds: a crack between 2 and 5 kilohertz that the ear locates. A <strong style="color:var(--sarson)">body</strong>: a thud around 60 to 120 hertz that gives weight. A <strong style="color:var(--sarson)">tail</strong>: steel ring, cloth, grit. The whoosh is its own sound and starts before contact. On tier 3 and above the music drops by about 3 decibels for 150 milliseconds so the hit has room.</p>
+      <h3>Silence</h3>
+      <p>The Tasveer works because everything stops first. We budget for silence the way we budget for effects.</p>
+      <h3>In the browser</h3>
+      <p>The Web Audio API schedules to the sample, so the beat clock that drives the dhol also drives the Taal bonus in combat. Audio starts on the first click or key press, which browsers require.</p>
+      <h3>Where the sounds come from</h3>
+      <p>The prototype uses synthesised placeholders like the ones in the animatic above. The real game needs recorded dhol and a Punjabi voice actor. Those are the two purchases that matter most to the feel.</p>
+    </div>
+  </div>
+</section>
+
+<section id="story">
+  <div class="wrap">
+    <div class="reel">Reel 8 · the picture</div>
+    <h2>Story: one film in five reels</h2>
+    <p class="col">The game presents itself as a lost Punjabi film from 1979, found in a tin and projected for you. It opens on a censor card. It has reel changes, an interval, scratches and a hand-painted poster for a title screen. Chapters are reels.</p>
+    <p class="col">Waryam is a tenant farmer's son in a canal village. The house of Baaz holds the land, the water and the debt. Its head, Shamsher Baaz, is feared and keeps his word. That is what makes him dangerous.</p>
+    <div class="reels">
+      <article><div class="num">Reel 1<small>Tutorial</small></div><div><h3>Mela</h3><p>Harvest fair. Waryam wrestles in the dangal for a prize goat, which teaches bare-hand combat. Baaz men arrive to collect a debt from his father. The first lalkara is shouted and lost.</p></div></article>
+      <article><div class="num">Reel 2<small>Daang</small></div><div><h3>Vair</h3><p>The canal gate is closed on the village. A night fight through standing sugarcane with a staff, lit by one lantern. The reel ends at the village council, where Shamsher states his terms in person.</p></div></article>
+      <article><div class="num">Reel 3<small>Boss</small></div><div><h3>Akhara</h3><p>Waryam's father's gandasa hangs in the old wrestling pit. Its keeper, the pehlwan Ustad Noor Din, will hand it over to whoever can throw him.</p></div></article>
+      <article class="interval">Interval</article>
+      <article><div class="num">Reel 4<small>Gandasa</small></div><div><h3>Haveli</h3><p>Up through the Baaz house, courtyard by courtyard. Mai Zarina, who runs the family, fights with twin sickles and never stands still.</p></div></article>
+      <article><div class="num">Reel 5<small>Duel</small></div><div><h3>Lalkara</h3><p>Dawn, the mustard field. Shamsher comes alone, as he promised. The last Tasveer has two versions, and the player chooses whether the blade falls.</p></div></article>
+    </div>
+    <p class="col muted">Reel 5 is the first thing we build. One arena and one enemy use every system, so the feel is proven before any content is made.</p>
+  </div>
+</section>
+
+<section id="build">
+  <div class="wrap">
+    <div class="reel">Reel 9 · the making</div>
+    <h2>How we build it</h2>
+    <div class="col">
+      <h3>Side-on duels, not full 3D</h3>
+      <p>Wukong and Yōtei are third-person 3D games made by hundreds of people with motion capture. A browser game by a small team cannot match that, and a weak copy would feel worse than no copy. A side-on arena with ink-silhouette fighters lets code carry the art. It loads in seconds, holds 60 frames per second on a laptop, and suits the painted-poster look. The camera still behaves like cinema: it pushes in, drops low, cuts to close-ups and leaves the scene for the Tasveer.</p>
+      <h3>Stack</h3>
+      <p>TypeScript and Vite. WebGL rendering through PixiJS with custom shaders for ink, grain and paint. A fixed 60 hertz simulation separate from rendering, so frame data means the same thing on every machine. Moves are rows in a data table: frames, hit boxes, hit stop, shake, sounds, cancel rules. Keyboard and gamepad from day one, with rumble. Web Audio for sound.</p>
+      <h3>Fighters are rigs, not sprites</h3>
+      <p>Each fighter is a 2D skeleton posed by code, as in the panels above. Key poses are authored by hand and the rig eases between them with anticipation and overshoot. Smears are generated from the weapon tip. One animator's worth of poses covers every character, and new enemies are new proportions and move tables.</p>
+      <h3>Options that ship with the first build</h3>
+      <p>Reduce flashes, which swaps impact frames for a dark vignette. Hit stop and shake sliders. Tells that use shape and sound as well as colour. Subtitles in Shahmukhi, Gurmukhi and English.</p>
+    </div>
+    <ol class="steps">
+      <li><span class="m">M0</span><div><b>Feel lab</b><p>Grey boxes. One hero, one training dummy, four verbs, and on-screen sliders for every value in the hit chart. <em>Done when hitting the dummy for five minutes is fun with the sound on and with it off.</em></p></div></li>
+      <li><span class="m">M1</span><div><b>One duel</b><p>A rival with readable tells, Dum and Josh, the lalkara opener, feedback tiers 1 to 4. <em>Done when a new player wins by their fifth try and can say why they lost the others.</em></p></div></li>
+      <li><span class="m">M2</span><div><b>Tasveer and dhol</b><p>The painted finisher driven by the real swing path, and the five-state drummer. <em>Done when people who watch over a shoulder ask to play.</em></p></div></li>
+      <li><span class="m">M3</span><div><b>Art and second weapon</b><p>Painted backdrops, cloth and dust, film-frame interface, the daang, Hoarding mode.</p></div></li>
+      <li><span class="m">M4</span><div><b>The reels</b><p>Akhara boss, haveli, story scenes, recorded dhol and Punjabi voice.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section id="decisions">
+  <div class="wrap">
+    <div class="reel">Reel 10 · your call</div>
+    <h2>Decisions I need from you</h2>
+    <p class="col">I have picked a default for each so work can continue. Tell me where you disagree.</p>
+    <div class="decide">
+      <div><h3>1. Names and characters</h3><p><b>Default: original.</b> Waryam, the house of Baaz, new bharaks. Maula Jatt, Noori Natt and their lines belong to the films' rights holders, and the 2022 remake was itself held up by a rights dispute. If you hold or can get those rights, say so and I will rename.</p></div>
+      <div><h3>2. Camera</h3><p><b>Default: side-on duels.</b> The alternative is third-person 3D. It is closer to Wukong on paper but needs a 3D artist, an animator and far more time before the first satisfying hit.</p></div>
+      <div><h3>3. Blood</h3><p><b>Default: paint, not gore.</b> The source films are famously bloody. I propose red as brushwork and ink, with nothing anatomical. Hoarding mode could push it further.</p></div>
+      <div><h3>4. Language</h3><p><b>Default: Punjabi voice, Shahmukhi on screen</b>, with Gurmukhi and English subtitles. You should write or approve every bharak. My spellings need checking.</p></div>
+      <div><h3>5. Where it runs first</h3><p><b>Default: desktop browser</b> with keyboard or gamepad. Touch controls for phones come after M2, because precise timing on glass needs its own design pass.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="sources">
+  <div class="wrap">
+    <div class="reel">End credits</div>
+    <h2>Sources</h2>
+    <ol class="src">
+      <li>Lin et al., <a href="https://arxiv.org/abs/2208.06155">What Features Influence Impact Feel? A Study of Impact Feedback in Action Games</a>, 2022.</li>
+      <li>Kao, Ballou, Gerling, Breitsohl and Deterding, <a href="https://doi.org/10.1145/3613904.3642656">How does Juicy Game Feedback Motivate?</a>, CHI 2024.</li>
+      <li>Hicks, Gerling, Dickinson and Vanden Abeele, <a href="https://doi.org/10.1145/3311350.3347171">Juicy Game Design</a>, CHI PLAY 2019.</li>
+      <li>Pichlmair and Johansen, <a href="https://arxiv.org/abs/2011.09201">Designing Game Feel: A Survey</a>, IEEE Transactions on Games, 2022.</li>
+      <li>Smets and van der Spek, <a href="https://research.tue.nl/en/publications/that-sounds-juicy-exploring-juicy-audio-effects-in-video-games/">That Sounds Juicy</a>, 2021.</li>
+      <li>University of Waterloo Haptic Experience Lab, <a href="https://uwaterloo.ca/haptic-experience-lab/projects/juicy-haptic-design-vibrotactile-embellishments-can-improve">Juicy Haptic Design</a>, CHI 2021.</li>
+      <li>PlayStation Blog, <a href="https://blog.playstation.com/2022/10/04/game-developers-explain-what-makes-god-of-war-2018s-combat-tick/">Game developers explain what makes God of War's combat tick</a>, 2022.</li>
+      <li>GDC Vault, <a href="https://gdcvault.com/play/1027184/Honoring-the-Blade-Lethality-and">Honoring the Blade: Lethality and Combat Balance in Ghost of Tsushima</a>.</li>
+      <li>PC Gamer, <a href="https://pcgamer.com/great-moments-in-pc-gaming-the-moment-sekiros-sword-combat-clicks">When Sekiro's sword combat clicks</a>.</li>
+      <li>Dot Esports, <a href="https://dotesports.com/black-myth-wukong/guides/black-myth-wukong-focus-points-explained">Black Myth: Wukong focus points explained</a>; GamesRadar, <a href="https://gamesradar.com/games/action-rpg/black-myth-wukong-hands-on-preview">hands-on preview</a>.</li>
+      <li>Game Informer, <a href="https://gameinformer.com/2025/07/10/ghost-of-yotei-has-new-director-modes-inspired-by-miike-and-watanabe-and-lots-lots-more">Ghost of Yōtei director modes</a>; Game8, <a href="https://game8.co/articles/latest/ghost-of-yotei-combat-focuses-on-dirty-dueling">Yōtei combat and disarming</a>.</li>
+      <li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Maula_Jatt">Maula Jatt</a>, <a href="https://en.wikipedia.org/wiki/Gandasa">Gandasa</a>, <a href="https://en.wikipedia.org/wiki/The_Legend_of_Maula_Jatt">The Legend of Maula Jatt</a>.</li>
+      <li>Al Jazeera, <a href="https://www.aljazeera.com/features/2022/10/22/the-return-of-maula-jatt">The return of Maula Jatt</a>, 2022.</li>
+      <li>Scroll, <a href="https://scroll.in/reel/909311/severed-limbs-and-rivers-of-blood-the-film-that-inspired-fawad-khans-the-legend-of-maula-jatt">The film that inspired The Legend of Maula Jatt</a>.</li>
+      <li>Express Tribune, <a href="https://tribune.com.pk/story/468607/goonda-raj">Goonda raj</a>; <a href="https://tribune.com.pk/story/2167886/entertainment">The forgotten origin of Maula Jatt</a>.</li>
+      <li>Vice, <a href="https://vice.com/en/article/the-last-of-pakistan-cinema-artists-v27n2">The last of Pakistan's cinema artists</a>; Asia Society, <a href="https://asiasociety.org/blog/asia/interview-lahores-last-lollywood-poster-artist-looks-back-50-year-career">Lahore's last Lollywood poster artist</a>.</li>
+      <li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Osamu_Dezaki">Osamu Dezaki</a> and <a href="https://en.wikipedia.org/wiki/Smear_frame">Smear frame</a>; Know Your Meme, <a href="https://knowyourmeme.com/memes/cultures/impact-frames">Impact frames</a>.</li>
+      <li>The Outer Haven, <a href="https://www.theouterhaven.net/2016/08/going-all-out-an-keeping-it-stylish-in-persona-5/">Going all out and keeping it stylish in Persona 5</a>.</li>
+      <li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Dhol">Dhol</a> and <a href="https://en.wikipedia.org/wiki/Pehlwani">Pehlwani</a>; University of Arkansas, <a href="https://uark.pressbooks.pub/musicinworldcultures/chapter/indian-bhangra/">Bhangra</a>.</li>
+    </ol>
+  </div>
+</section>
+
+<div class="wrap"><footer>Lalkara is an original project. It is not affiliated with the makers of Maula Jatt, The Legend of Maula Jatt, Black Myth: Wukong or Ghost of Yōtei, which are named here as references only.</footer></div>
+
+<script>
+(() => {
+'use strict';
+/* ---------- tiny drawing kit ---------- */
+const D = Math.PI / 180, TAU = Math.PI * 2;
+const C = { ink:'#0e0a08', kohl:'#14100d', bone:'#f0e6d2', lal:'#d3261c', sarson:'#f0b51f', mor:'#1b8a86', dust:'#b9a78c', dusk:'#e8742a', earth:'#3a2416' };
+const NASTA = "'Noto Nastaliq Urdu','Noto Naskh Arabic',serif", DISP = "'Rakkas',Georgia,serif", MONO = "'IBM Plex Mono',monospace";
+const rng = seed => { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const mix = (p, q, t) => [lerp(p[0], q[0], t), lerp(p[1], q[1], t)];
+
+function ik(S, T, a, b, bend) {
+  let dx = T[0] - S[0], dy = T[1] - S[1], d = Math.hypot(dx, dy) || 1e-3;
+  const m = a + b - 1e-3;
+  if (d > m) { dx *= m / d; dy *= m / d; d = m; T = [S[0] + dx, S[1] + dy]; }
+  d = Math.max(d, Math.abs(a - b) + 1e-3);
+  const A = Math.acos(clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1)), ang = Math.atan2(dy, dx) + A * bend;
+  return [[S[0] + Math.cos(ang) * a, S[1] + Math.sin(ang) * a], T];
+}
+
+/* Poses. hip = height above ground, fF/fB = foot x (or [x, lift]), hF/hB = hand offset from shoulder,
+   w = weapon angle measured from straight down toward the facing side, grip = fraction from the butt. */
+const POSE = {
+  shoulder:{ lean:3,  head:0,   hip:.86, fF:.10, fB:-.10, hF:[.17,.16],  w:207, grip:.27, hB:[-.08,.58] },
+  plant:   { lean:2,  head:0,   hip:.86, fF:.12, fB:-.12, hF:[.27,.22],  w:181, grip:'ground', hB:[-.10,.56] },
+  windup:  { lean:-14,head:-6,  hip:.80, fF:.28, fB:-.26, hF:[-.08,-.36],w:222, grip:.22, hB:'shaft' },
+  swing:   { lean:8,  head:4,   hip:.72, fF:.38, fB:-.40, hF:[.34,-.24], w:138, grip:.22, hB:'shaft' },
+  contact: { lean:26, head:8,   hip:.62, fF:.46, fB:-.50, hF:[.54,.18],  w:80,  grip:.22, hB:'shaft' },
+  follow:  { lean:34, head:12,  hip:.58, fF:.48, fB:-.50, hF:[.36,.50],  w:30,  grip:.22, hB:'shaft' },
+  guard:   { lean:6,  head:0,   hip:.76, fF:.26, fB:-.24, hF:[.34,-.04], w:168, grip:.32, hB:'shaft' },
+  recoil:  { lean:-30,head:-18, hip:.78, fF:[.26,.10], fB:-.28, hF:[-.28,-.26], w:245, grip:.3, hB:[-.44,.10] },
+  broken:  { lean:40, head:28,  hip:.60, fF:.20, fB:-.18, hF:[.26,.50],  w:96,  grip:.3,  hB:[.10,.54] },
+  roar:    { lean:-12,head:-24, hip:.82, fF:.22, fB:-.24, hF:[.36,.24],  w:181, grip:'ground', hB:[-.42,.12] },
+  kushti:  { lean:32, head:-14, hip:.62, fF:.34, fB:-.36, hF:[.50,.08],  hB:[.36,.30] },
+  lift:    { lean:-4, head:-10, hip:.74, fF:.30, fB:-.30, hF:[.14,-.52], hB:[-.20,-.50] },
+  drum:    { lean:8,  head:4,   hip:.82, fF:.14, fB:-.14, hF:[.36,.30],  hB:[.02,.36] },
+  bossUp:  { lean:-6, head:0,   hip:.84, fF:.24, fB:-.24, hF:[.20,-.40], w:200, grip:.15, hB:[.44,.20] },
+  limp:    { lean:-20,head:-30, hip:.70, fF:[.30,.20], fB:[-.10,.05], hF:[-.40,-.30], hB:[.40,-.20] }
+};
+function lerpPose(a, b, t) {
+  const n = (x, y) => Array.isArray(x) || Array.isArray(y)
+    ? (() => { const p = Array.isArray(x) ? x : [x, 0], q = Array.isArray(y) ? y : [y, 0]; return [lerp(p[0], q[0], t), lerp(p[1], q[1], t)]; })()
+    : lerp(x, y, t);
+  return { lean:lerp(a.lean, b.lean, t), head:lerp(a.head, b.head, t), hip:lerp(a.hip, b.hip, t), fF:n(a.fF, b.fF), fB:n(a.fB, b.fB),
+    hF:n(a.hF, b.hF), w:(a.w == null || b.w == null) ? b.w : lerp(a.w, b.w, t),
+    grip:(typeof a.grip === 'number' && typeof b.grip === 'number') ? lerp(a.grip, b.grip, t) : b.grip,
+    hB:(Array.isArray(a.hB) && Array.isArray(b.hB)) ? n(a.hB, b.hB) : b.hB };
+}
+
+function fig(g, o) {
+  if (o.rim) fig(g, Object.assign({}, o, { rim:null, x:o.x - 2.2 * (o.face || 1), ground:o.ground - 2.2, ink:o.rim, cloth:o.rim, turban:o.rim, steel:o.rim, hem:null }));
+  const P = o.pose, f = o.face || 1, s = o.s, b = o.bulk || 1, gr = o.ground, air = (o.air || 0) * s;
+  const ink = o.ink || C.ink, cloth = o.cloth || ink, tcol = o.turban || C.lal;
+  const hip = [o.x, gr - P.hip * s - air];
+  const up = a => [Math.sin(a * D) * f, -Math.cos(a * D)];
+  const sp = up(P.lean), neck = [hip[0] + sp[0] * .56 * s, hip[1] + sp[1] * .56 * s];
+  const hd = up(P.lean + (P.head || 0)), head = [neck[0] + hd[0] * .17 * s, neck[1] + hd[1] * .17 * s];
+  const foot = v => { const a = Array.isArray(v) ? v : [v, 0]; return [o.x + a[0] * f * s, gr - a[1] * s - air]; };
+  const [kF, fF] = ik(hip, foot(P.fF), .45 * s, .45 * s, -f), [kB, fB] = ik(hip, foot(P.fB), .45 * s, .45 * s, -f);
+  const shF = [neck[0] + .03 * f * s, neck[1] + .06 * s], shB = [neck[0] - .05 * f * s, neck[1] + .06 * s];
+  let [eF, HF] = ik(shF, [shF[0] + P.hF[0] * f * s, shF[1] + P.hF[1] * s], .31 * s, .29 * s, f);
+  let W = null;
+  if (o.weapon && P.w != null) {
+    const len = ({ gandasa:1.45, daang:1.9, gada:1.0 })[o.weapon] * s, dir = [Math.sin(P.w * D) * f, Math.cos(P.w * D)];
+    let grip = P.grip; if (grip === 'ground') grip = clamp((gr - HF[1]) / (len * Math.max(.2, -dir[1])), .1, .9);
+    W = { dir, len, tip:[HF[0] + dir[0] * (1 - grip) * len, HF[1] + dir[1] * (1 - grip) * len], butt:[HF[0] - dir[0] * grip * len, HF[1] - dir[1] * grip * len] };
+  }
+  const hbT = (P.hB === 'shaft' && W) ? [HF[0] - W.dir[0] * .3 * s, HF[1] - W.dir[1] * .3 * s] : [shB[0] + (P.hB[0] || 0) * f * s, shB[1] + (P.hB[1] || 0) * s];
+  let [eB, HB] = ik(shB, hbT, .31 * s, .29 * s, f);
+  const out = { head, neck, hip, HF, HB, W, fF, fB };
+  if (o.dry) return out;
+
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+  const limb = (a, m, c, w) => { g.strokeStyle = ink; g.lineWidth = w; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(m[0], m[1]); g.lineTo(c[0], c[1]); g.stroke(); };
+  const shoe = p => { g.strokeStyle = ink; g.lineWidth = .05 * s; g.beginPath(); g.moveTo(p[0] - .03 * f * s, p[1] - .015 * s); g.lineTo(p[0] + .11 * f * s, p[1] - .015 * s); g.quadraticCurveTo(p[0] + .16 * f * s, p[1] - .015 * s, p[0] + .155 * f * s, p[1] - .055 * s); g.stroke(); };
+  limb(shB, eB, HB, .085 * s * b);
+  limb(hip, kB, fB, .115 * s * b); shoe(fB);
+  limb(hip, kF, fF, .115 * s * b); shoe(fF);
+  if (!o.bare) {                       /* the lacha: cloth wrapped from the waist, spanning both legs */
+    const aF = mix(kF, fF, .72), aB = mix(kB, fB, .72), fr = f * s;
+    g.fillStyle = cloth; g.beginPath();
+    g.moveTo(hip[0] - .16 * fr * b, hip[1] - .05 * s); g.lineTo(hip[0] + .16 * fr * b, hip[1] - .05 * s);
+    g.quadraticCurveTo(kF[0] + .12 * fr, kF[1], aF[0] + .09 * fr, aF[1]);
+    g.lineTo(aB[0] - .09 * fr, aB[1]); g.quadraticCurveTo(kB[0] - .12 * fr, kB[1], hip[0] - .16 * fr * b, hip[1] - .05 * s); g.fill();
+    if (o.hem) { g.strokeStyle = o.hem; g.lineWidth = .035 * s; g.beginPath(); g.moveTo(aF[0] + .08 * fr, aF[1] - .02 * s); g.lineTo(aB[0] - .08 * fr, aB[1] - .02 * s); g.stroke(); }
+  }
+  const n = [-sp[1], sp[0]], tw = (p, k) => [p[0] + n[0] * k * s * b, p[1] + n[1] * k * s * b];
+  g.fillStyle = o.kurta || ink; g.beginPath();
+  let q = tw(hip, .15); g.moveTo(q[0], q[1]); q = tw(neck, .19); g.lineTo(q[0], q[1]); q = tw(neck, -.19); g.lineTo(q[0], q[1]); q = tw(hip, -.15); g.lineTo(q[0], q[1]); g.closePath(); g.fill();
+  g.beginPath(); g.ellipse(neck[0] - sp[0] * .04 * s, neck[1] - sp[1] * .04 * s + .05 * s, .2 * s * b, .12 * s * b, Math.atan2(n[1], n[0]), 0, TAU); g.fill();
+  g.beginPath(); g.arc(hip[0], hip[1], .16 * s * b, 0, TAU); g.fill();
+  /* head, nose, turban with its loose tail */
+  g.fillStyle = ink; g.beginPath(); g.arc(head[0], head[1], .105 * s * (b > 1 ? 1.22 : 1), 0, TAU); g.fill();
+  g.beginPath(); g.moveTo(head[0] + .08 * f * s, head[1] - .03 * s); g.lineTo(head[0] + .15 * f * s, head[1] + .03 * s); g.lineTo(head[0] + .07 * f * s, head[1] + .06 * s); g.fill();
+  if (!o.bareHead) {
+    const tc = [head[0] + hd[0] * .07 * s - .01 * f * s, head[1] + hd[1] * .07 * s], wd = o.wind == null ? 1 : o.wind;
+    g.fillStyle = tcol; g.beginPath(); g.ellipse(tc[0], tc[1], .16 * s, .115 * s, (P.lean + (P.head || 0)) * D * f, 0, TAU); g.fill();
+    g.beginPath(); g.moveTo(tc[0] - .10 * f * s, tc[1] - .05 * s);
+    g.quadraticCurveTo(tc[0] - (.26 + .1 * wd) * f * s, tc[1] - .10 * s, tc[0] - (.30 + .28 * wd) * f * s, tc[1] + (.16 - .12 * wd) * s);
+    g.quadraticCurveTo(tc[0] - (.22 + .08 * wd) * f * s, tc[1] + .04 * s, tc[0] - .10 * f * s, tc[1] + .06 * s); g.fill();
+  }
+  if (W) {
+    g.strokeStyle = o.wood || ink; g.lineWidth = .048 * s; g.beginPath(); g.moveTo(W.butt[0], W.butt[1]); g.lineTo(W.tip[0], W.tip[1]); g.stroke();
+    const u = W.dir, e = [-u[1] * f, u[0] * f], pt = (a, c) => [W.tip[0] + u[0] * a * s + e[0] * c * s, W.tip[1] + u[1] * a * s + e[1] * c * s];
+    if (o.weapon === 'gandasa') {
+      const p0 = pt(-.40, 0), p1 = pt(-.36, .17), p2 = pt(-.10, .27), p3 = pt(.07, .10), p4 = pt(.04, 0);
+      g.fillStyle = o.steel || C.bone; g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.quadraticCurveTo(p2[0], p2[1], p3[0], p3[1]); g.lineTo(p4[0], p4[1]); g.closePath(); g.fill();
+    } else if (o.weapon === 'gada') {
+      const c = pt(-.12, 0); g.fillStyle = o.wood || ink; g.beginPath(); g.ellipse(c[0], c[1], .30 * s, .22 * s, Math.atan2(u[1], u[0]), 0, TAU); g.fill();
+    }
+  }
+  limb(shF, eF, HF, .09 * s * b);
+  g.fillStyle = ink; for (const h of [HF, HB]) { g.beginPath(); g.arc(h[0], h[1], .055 * s * b, 0, TAU); g.fill(); }
+  g.restore();
+  return out;
+}
+function figRot(g, o, ang, px, py) { g.save(); g.translate(px, py); g.rotate(ang * D); g.translate(-px, -py); const r = fig(g, o); g.restore(); return r; }
+
+function brush(g, pts, w, col, seed, prog) {
+  const r = rng(seed), N = pts.length, m = Math.max(2, Math.floor((N - 1) * (prog == null ? 1 : prog)));
+  const nrm = k => { const p = pts[Math.max(k - 1, 0)], q = pts[Math.min(k + 1, N - 1)]; let x = -(q[1] - p[1]), y = q[0] - p[0]; const l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
+  const tap = k => .22 + .78 * Math.pow(Math.sin(Math.PI * clamp(k / (N - 1), .02, .98)), .55);
+  g.save(); g.fillStyle = col; g.strokeStyle = col; g.lineCap = 'round';
+  g.globalAlpha = .9; g.beginPath();
+  for (let k = 0; k <= m; k++) { const v = nrm(k), t = tap(k) * w * .36; g.lineTo(pts[k][0] + v[0] * t, pts[k][1] + v[1] * t); }
+  for (let k = m; k >= 0; k--) { const v = nrm(k), t = tap(k) * w * .36; g.lineTo(pts[k][0] - v[0] * t, pts[k][1] - v[1] * t); }
+  g.fill();
+  const B = Math.round(w * .9);
+  for (let i = 0; i < B; i++) {
+    const off = (i / (B - 1) - .5), st = Math.floor(r() * 4), cut = m - Math.floor(r() * r() * m * .45);
+    g.globalAlpha = .3 + .6 * r(); g.lineWidth = .6 + r() * 1.6; g.beginPath();
+    for (let k = st; k <= cut; k++) { const v = nrm(k), t = tap(k) * w * off * 1.05; g.lineTo(pts[k][0] + v[0] * t, pts[k][1] + v[1] * t); }
+    g.stroke();
+  }
+  g.restore();
+  return pts[m];
+}
+const qpts = (a, c, b, n) => Array.from({ length:n + 1 }, (_, i) => { const t = i / n, u = 1 - t; return [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]; });
+function splat(g, x, y, R, seed, col) { const r = rng(seed); g.save(); g.fillStyle = col; for (let i = 0; i < 46; i++) { const a = r() * TAU, d = Math.pow(r(), .6) * R, k = (1 - d / R) * R * .16 * r() + .7; g.beginPath(); g.ellipse(x + Math.cos(a) * d, y + Math.sin(a) * d * .8, k * (1 + r()), k, a, 0, TAU); g.fill(); } g.restore(); }
+function puff(g, x, y, R, col, al) { const gr = g.createRadialGradient(x, y, 0, x, y, R); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.save(); g.globalAlpha = al; g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill(); g.restore(); }
+function burst(g, cx, cy, R, n, a, b, rot) { g.save(); g.fillStyle = a; g.fillRect(cx - R, cy - R, R * 2, R * 2); g.fillStyle = b; for (let i = 0; i < n; i++) { const t0 = (i / n) * TAU + (rot || 0), t1 = t0 + TAU / n / 2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(t0) * R, cy + Math.sin(t0) * R); g.lineTo(cx + Math.cos(t1) * R, cy + Math.sin(t1) * R); g.fill(); } g.restore(); }
+function rays(g, cx, cy, W, H, seed, col, n, inner) { const r = rng(seed), R = Math.hypot(W, H); g.save(); g.fillStyle = col; for (let i = 0; i < n; i++) { const a = r() * TAU, w = .004 + r() * .018, d0 = inner * (.7 + r() * .9); g.beginPath(); g.moveTo(cx + Math.cos(a) * d0, cy + Math.sin(a) * d0); g.lineTo(cx + Math.cos(a - w) * R, cy + Math.sin(a - w) * R); g.lineTo(cx + Math.cos(a + w) * R, cy + Math.sin(a + w) * R); g.fill(); } g.restore(); }
+function grain(g, W, H, seed, n) { const r = rng(seed); g.save(); for (let i = 0; i < n; i++) { g.fillStyle = r() < .5 ? 'rgba(255,240,210,.10)' : 'rgba(0,0,0,.16)'; g.fillRect(r() * W, r() * H, 1 + r() * 1.4, 1 + r() * 1.4); } g.restore(); }
+function word(g, str, x, y, px, col, o) { o = o || {}; g.save(); g.translate(x, y); g.rotate((o.rot || 0) * D); if (o.sc) g.scale(o.sc, o.sc); g.font = (o.weight || 700) + ' ' + px + 'px ' + (o.font || NASTA); g.textAlign = o.align || 'center'; g.textBaseline = 'middle'; if (o.dir) g.direction = o.dir; if (o.shadow) { g.fillStyle = o.shadow; g.fillText(str, px * .05, px * .06); } g.fillStyle = col; g.fillText(str, 0, 0); g.restore(); }
+function bars(g, W, H, k) { g.fillStyle = '#000'; g.fillRect(0, 0, W, H * k); g.fillRect(0, H * (1 - k), W, H * k); }
+function cue(g, x, y) { g.save(); g.fillStyle = C.bone; g.globalAlpha = .9; g.beginPath(); g.arc(x, y, 9, 0, TAU); g.fill(); g.globalAlpha = 1; g.strokeStyle = C.ink; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 5, 0, TAU); g.stroke(); g.restore(); }
+function scallop(g, W, y, col, flip) { g.save(); g.fillStyle = col; for (let x = 0; x < W + 20; x += 20) { g.beginPath(); g.arc(x, y, 11, flip ? Math.PI : 0, flip ? TAU : Math.PI); g.fill(); } g.restore(); }
+
+/* ---------- backdrops ---------- */
+function kikar(g, x, y, s, col) { g.save(); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = s * .07; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + s * .08, y - s * .5, x - s * .05, y - s * .8); g.moveTo(x + s * .03, y - s * .45); g.quadraticCurveTo(x + s * .3, y - s * .6, x + s * .38, y - s * .82); g.stroke(); for (const [dx, dy, rx] of [[-.1, -.88, .5], [.4, -.9, .36], [.12, -1.0, .42]]) { g.beginPath(); g.ellipse(x + dx * s, y + dy * s, rx * s, s * .11, 0, 0, TAU); g.fill(); } g.restore(); }
+function village(g, x, y, col, seed) { const r = rng(seed); g.save(); g.fillStyle = col; let cx = x; for (let i = 0; i < 9; i++) { const w = 16 + r() * 26, h = 8 + r() * 14; g.fillRect(cx, y - h, w, h); if (r() < .3) g.fillRect(cx + w * .3, y - h - 5, 5, 5); cx += w - 2; } g.beginPath(); g.arc(x + 70, y - 20, 9, Math.PI, 0); g.fill(); g.fillRect(x + 68.5, y - 36, 3, 8); g.restore(); }
+function field(g, W, H, tone, seed) {
+  const hz = 236, r = rng(seed || 7);
+  const pal = tone === 'ochre' ? ['#c98f2c', '#e0ad45', '#ebc873', '#2a1a10', '#3a2614', null]
+    : tone === 'dawn' ? ['#2c3350', '#b65a3c', '#f2b85a', '#2a1c10', '#3d2c12', C.sarson]
+    : ['#123a42', '#c45a26', '#f3b23a', '#24170d', '#3b2a10', C.sarson];
+  let gr = g.createLinearGradient(0, 0, 0, hz); gr.addColorStop(0, pal[0]); gr.addColorStop(.62, pal[1]); gr.addColorStop(1, pal[2]); g.fillStyle = gr; g.fillRect(0, 0, W, hz);
+  if (tone !== 'ochre') { puff(g, 430, hz - 6, 150, '#ffe9a8', .55); g.fillStyle = '#ffe7a0'; g.beginPath(); g.arc(430, hz - 8, 34, 0, TAU); g.fill(); }
+  else { g.fillStyle = '#f6dc96'; g.beginPath(); g.arc(430, hz - 60, 30, 0, TAU); g.fill(); }
+  village(g, 20, hz + 1, pal[3], 5); kikar(g, 560, hz + 2, 60, pal[3]); kikar(g, 212, hz + 1, 26, pal[3]);
+  gr = g.createLinearGradient(0, hz, 0, H); gr.addColorStop(0, pal[4]); gr.addColorStop(1, pal[3]); g.fillStyle = gr; g.fillRect(0, hz, W, H - hz);
+  if (pal[5]) { g.fillStyle = pal[5]; for (let i = 0; i < 520; i++) { const d = Math.pow(r(), 1.7), y = hz + 2 + d * (H - hz - 2), x = r() * W, k = .6 + d * 2.2; g.globalAlpha = .35 + .6 * r(); g.fillRect(x, y, k * 1.6, k); } g.globalAlpha = 1; }
+  else { g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 1; for (let i = 0; i < 9; i++) { const y = hz + 6 + i * i * 1.6; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y + 2); g.stroke(); } }
+}
+function windLines(g, W, seed, col) { const r = rng(seed); g.save(); g.strokeStyle = col; g.lineWidth = .8; for (let i = 0; i < 9; i++) { const x = r() * W, y = 40 + r() * 230, l = 40 + r() * 90; g.globalAlpha = .15 + r() * .3; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l * .5, y - 5 - r() * 6, x + l, y + 2); g.stroke(); } g.restore(); }
+function akhara(g, W, H) {
+  let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0b0d22'); gr.addColorStop(.6, '#1d1a3a'); gr.addColorStop(1, '#2a1a1c'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#efe6c9'; g.beginPath(); g.arc(540, 52, 20, 0, TAU); g.fill(); g.fillStyle = '#0b0d22'; g.beginPath(); g.arc(548, 46, 18, 0, TAU); g.fill();
+  const r = rng(31);
+  for (const tx of [70, 210, 430, 580]) puff(g, tx, 150, 95, '#ff9a3a', .42);
+  g.fillStyle = '#0a0810'; for (let x = -6; x < W + 10; x += 13 + r() * 5) { const y = 196 + r() * 12; g.beginPath(); g.arc(x, y, 7, 0, TAU); g.fill(); g.fillRect(x - 9, y + 4, 18, 60); g.beginPath(); g.ellipse(x, y - 5, 9, 5.5, 0, 0, TAU); g.fill(); }
+  for (const tx of [70, 210, 430, 580]) { g.fillStyle = '#0a0810'; g.fillRect(tx - 1.5, 150, 3, 70); g.fillStyle = '#ffb347'; g.beginPath(); g.moveTo(tx - 6, 152); g.quadraticCurveTo(tx, 124, tx + 2, 134); g.quadraticCurveTo(tx + 8, 142, tx + 6, 152); g.fill(); g.fillStyle = '#fff1b8'; g.beginPath(); g.arc(tx, 148, 3, 0, TAU); g.fill(); }
+  gr = g.createRadialGradient(320, 300, 20, 320, 300, 330); gr.addColorStop(0, '#c98a4a'); gr.addColorStop(.7, '#7a4a2a'); gr.addColorStop(1, '#2a1812'); g.fillStyle = gr; g.beginPath(); g.ellipse(320, 312, 350, 84, 0, 0, TAU); g.fill();
+}
+function dhol(g, x, y, s, f) { g.save(); g.translate(x, y); g.rotate(-12 * D * f); g.fillStyle = '#5a2a12'; g.beginPath(); g.ellipse(0, 0, .34 * s, .2 * s, 0, 0, TAU); g.fill(); g.strokeStyle = C.sarson; g.lineWidth = 1.2; for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(i * .08 * s, -.19 * s); g.lineTo((i + .5) * .08 * s, .19 * s); g.stroke(); } g.fillStyle = C.bone; g.beginPath(); g.ellipse(.33 * s * f, 0, .05 * s, .19 * s, 0, 0, TAU); g.fill(); g.restore(); }
+
+/* ---------- the duel shot used by several panels and the animatic ---------- */
+function duel(g, W, H, o) {
+  const inv = o.inv, gy = 318;
+  const hero = Object.assign({ x:262, ground:gy, s:66, face:1, pose:POSE.guard, weapon:'gandasa', turban:inv ? C.ink : C.lal, steel:inv ? C.ink : C.bone, hem:inv ? null : C.sarson, cloth:inv ? C.ink : '#1a1626' }, o.hero || {});
+  const riv = Object.assign({ x:392, ground:gy, s:68, face:-1, pose:POSE.guard, weapon:'gandasa', turban:inv ? C.ink : C.mor, steel:inv ? C.ink : C.bone, cloth:inv ? C.ink : '#1c1410' }, o.rival || {});
+  const dry = fig(g, Object.assign({}, hero, { dry:true })), hit = dry.W ? [dry.W.tip[0] - dry.W.dir[0] * hero.s * .2, dry.W.tip[1] - dry.W.dir[1] * hero.s * .2] : [380, 250];
+  if (inv) { g.fillStyle = C.bone; g.fillRect(0, 0, W, H); rays(g, hit[0], hit[1], W, H, 4, C.ink, 60, 70); g.fillStyle = C.ink; g.fillRect(0, gy, W, H - gy); }
+  else field(g, W, H, o.tone || 'dusk', 7);
+  if (!inv) { g.fillStyle = 'rgba(0,0,0,.35)'; for (const c of [hero, riv]) { g.beginPath(); g.ellipse(c.x, gy + 2, c.s * .5, 5, 0, 0, TAU); g.fill(); } }
+  if (o.ghost) { g.save(); g.globalAlpha = .28; fig(g, Object.assign({}, hero, o.ghost, { ink:C.bone, cloth:C.bone, turban:C.bone, hem:null })); g.restore(); }
+  if (o.rival && o.rival.rot) figRot(g, riv, o.rival.rot, riv.x, gy); else fig(g, riv);
+  if (o.smear) {                       /* the blade drawn as the path it travelled */
+    const a = o.smear[0], b = o.smear[1], n = 14, outer = [], inner = [];
+    for (let i = 0; i <= n; i++) { const r = fig(g, Object.assign({}, hero, { pose:lerpPose(a, b, i / n), dry:true })); outer.push(r.W.tip); inner.push([r.W.tip[0] - r.W.dir[0] * hero.s * .55, r.W.tip[1] - r.W.dir[1] * hero.s * .55]); }
+    for (let i = 0; i < n; i++) { g.fillStyle = inv ? C.ink : C.bone; g.globalAlpha = .08 + .8 * Math.pow(i / n, 2); g.beginPath(); g.moveTo(outer[i][0], outer[i][1]); g.lineTo(outer[i + 1][0], outer[i + 1][1]); g.lineTo(inner[i + 1][0], inner[i + 1][1]); g.lineTo(inner[i][0], inner[i][1]); g.fill(); } g.globalAlpha = 1;
+  }
+  const h = fig(g, hero);
+  if (o.sparks) { const r = rng(9), c = hit; g.save(); g.strokeStyle = C.sarson; g.lineCap = 'round'; for (let i = 0; i < 16; i++) { const a = r() * TAU, d0 = 6 + r() * 8, d1 = d0 + 8 + r() * 26; g.lineWidth = 1 + r() * 2; g.beginPath(); g.moveTo(c[0] + Math.cos(a) * d0, c[1] + Math.sin(a) * d0); g.lineTo(c[0] + Math.cos(a) * d1, c[1] + Math.sin(a) * d1); g.stroke(); } g.fillStyle = '#fff'; g.beginPath(); g.arc(c[0], c[1], 7, 0, TAU); g.fill(); g.restore(); }
+  if (o.dust) for (const d of o.dust) puff(g, d[0], d[1], d[2], inv ? '#000' : '#d8b98a', d[3] || .5);
+  return h;
+}
+function cam(g, W, H, z, cx, cy, sh) { g.translate(W / 2 + (sh ? sh[0] : 0), H / 2 + (sh ? sh[1] : 0)); if (sh && sh[2]) g.rotate(sh[2] * D); g.scale(z, z); g.translate(-cx, -cy); }
+
+/* ---------- posters ---------- */
+function poster(g, W, H, kind, t) {
+  t = t == null ? 1 : t;
+  const teal = kind === 'kushti';
+  burst(g, teal ? 320 : 330, teal ? 200 : 210, 520, 18, teal ? '#0f5f5c' : '#a3140f', teal ? C.mor : C.lal, .2);
+  puff(g, 330, 200, 230, C.sarson, .8);
+  if (!teal) {
+    const pts = qpts([70, 60], [300, 40], [520, 300], 40); brush(g, pts, 46, C.bone, 12, 1);
+    figRot(g, { x:432, ground:326, s:128, face:-1, pose:POSE.recoil, weapon:'gandasa', turban:C.mor, rim:C.sarson, steel:C.bone, cloth:'#1c1410' }, 14, 432, 326);
+    fig(g, { x:232, ground:330, s:138, face:1, pose:POSE.contact, weapon:'gandasa', turban:C.lal, rim:C.sarson, steel:C.bone, hem:C.sarson, cloth:'#1a1626' });
+    splat(g, 372, 196, 60, 3, C.ink); splat(g, 388, 186, 34, 5, C.lal);
+  } else {
+    const pts = qpts([150, 330], [200, 10], [520, 150], 40); brush(g, pts, 40, C.bone, 21, 1);
+    const hero = fig(g, { x:300, ground:332, s:124, face:1, pose:POSE.lift, turban:C.lal, rim:C.sarson, hem:C.sarson, cloth:'#1a1626' });
+    figRot(g, { x:352, ground:hero.HF[1] + 20, s:132, face:1, pose:POSE.limp, bulk:1.35, bare:true, bareHead:true, rim:C.sarson }, -96, 352, hero.HF[1] - 44);
+    splat(g, 300, 330, 70, 8, C.ink);
+  }
+  scallop(g, W, 0, C.sarson, false); scallop(g, W, H, C.sarson, true);
+  g.fillStyle = C.ink; g.fillRect(0, 0, 7, H); g.fillRect(W - 7, 0, 7, H);
+  if (t > .25) { const k = clamp((t - .25) / .12, 0, 1), sc = lerp(1.8, 1, ease(k)); g.save(); g.globalAlpha = k; word(g, teal ? 'چِت' : 'وار', teal ? 520 : 520, teal ? 262 : 92, teal ? 92 : 104, C.bone, { rot:teal ? -6 : -8, shadow:C.ink, sc }); g.restore(); }
+  if (t > .5 && !teal) { const r = rng(44), k = clamp((t - .5) / .5, 0, 1); g.fillStyle = C.ink; for (let i = 0; i < 6; i++) { const x = 346 + r() * 56, y = 204 + r() * 22, w = 2 + r() * 2, l = (18 + r() * 60) * k; g.fillRect(x, y, w, l); g.beginPath(); g.arc(x + w / 2, y + l, w * .9, 0, TAU); g.fill(); } }
+  grain(g, W, H, 3, 1400);
+}
+
+/* ---------- scenes ---------- */
+const S = {
+  a1(g, W, H) {
+    field(g, W, H, 'dusk', 7); windLines(g, W, 3, '#fff3c9');
+    g.strokeStyle = C.ink; g.lineWidth = 1.2; for (const [x, y] of [[300, 70], [322, 60], [344, 74], [120, 96]]) { g.beginPath(); g.moveTo(x - 6, y); g.quadraticCurveTo(x - 3, y - 5, x, y); g.quadraticCurveTo(x + 3, y - 5, x + 6, y); g.stroke(); }
+    fig(g, { x:120, ground:300, s:46, face:1, pose:POSE.shoulder, weapon:'gandasa', turban:C.lal, steel:C.bone, hem:C.sarson });
+    fig(g, { x:520, ground:292, s:40, face:-1, pose:POSE.plant, weapon:'gandasa', turban:C.mor, steel:C.bone });
+    g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(160, 302, 60, 4, 0, 0, TAU); g.fill();
+    bars(g, W, H, .07); grain(g, W, H, 1, 1100);
+  },
+  a2(g, W, H) {
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    const y0 = 122, y1 = 238;
+    const half = (x0, x1, c0, c1, look, tb) => {
+      g.save(); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y0); g.lineTo(x1 - 26, y1); g.lineTo(x0 - 26, y1); g.closePath(); g.clip();
+      const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, c0); gr.addColorStop(1, c1); g.fillStyle = gr; g.fillRect(0, y0, W, y1 - y0);
+      const mx = (x0 + x1) / 2 - 13;
+      g.fillStyle = tb; g.beginPath(); g.moveTo(x0 - 30, y0); g.lineTo(x1, y0); g.lineTo(x1, y0 + 22); g.quadraticCurveTo(mx, y0 + 44, x0 - 30, y0 + 18); g.fill();
+      for (const sx of [-1, 1]) {
+        const cx = mx + sx * 62, cy = 190, w = 34, inner = -sx;
+        g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(cx, cy + 4, w * 1.25, w * .62, 0, 0, TAU); g.fill();
+        g.fillStyle = C.bone; g.beginPath(); g.moveTo(cx - w, cy + 2); g.quadraticCurveTo(cx, cy - w * .62, cx + w, cy + 2); g.quadraticCurveTo(cx, cy + w * .42, cx - w, cy + 2); g.fill();
+        g.fillStyle = C.ink; g.beginPath(); g.arc(cx + look * w * .22, cy - 1, w * .3, 0, TAU); g.fill();
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(cx + look * w * .22 - 3, cy - 5, 2.5, 0, TAU); g.fill();
+        g.strokeStyle = C.ink; g.lineCap = 'round'; g.lineWidth = 11; g.beginPath(); g.moveTo(cx - inner * w * 1.25, cy - w * 1.0); g.quadraticCurveTo(cx, cy - w * .98, cx + inner * w * 1.05, cy - w * .44); g.stroke();
+        g.lineWidth = 3; g.beginPath(); g.moveTo(cx - w, cy + 1); g.quadraticCurveTo(cx, cy - w * .7, cx + w, cy + 1); g.stroke();
+      }
+      g.restore();
+    };
+    half(0, 336, '#7a1410', '#c2301f', 1, '#3d0a08');
+    half(336, W + 40, '#0b3f3d', '#1b8a86', -1, '#062423');
+    g.strokeStyle = C.bone; g.lineWidth = 3; g.beginPath(); g.moveTo(336, y0); g.lineTo(310, y1); g.stroke();
+    g.strokeStyle = C.sarson; g.lineWidth = 4; g.beginPath(); g.arc(320, 306, 20, -90 * D, 150 * D); g.stroke(); g.strokeStyle = 'rgba(240,230,210,.25)'; g.lineWidth = 1; g.beginPath(); g.arc(320, 306, 20, 0, TAU); g.stroke();
+    grain(g, W, H, 2, 900);
+  },
+  a3(g, W, H) {
+    burst(g, 196, 118, 620, 22, '#8f110d', C.lal, .1);
+    puff(g, 196, 118, 140, C.sarson, .75);
+    g.strokeStyle = C.bone; g.lineWidth = 3; for (const R of [70, 118, 170]) { g.globalAlpha = .9 - R / 260; g.beginPath(); g.arc(196, 118, R, -62 * D, 62 * D); g.stroke(); } g.globalAlpha = 1;
+    fig(g, { x:150, ground:352, s:150, face:1, pose:POSE.roar, weapon:'gandasa', turban:C.sarson, steel:C.bone, hem:C.sarson, cloth:'#1a1626', wind:1.3 });
+    figRot(g, { x:560, ground:330, s:52, face:-1, pose:POSE.recoil, weapon:'gandasa', turban:C.mor, steel:C.bone }, 6, 560, 330);
+    word(g, 'بڑھک', 420, 150, 118, C.sarson, { rot:-7, shadow:C.ink });
+    for (let i = 0; i < 3; i++) { g.fillStyle = i < 2 ? C.sarson : 'rgba(0,0,0,.4)'; g.beginPath(); g.moveTo(34 + i * 26, 30); g.lineTo(46 + i * 26, 42); g.lineTo(34 + i * 26, 54); g.lineTo(22 + i * 26, 42); g.fill(); }
+    grain(g, W, H, 3, 1200);
+  },
+  a4(g, W, H) {
+    g.fillStyle = C.bone; g.fillRect(0, 0, W, H); rays(g, 320, 200, W, H, 8, C.ink, 70, 150);
+    g.fillStyle = C.ink; g.fillRect(0, 322, W, 40);
+    fig(g, { x:190, ground:324, s:92, face:-1, pose:POSE.broken, weapon:'gandasa', turban:C.ink, steel:C.ink });
+    fig(g, { x:468, ground:324, s:92, face:1, pose:POSE.follow, weapon:'gandasa', turban:C.ink, steel:C.ink });
+    brush(g, qpts([96, 286], [300, 150], [566, 96], 40), 40, C.ink, 5, 1);
+    splat(g, 270, 214, 52, 6, C.lal);
+  },
+  h1(g, W, H) { cam(g, W, H, 1.2, 322, 222); duel(g, 640, 360, { hero:{ pose:POSE.windup } }); },
+  h2(g, W, H) { cam(g, W, H, 1.2, 322, 222); duel(g, 640, 360, { hero:{ pose:lerpPose(POSE.swing, POSE.contact, .7) }, smear:[POSE.windup, lerpPose(POSE.swing, POSE.contact, .7)] }); },
+  h3(g, W, H) { cam(g, W, H, 1.28, 330, 226); duel(g, 640, 360, { inv:true, hero:{ pose:POSE.contact }, rival:{ pose:POSE.recoil, x:398 } }); },
+  h4(g, W, H) { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); cam(g, W, H, 1.28, 330, 226, [7, -5, -2.2]); duel(g, 640, 360, { hero:{ pose:POSE.contact }, rival:{ pose:POSE.recoil, x:398 }, sparks:true }); },
+  h5(g, W, H) { cam(g, W, H, 1.2, 330, 222); duel(g, 640, 360, { hero:{ pose:POSE.follow }, rival:{ pose:POSE.broken, x:430, face:-1 }, dust:[[410, 312, 34, .55], [448, 306, 26, .45], [300, 314, 22, .4]] }); },
+
+  b1(g, W, H) {
+    const h = duel(g, W, H, { tone:'ochre', hero:{ pose:POSE.guard, x:236, turban:C.lal }, rival:{ pose:POSE.broken, x:400, turban:C.ink } });
+    const r = rng(17); g.save(); g.strokeStyle = C.lal; g.lineWidth = 4; g.lineCap = 'round';
+    for (let i = 0; i < 9; i++) { const a0 = i * 40 * D + r() * .2, a1 = a0 + (18 + r() * 14) * D, R = 66 + r() * 16; g.beginPath(); g.arc(398, 262, R, a0, a1); g.stroke(); }
+    g.restore();
+    g.fillStyle = C.ink; g.fillRect(292, 80, 40, 36); g.fillStyle = C.bone; g.font = '500 20px ' + MONO; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('K', 312, 99);
+    g.strokeStyle = C.bone; g.lineWidth = 2; g.strokeRect(292, 80, 40, 36);
+    bars(g, W, H, .07); grain(g, W, H, 4, 1100);
+  },
+  b2(g, W, H) { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); cue(g, 596, 40); grain(g, W, H, 5, 500); },
+  b3(g, W, H, t) {
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    const pts = qpts([70, 60], [300, 40], [520, 300], 60), p = brush(g, pts, 46, C.bone, 12, t == null ? .62 : t);
+    g.fillStyle = C.bone; g.beginPath(); g.ellipse(p[0], p[1], 20, 9, 50 * D, 0, TAU); g.fill();
+    g.strokeStyle = C.dust; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(p[0] + 8, p[1] - 8); g.lineTo(p[0] + 78, p[1] - 86); g.stroke();
+    grain(g, W, H, 6, 500);
+  },
+  b4(g, W, H, t) { poster(g, W, H, 'gandasa', t); },
+  b5(g, W, H) { poster(g, W, H, 'kushti', 1); },
+  b6(g, W, H, t) {
+    duel(g, W, H, { tone:'dawn', hero:{ pose:POSE.shoulder, x:250 }, rival:{ pose:POSE.recoil, x:430, rot:84, face:-1, weapon:null }, dust:[[430, 310, 70, .6], [500, 304, 52, .5], [372, 314, 40, .45]] });
+    const gr = g.createRadialGradient(320, 180, 120, 320, 180, 420); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,.4)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    grain(g, W, H, 7, 1000);
+  },
+  c1(g, W, H) {
+    akhara(g, W, H);
+    const d = fig(g, { x:66, ground:306, s:50, face:1, pose:POSE.drum, turban:C.sarson }); dhol(g, 86, 268, 50, 1);
+    g.strokeStyle = C.sarson; g.lineWidth = 1.5; for (const R of [34, 50, 66]) { g.globalAlpha = 1 - R / 90; g.beginPath(); g.arc(104, 266, R, -40 * D, 40 * D); g.stroke(); } g.globalAlpha = 1;
+    fig(g, { x:250, ground:318, s:60, face:1, pose:POSE.kushti, turban:C.lal, hem:C.sarson, cloth:'#1a1626' });
+    fig(g, { x:430, ground:322, s:98, face:-1, pose:POSE.bossUp, weapon:'gada', bulk:1.45, bare:true, bareHead:true, ink:'#0c0808', wood:'#0c0808' });
+    grain(g, W, H, 8, 1100);
+  },
+  c2(g, W, H) {
+    g.save(); cam(g, W, H, 1.08, 320, 214); akhara(g, 640, 360);
+    brush(g, qpts([190, 330], [230, 60], [500, 170], 40), 26, 'rgba(240,230,210,.8)', 23, 1);
+    const hero = fig(g, { x:310, ground:330, s:84, face:1, pose:POSE.lift, turban:C.lal, hem:C.sarson, cloth:'#1a1626' });
+    figRot(g, { x:348, ground:hero.HF[1] + 14, s:96, face:1, pose:POSE.limp, bulk:1.4, bare:true, bareHead:true, ink:'#0c0808' }, -96, 348, hero.HF[1] - 34);
+    g.restore(); grain(g, W, H, 9, 1000);
+  },
+  c3(g, W, H) {
+    g.fillStyle = '#e9dcb8'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = C.lal; g.lineWidth = 6; g.strokeRect(26, 26, W - 52, H - 52); g.strokeStyle = C.mor; g.lineWidth = 2; g.strokeRect(38, 38, W - 76, H - 76);
+    for (const [x, y] of [[26, 26], [W - 26, 26], [26, H - 26], [W - 26, H - 26]]) { g.fillStyle = C.sarson; g.beginPath(); g.arc(x, y, 16, 0, TAU); g.fill(); g.fillStyle = C.lal; g.beginPath(); g.arc(x, y, 7, 0, TAU); g.fill(); }
+    word(g, 'وقفہ', 320, 122, 78, C.lal, { shadow:'rgba(0,0,0,.2)' });
+    word(g, 'INTERVAL', 320, 236, 64, C.ink, { font:DISP, weight:400 });
+    g.fillStyle = C.ink; g.font = '500 11px ' + MONO; g.textAlign = 'center'; g.fillText('REEL 3 OF 5  ·  PROGRESS SAVED', 320, 290);
+    const r = rng(77); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = .7; for (let i = 0; i < 9; i++) { const x = r() * W; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + r() * 6 - 3, H); g.stroke(); }
+    cue(g, 596, 44); grain(g, W, H, 10, 1400);
+  }
+};
+
+/* ---------- animatic ---------- */
+const DUR = 6.0;
+const BEATS = [[0, 'Dum is broken. The swing is charged.'], [.72, 'Swing. Two frames of smear.'], [.84, 'Impact frame.'], [.96, 'Cut to black. Silence.'], [1.3, 'One brush stroke, along the path of the blade.'], [2.15, 'The painting. One bass hit.'], [2.6, 'The word lands.'], [4.5, 'Back to the field. The dhol returns.']];
+function anim(g, W, H, t) {
+  g.save();
+  if (t < .72) { const k = ease(clamp(t / .5, 0, 1)), z = 1.05 + .06 * (t / .72); cam(g, W, H, z, 330, 200); duel(g, W, H, { tone:'ochre', hero:{ pose:lerpPose(POSE.guard, POSE.windup, k), x:262 }, rival:{ pose:POSE.broken, x:392, turban:C.ink } }); }
+  else if (t < .84) { const k = clamp((t - .72) / .12, 0, 1), p = lerpPose(POSE.windup, POSE.contact, k); cam(g, W, H, 1.14, 330, 200); duel(g, W, H, { tone:'ochre', hero:{ pose:p, x:262 }, rival:{ pose:POSE.broken, x:392, turban:C.ink }, smear:[POSE.windup, p] }); }
+  else if (t < .96) { cam(g, W, H, 1.2, 330, 205, [6, -4, -1.5]); duel(g, W, H, { inv:true, hero:{ pose:POSE.contact, x:262 }, rival:{ pose:POSE.recoil, x:398 } }); }
+  else if (t < 1.3) { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); cue(g, 596, 40); }
+  else if (t < 2.1) { S.b3(g, W, H, ease(clamp((t - 1.3) / .75, .02, 1))); }
+  else if (t < 2.16) { g.fillStyle = C.sarson; g.fillRect(0, 0, W, H); }
+  else if (t < 4.4) { const k = (t - 2.16) / 2.24; cam(g, W, H, 1 + .05 * k, 320, 180); poster(g, W, H, 'gandasa', k * 1.25); }
+  else if (t < 4.5) { g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); }
+  else { const k = clamp((t - 4.5) / 1.2, 0, 1); duel(g, W, H, { tone:'dawn', hero:{ pose:lerpPose(POSE.follow, POSE.shoulder, ease(clamp(k * 1.6, 0, 1))), x:250 }, rival:{ pose:POSE.recoil, x:430, rot:84, face:-1, weapon:null }, dust:[[430, 310 - k * 14, 40 + k * 50, .7 * (1 - k * .6)], [500, 304 - k * 10, 30 + k * 40, .6 * (1 - k * .6)]] }); g.fillStyle = 'rgba(255,255,255,' + (.8 * (1 - k)) + ')'; g.fillRect(0, 0, W, H); }
+  g.restore();
+  if (t < .96 || t >= 4.5) bars(g, W, H, .07);
+}
+S.anim = (g, W, H) => anim(g, W, H, 3.6);
+
+/* synthesised placeholder sound, started only from the Play click */
+let AC = null, muted = false;
+function sound() {
+  if (muted) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+    const t0 = AC.currentTime + .05, out = AC.createGain(); out.gain.value = .8; out.connect(AC.destination);
+    const noise = (at, dur, type, f0, f1, q, vol) => { const b = AC.createBuffer(1, Math.ceil(AC.sampleRate * dur), AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = AC.createBufferSource(); s.buffer = b; const f = AC.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t0 + at); f.frequency.exponentialRampToValueAtTime(f1, t0 + at + dur); const v = AC.createGain(); v.gain.setValueAtTime(.0001, t0 + at); v.gain.exponentialRampToValueAtTime(vol, t0 + at + dur * .35); v.gain.exponentialRampToValueAtTime(.0001, t0 + at + dur); s.connect(f); f.connect(v); v.connect(out); s.start(t0 + at); s.stop(t0 + at + dur + .05); };
+    const tone = (at, dur, type, f0, f1, vol) => { const o = AC.createOscillator(), v = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t0 + at); o.frequency.exponentialRampToValueAtTime(f1, t0 + at + dur * .6); v.gain.setValueAtTime(vol, t0 + at); v.gain.exponentialRampToValueAtTime(.0001, t0 + at + dur); o.connect(v); v.connect(out); o.start(t0 + at); o.stop(t0 + at + dur + .05); };
+    const dagga = (at, v) => { tone(at, .55, 'sine', 110, 52, v); noise(at, .05, 'lowpass', 900, 300, .7, v * .5); };
+    const tili = (at, v) => { tone(at, .09, 'triangle', 520, 330, v); noise(at, .04, 'bandpass', 3200, 2400, 2, v * .6); };
+    noise(0, .95, 'lowpass', 420, 300, .4, .10);                      /* wind */
+    noise(.60, .26, 'bandpass', 500, 2600, 1.2, .5);                  /* whoosh rises into contact */
+    noise(.84, .05, 'highpass', 2400, 3800, .8, .9);                  /* transient */
+    tone(.84, .35, 'sine', 150, 40, .95);                             /* body */
+    noise(1.3, .8, 'bandpass', 1500, 2300, .8, .16);                  /* bristle on canvas */
+    dagga(2.16, 1);
+    for (const at of [2.6, 2.68, 2.76]) for (const f of [3100, 4270, 5630]) tone(at, .22, 'square', f, f * .98, .035);   /* chimta */
+    [[4.5, 'd'], [4.75, 't'], [4.875, 't'], [5.0, 'd'], [5.25, 't'], [5.5, 'd'], [5.625, 't'], [5.75, 't']].forEach(([at, k]) => k === 'd' ? dagga(at, .7) : tili(at, .4));
+  } catch (e) { /* sound is optional */ }
+}
+
+/* ---------- mount ---------- */
+function paint(c, t) {
+  const W = +c.dataset.w || 640, H = +c.dataset.h || 360, k = 2;
+  if (c.width !== W * k) { c.width = W * k; c.height = H * k; }
+  const g = c.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
+  g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip();
+  try { if (c.dataset.scene === 'anim' && t != null) anim(g, W, H, t); else S[c.dataset.scene](g, W, H); } catch (e) { console.error(c.dataset.scene, e); }
+  g.restore();
+}
+const all = [...document.querySelectorAll('canvas[data-scene]')];
+const drawAll = () => all.forEach(c => paint(c));
+drawAll();
+if (document.fonts && document.fonts.load) Promise.all([document.fonts.load("700 80px 'Noto Nastaliq Urdu'", 'وار'), document.fonts.load("400 60px 'Rakkas'", 'A')]).then(drawAll, () => {});
+
+const stage = document.getElementById('animatic'), playBtn = document.getElementById('play'), muteBtn = document.getElementById('mute'), beat = document.getElementById('beat');
+let raf = 0;
+const restText = beat.textContent;
+playBtn.addEventListener('click', () => {
+  cancelAnimationFrame(raf); sound();
+  const start = performance.now();
+  const step = now => {
+    const t = (now - start) / 1000;
+    if (t >= DUR) { paint(stage); beat.textContent = restText; playBtn.textContent = 'Play it again'; return; }
+    paint(stage, t);
+    let label = ''; for (const b of BEATS) if (t >= b[0]) label = b[1]; beat.textContent = t.toFixed(2) + ' s · ' + label;
+    raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+});
+muteBtn.addEventListener('click', () => { muted = !muted; muteBtn.textContent = muted ? 'Sound is off' : 'Sound is on'; muteBtn.setAttribute('aria-pressed', String(muted)); });
+window.__lalkara = { paint, stage };
+})();
+</script>
+</body>
+</html>
