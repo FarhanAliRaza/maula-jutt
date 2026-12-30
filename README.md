@@ -8,7 +8,34 @@ The game is at the planning stage. There is no playable build yet.
 - `docs/index.html` is the plan and storyboard: research on game feel, the combat
   system, a frame-by-frame anatomy of one hit, illustrated storyboard panels, a
   playable animatic of the painted finisher, sound, story and build milestones.
-  Open it in any browser. It is one self-contained file and needs no build step.
+  Open it in any browser. It needs no build step.
+- `docs/art/` holds the backdrops the page draws behind its fighters: four look-test
+  worlds, the duelling field at dusk and dawn, and the akhara at night.
+- `tools/blender/` holds the scripts that render those backdrops. Each scene is built
+  entirely in Python (terrain, grass, trees, clouds, sky) and rendered with Cycles on
+  an ordinary processor.
+
+## Rendering the backdrops
+
+```bash
+python -m venv bl && bl/bin/pip install bpy==5.3.1 numpy pillow scipy
+```
+
+```bash
+bl/bin/python tools/blender/chand.py chand.png 1920 48
+```
+
+```bash
+bl/bin/python tools/blender/post.py chand.png docs/art/chand.jpg 2 .2 1.08
+```
+
+The scene scripts are `din.py` (Basant noon), `gul.py` (gulmohar dusk), `chand.py`
+(moonrise on the river), `raat.py` (Milky Way night), `akhara.py` (the wrestling pit)
+and `field.py` (the mustard field; pass `dusk` or `dawn` after the output name, and
+`front` as a fifth argument for the cut-out crop that sits in front of the fighters).
+The numbers after the output name are width and sample count. `post.py` is the
+painter's pass: a Kuwahara filter, bloom and a grade. A world takes four to ten
+minutes at 1920 by 1080.
 
 The characters and story in the plan are original. They are written in the
 tradition of those films and do not use their names or dialogue.
