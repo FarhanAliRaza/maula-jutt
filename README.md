@@ -29,10 +29,13 @@ bl/bin/python tools/blender/chand.py chand.png 1920 48
 bl/bin/python tools/blender/post.py chand.png docs/art/chand.jpg 2 .2 1.08
 ```
 
-The scene scripts are `din.py` (Basant noon), `gul.py` (gulmohar dusk), `chand.py`
-(moonrise on the river), `raat.py` (Milky Way night), `akhara.py` (the wrestling pit)
-and `field.py` (the mustard field; pass `dusk` or `dawn` after the output name, and
-`front` as a fifth argument for the cut-out crop that sits in front of the fighters).
+The scene scripts are `din.py` (Basant noon in the sarson), `gul.py` (the canal at
+dusk), `chand.py` (moonrise on the Chenab), `raat.py` (the pind at night),
+`akhara.py` (the wrestling pit) and `field.py` (the mustard field; pass `dusk` or
+`dawn` after the output name, and `front` as a fifth argument for the cut-out crop
+that sits in front of the fighters). `punjab.py` holds the props that place the
+scenes in Punjab: kacha houses, haystacks, a tubewell, a brick kiln, buffalo, a
+charpai, clay pots, kana reeds, a shrine, a mosque.
 The numbers after the output name are width and sample count. `post.py` is the
 painter's pass: a Kuwahara filter, bloom and a grade. A world takes four to ten
 minutes at 1920 by 1080.
