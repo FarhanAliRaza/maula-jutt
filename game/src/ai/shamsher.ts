@@ -30,6 +30,7 @@ export class Shamsher implements Brain {
   private perBeat = 40;
   private resting = false;
   private reeling = false;
+  private upright = -9999;                // when he last came out of a stun
   private swungHeavy = false;             // his last action was a heavy: being hurt now means it failed
   private react: { kind: 'light' | 'heavy' | 'coil' | 'unblockable'; at: number } | null = null;
   private coilRead = 0;                   // the swing whose long coil he has already weighed
@@ -47,7 +48,7 @@ export class Shamsher implements Brain {
     this.random = rng(Math.imul(seed ^ 0x5bd1e995, 0x9e3779b1));
     this.eyes.reset(); this.hands.reset(); this.habits.reset();
     this.script = null; this.now = 0; this.swungHeavy = this.resting = this.reeling = false; this.react = null; this.hunchAt = 0;
-    this.coilRead = this.punished = this.judged = 0; this.nearSince = -1; this.lastBackOff = -9999; this.playing = null;
+    this.coilRead = this.punished = this.judged = 0; this.nearSince = -1; this.lastBackOff = this.upright = -9999; this.playing = null;
   }
 
   think(s: DuelState, self: FighterId): InputFrame {
@@ -79,7 +80,8 @@ export class Shamsher implements Brain {
     // His own body tells him at once when he is hurt.
     const reeling = REELING.has(me.action);
     if (me.action === 'broken') { this.begin(this.still()); this.reeling = true; this.react = null; return; }
-    if (reeling && !this.reeling) { if (this.swungHeavy) this.habits.heavyEnded(true); this.react = null; this.begin(this.wake()); }
+    if (reeling && !this.reeling) { if (this.swungHeavy) this.habits.heavyEnded(true); this.habits.opened(this.now - this.upright); this.react = null; this.begin(this.wake()); }
+    if (reeling) this.upright = this.now;
     this.reeling = reeling; this.swungHeavy = me.action === 'heavy' || me.action === 'heavyCharge';
 
     const broken = g.action === 'broken';
@@ -159,6 +161,8 @@ export class Shamsher implements Brain {
       const gap = this.gap, closing = this.eyes.closing(this.me.x);
       if (this.crowded() && !roared) { roared = true; if (this.chance(K.bharak)) { yield* this.named('bharak', this.bharak()); return; } }
       if ((closing || gap < 1.7) && gap < 2.15 && (yield* this.hunch(closing))) return;
+      // Nobody is left standing in his face. He strikes, covers or steps out, and never just waits there.
+      if (gap < K.faceGap) { yield* this.crowdedOut(); return; }
       yield gap > K.preferGap + .25 ? this.toward() : gap < K.preferGap - .35 && !closing ? this.toward(-1) : REST;
     }
   }
@@ -178,12 +182,31 @@ export class Shamsher implements Brain {
     return true;
   }
 
+  private *crowdedOut(): Script {
+    if (this.crowded() && this.chance(K.bharak)) { yield* this.named('bharak', this.bharak()); return; }
+    if (this.chance(K.strikeClose)) yield* this.breakOff();
+    else if (this.chance(K.dodge)) yield* this.dodgeBack();
+    else yield* this.rok(this.between(K.stareMin, K.stareMax));
+  }
+
+  /** Makes room: Vaar-Vaar from behind the guard, or a step out and a heavy that anyone watching can answer. */
+  private *breakOff(): Script {
+    if (this.chance(K.stepOut)) {
+      yield* this.dodgeBack();
+      // Followed all the way, he has no room to coil: the guard goes up again and he waits for a better moment.
+      if (this.gap < K.faceGap) { yield* this.rok(this.between(K.stareMin, K.stareMax)); return; }
+      yield* this.named('walkHeavy', this.heavy(K.heavyHold));
+    } else yield* this.vaars(2);
+    yield* this.rest();
+  }
+
   /** Hands down, feet still. Deliberate: this is when a new player gets to hit him. */
   private *rest(): Script {
-    // A man who never stops swinging has not earned it: against him the guard goes straight back up.
-    if (this.chance(K.adapt * 2 * this.habits.hammering)) { yield* this.rok(this.between(24, 40)); return; }
+    // A man who never stops swinging, or never steps back, has not earned it: the guard goes straight back up.
+    if (this.chance(K.adapt * 2 * Math.max(this.habits.hammering, K.holdGround * this.habits.facing))) { yield* this.rok(this.between(K.stareMin, K.stareMax)); return; }
     this.resting = true;
-    for (let i = this.between(K.restMin, K.restMax); i > 0; i--) yield REST;
+    // The more he is swarmed the shorter it gets, but it is always there.
+    for (let i = this.between(K.restMin, K.restMax) * (1 - K.adapt * this.habits.swarm); i > 0; i--) yield REST;
     this.resting = false;
   }
 
@@ -219,6 +242,7 @@ export class Shamsher implements Brain {
     if (this.gap < 2) yield* this.dodgeBack();
     let stuck = 0;
     for (let n = K.backOffTicks; n > 0 && stuck < 20; n--) {
+      if (this.gap < K.faceGap) { yield* this.crowdedOut(); return; }
       const x = this.me.x, away = this.gap < 3.4;
       yield away ? this.toward(-1) : REST;
       stuck = away && this.me.action === 'walk' && Math.abs(this.me.x - x) < 1e-4 ? stuck + 1 : 0;
@@ -257,12 +281,12 @@ export class Shamsher implements Brain {
   }
 
   /** He plants himself before he swings. A Vaar is too quick to answer once it has begun, so this is its fair warning. */
-  private *setFeet(): Script { for (let n = K.setFeet; n > 0; n--) yield REST; }
+  private *setFeet(): Script { for (let n = K.setFeet * (1 - Math.max(this.habits.swarm, this.habits.facing)); n > 0; n--) yield REST; }
 
   /** Sets off so that the walk in ends, and the swing begins, on the drum or halfway between two beats. */
   private *onBeat(to: number): Script {
     if (K.beatWait < .5) return;
-    for (let n = 0; n < 20; n++) {
+    for (let n = 0; n < 20 && this.gap > to; n++) {
       const walk = (Math.max(0, this.gap - to) / .04 + K.setFeet) / this.perBeat;
       if ((this.beat + walk) % .5 < 1.05 / this.perBeat) return;
       yield REST;
@@ -321,7 +345,10 @@ export class Shamsher implements Brain {
           if (this.sharp(K.punish)) { this.punished = this.eyes.swings; yield* this.until(() => this.me.action !== 'guardHit' || this.me.actionTick >= 11, Btn.Guard); yield* this.counter(); return; }
         }
       } else if (swinging(g) && (g.stage === 'startup' || this.habits.hammering > .5)) until = Math.max(until, this.now + 10);
+      // A man who stands in front of the guard waiting for it to drop is hit from behind it.
+      else if (me.action === 'guard' && this.gap < K.faceGap && !swinging(g) && me.actionTick >= K.guardStrike && this.chance(.12)) { yield* this.breakOff(); return; }
     }
+    if (this.gap < K.faceGap && !swinging(this.eyes.seen)) { yield* this.crowdedOut(); return; }
     yield REST;
   }
 
@@ -339,14 +366,17 @@ export class Shamsher implements Brain {
     yield* this.rest();
   }
 
-  /** What he does with his hands while he is still reeling. */
+  /** What he does as he comes out of a stun. The first time it may be nothing. A man who keeps hitting him as he
+      rises teaches him to answer every time: the roar if he has the Josh, else his guard or a step out of reach. */
   private *wake(): Script {
-    const roar = this.me.josh >= 1 && this.me.action === 'hit' && this.gap < 2.4 && this.chance(K.bharak * lerp(.25, 1, this.habits.vaarHappy));
-    const cover = this.sharp(clamp(K.wakeGuard + K.adapt * .7 * this.habits.vaarHappy, 0, .95));
-    const reel = () => REELING.has(this.me.action);
-    if (roar) { yield* this.until(() => !reel()); yield* this.named('bharak', this.bharak()); return; }
-    if (cover) { yield* this.until(() => !reel(), Btn.Guard); yield* this.rok(this.between(14, 30)); return; }
-    yield* this.until(() => !reel());
-    if (this.chance(K.dodge)) yield* this.dodgeBack();
+    const h = this.habits, reel = () => REELING.has(this.me.action), sure = clamp(K.adapt * 2 * h.swarm, 0, 1);
+    const roar = this.me.josh >= 1 && this.me.action === 'hit' && this.gap < 2.4 && this.chance(K.bharak * lerp(.25, 1, Math.max(h.vaarHappy, sure)));
+    const cover = this.sharp(clamp(lerp(K.wakeGuard + K.adapt * .7 * h.vaarHappy, .9, sure), 0, .95));
+    // Knowing the next string starts as he rises, he lets the guard go up fresh: a perfect Rok if the blow is there.
+    const fresh = cover && this.chance(sure);
+    yield* this.until(() => !reel(), cover && !roar && !fresh ? Btn.Guard : 0);
+    if (roar) yield* this.named('bharak', this.bharak());
+    else if (cover) yield* this.rok(this.between(14, 30));
+    else if (this.chance(Math.max(K.dodge, sure))) yield* this.dodgeBack();
   }
 }

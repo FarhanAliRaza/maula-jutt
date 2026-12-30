@@ -96,7 +96,8 @@ positions come from `ArenaDef`. Fighters always face each other except during an
 - *Taal*: the beat grid in `BeatState` (40 ticks per beat, 90 bpm). An attack whose hit lands within 4 ticks of a
   beat does 1.3 times the Dum damage and the event says `onBeat`. A bonus, never required.
 
-**Verbs** (starting frame data at 60 Hz, all through `tuning`):
+**Verbs** (the frame data the build started from; the live numbers are in `src/sim/moves.ts` and `src/sim/tune.ts`, and have
+moved since: the balance lab in `src/ai/lab` raised Dum to 220 and 300 and slowed the heavy to 28 ticks):
 
 | Move | Start-up | Active | Recovery | Dum clean / blocked | Notes |
 |---|---|---|---|---|---|
@@ -257,6 +258,14 @@ All synthesised with Web Audio (the placeholder in `docs/index.html` line 1260 s
   native check where unsure. Type: Rakkas for display, Noto Nastaliq Urdu for Shahmukhi, Alegreya Sans for text,
   IBM Plex Mono for numbers (loaded by `index.html`).
 - Accessibility: tells and states never by colour alone; focus is visible; menus work with keys only.
+
+## Checking the whole game
+
+- `npm run build`, then `node scripts/smoke.mjs` boots the built game and fails on any error.
+- `node scripts/playtest.mjs "?seed=11&q=1" learner play` plays a whole duel with a scripted player and photographs each
+  phase into `shots/` (`idle` loses, `masher` usually loses). `window.__lalkara.setBot` is the hook it uses.
+- `LAB=400 npx vitest run src/ai/lab/balance.test.ts` prints the balance table: win rate and fight length for simulated
+  players of each skill. Run it after any change to the sim's numbers or to Shamsher.
 
 ## Done means
 

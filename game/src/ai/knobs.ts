@@ -7,9 +7,9 @@ export const K = tuning('ai.shamsher', {
   guardLight: .55,                 // having seen a Vaar, he covers for the rest of the string
   guardHeavy: .7,                  // having seen a heavy wind up, he gets his guard there
   perfectRok: .12,                 // ... and waits for the exact moment instead
-  dodge: .35,                      // steps back from a long coil or a charged heavy
+  dodge: .5,                       // steps back from a long coil or a charged heavy
   punish: .7,                      // answers a big blow he blocked, or a swing that missed in front of him
-  riposte: .85,                    // follows up his own perfect Rok
+  riposte: .75,                    // follows up his own perfect Rok
   anticipate: .7,                  // guards on a hunch when the other man walks into reach
   meet: .1,                        // or swings first, before the other man has set his feet
   hunchEvery: 50,
@@ -28,9 +28,15 @@ export const K = tuning('ai.shamsher', {
   // his strings
   heavyHold: 16,                   // he coils this long before letting a heavy go, so it can be read
   chargeExtra: 8,                  // ticks a full charge is held before the release
-  triple: .65,                     // the third Vaar, when he saw the first one land
-  bharak: .6,                      // roars a crowding player off him, if he has the Josh
+  triple: .5,                      // the third Vaar, when he saw the first one land
+  bharak: .3,                      // roars a crowding player off him, if he has the Josh
   crowdGap: 1.35, crowdTicks: 30,
+  faceGap: 1.6,                    // nearer than this he will not just stand, except in his own opening
+  strikeClose: .15,                // ... and this is how often the answer is his blade
+  stepOut: .95,                    // ... after a step back, with a heavy, instead of a Vaar at once
+  guardStrike: 120,                // a guard nobody hits may turn into a Vaar from this tick
+  stareMin: 80, stareMax: 170,     // how long he looks at a crowding man over his guard
+  holdGround: .3,                  // how often he denies his opening to a man who never leaves his face
   // breath and mercy
   lowDum: .3, backOffTicks: 160, backOffEvery: 600,
   mercy: 45,                       // the beat he leaves a broken man before walking in

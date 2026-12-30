@@ -6,11 +6,9 @@ import { createPlayer, type PlayerName } from './players';
 
 /* The balance lab: whole duels, opener included, between a simulated player and Shamsher in the real sim. */
 
-/** Proposed changes to the sim's numbers. They live here, not in src/sim, until the planner adopts them. */
-export const PROPOSED: Record<string, Record<string, number>> = {
-  'sim.dum': { player: 220, rival: 300, regenPerSec: 10, regenDelay: 60 },
-  'sim.move.heavy': { startup: 28 },
-};
+/** Changes to the sim's numbers under trial. They live here, not in src/sim, until the planner adopts them. Empty: the
+    lab plays by the sim's own rules. */
+export const PROPOSED: Record<string, Record<string, number>> = {};
 export function applyProposed(on = true, set = PROPOSED) {
   for (const [group, values] of Object.entries(set)) { resetTuning(group); if (on) Object.assign(tuning(group, {}), values); }
 }
@@ -38,7 +36,7 @@ export function playDuel(name: PlayerName, seed: number): DuelResult {
 
 const quantile = (v: number[], q: number) => v.slice().sort((a, b) => a - b)[Math.min(v.length - 1, Math.floor(v.length * q))] ?? 0;
 
-export interface Row { player: PlayerName; duels: number; win: number; median: number; p90: number; max: number; unfinished: number; killers: string; hits: string; roks: string; strings: string }
+export interface Row { player: PlayerName; duels: number; win: number; median: number; wonIn: number; p90: number; max: number; unfinished: number; killers: string; hits: string; roks: string; strings: string }
 
 export function table(name: PlayerName, duels: number, from = 1): Row {
   const all = Array.from({ length: duels }, (_, i) => playDuel(name, from + i)), hurt: Record<string, number> = {}, strings: Record<string, number> = {};
@@ -46,11 +44,11 @@ export function table(name: PlayerName, duels: number, from = 1): Row {
   const sum = Object.values(hurt).reduce((a, b) => a + b, 0) || 1, mean = (f: (d: DuelResult) => number) => (all.reduce((a, d) => a + f(d), 0) / duels).toFixed(1);
   const fights = all.map(d => d.fight);
   return {
-    player: name, duels, win: all.filter(d => d.won).length / duels, median: quantile(fights, .5), p90: quantile(fights, .9), max: Math.max(...fights), unfinished: all.filter(d => d.won === null).length,
+    player: name, duels, win: all.filter(d => d.won).length / duels, median: quantile(fights, .5), wonIn: quantile(all.filter(d => d.won).map(d => d.fight), .5), p90: quantile(fights, .9), max: Math.max(...fights), unfinished: all.filter(d => d.won === null).length,
     killers: Object.entries(hurt).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} ${Math.round(100 * v / sum)}%`).join(', '),
     hits: `${mean(d => d.hits[0])}/${mean(d => d.hits[1])}`, roks: `${mean(d => d.roks[0])}/${mean(d => d.roks[1])}`,
     strings: Object.entries(strings).map(([k, v]) => `${k} ${(v / duels).toFixed(1)}`).join(', '),
   };
 }
 
-export const show = (r: Row) => `${r.player.padEnd(8)} win ${(r.win * 100).toFixed(1).padStart(5)}%  median ${(r.median / 60).toFixed(0)}s (${r.median})  p90 ${(r.p90 / 60).toFixed(0)}s  max ${(r.max / 60).toFixed(0)}s  unfinished ${r.unfinished}  hits ${r.hits}  roks ${r.roks}\n         hurt by: ${r.killers}\n         strings: ${r.strings}`;
+export const show = (r: Row) => `${r.player.padEnd(8)} win ${(r.win * 100).toFixed(1).padStart(5)}%  median ${(r.median / 60).toFixed(0)}s (${r.median})  won in ${(r.wonIn / 60).toFixed(0)}s  p90 ${(r.p90 / 60).toFixed(0)}s  max ${(r.max / 60).toFixed(0)}s  unfinished ${r.unfinished}  hits ${r.hits}  roks ${r.roks}\n         hurt by: ${r.killers}\n         strings: ${r.strings}`;

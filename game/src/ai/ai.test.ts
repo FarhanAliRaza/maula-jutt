@@ -100,7 +100,7 @@ describe('the training post', () => {
 });
 
 describe('whole duels', () => {
-  it.each(['masher', 'novice', 'learner', 'skilled', ...ONE_TRICKS] as PlayerName[])('end: %s', name => {
+  it.each(['masher', 'novice', 'learner', 'skilled', 'presser', 'crowder', ...ONE_TRICKS] as PlayerName[])('end: %s', name => {
     for (let seed = 1; seed <= 15; seed++) expect(playDuel(name, seed).won, `seed ${seed}`).not.toBeNull();
   });
 
@@ -111,6 +111,10 @@ describe('whole duels', () => {
     expect(novice!.win).toBeGreaterThan(masher!.win); expect(novice!.win).toBeLessThan(.42);
     expect(learner!.win).toBeGreaterThan(novice!.win); expect(learner!.win).toBeGreaterThan(.45);
     expect(skilled!.win).toBeGreaterThan(learner!.win); expect(skilled!.win).toBeGreaterThan(.78);
+    // Standing in his face and tapping Vaar is a plan, not a way round him.
+    const presser = table('presser', 150), crowder = table('crowder', 150);
+    expect(presser.win).toBeLessThan(.9); expect(presser.wonIn).toBeGreaterThan(1500);
+    expect(crowder.win).toBeGreaterThan(.4); expect(crowder.win).toBeLessThan(.72);
     expect(learner!.median).toBeGreaterThan(2400); expect(learner!.median).toBeLessThan(4800);
   }, 30000);
 });

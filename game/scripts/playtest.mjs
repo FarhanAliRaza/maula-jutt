@@ -2,7 +2,7 @@
 //   node scripts/playtest.mjs [query] [skill]     skill: learner (default) | idle | masher
 // Writes shots/play_<phase>.png and prints what happened. Run `npx vite build` first.
 import { createServer } from 'node:http';
-import { createReadStream, existsSync, statSync, mkdirSync } from 'node:fs';
+import { createReadStream, existsSync, statSync, mkdirSync, readdirSync, unlinkSync } from 'node:fs';
 import { resolve, extname, normalize } from 'node:path';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -18,6 +18,7 @@ const server = createServer((req, res) => {
 await new Promise(ok => server.listen(0, '127.0.0.1', ok));
 const query = process.argv[2] || '?seed=11', skill = process.argv[3] || 'learner', tag = process.argv[4] || 'play';
 mkdirSync('shots', { recursive: true });
+for (const f of readdirSync('shots')) if (f.startsWith(tag + '_') && f.endsWith('.png')) unlinkSync('shots/' + f);     // no pictures left over from an earlier run
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
 const errors = [];

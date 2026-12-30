@@ -5,7 +5,7 @@ import { Hands, REST, type Intent, type Script } from '../hands';
 
 /* Stand-ins for people of different skill. Each sees the rival a reaction time late, through the same Eyes the rival
    uses, and makes the mistakes that people of that skill make. */
-export type PlayerName = 'masher' | 'novice' | 'learner' | 'skilled' | OneTrick;
+export type PlayerName = 'masher' | 'novice' | 'learner' | 'skilled' | 'presser' | 'crowder' | OneTrick;
 /** One trick repeated for ever. None of these should beat him often: if one does, it is a hole in his game. */
 export type OneTrick = 'vaarOnly' | 'heavyOnly' | 'turtle' | 'dodger' | 'roller';
 export const ONE_TRICKS: OneTrick[] = ['vaarOnly', 'heavyOnly', 'turtle', 'dodger', 'roller'];
@@ -204,6 +204,51 @@ class Person implements Player {
   }
 }
 
+/** The bot of scripts/playtest.mjs, rule for rule: reads the state with no delay, walks to 1.25 m, taps Vaar into anything
+    open, and guards a wind-up after 14 ticks. Nobody plays like this, so it finds what a person might stumble on. */
+class Presser implements Player {
+  private hands = new Hands(); private since = -1; private tap = false;
+  think(s: DuelState) {
+    const me = s.fighters[0], he = s.fighters[1], d = Math.abs(he.x - me.x), go = (held: number, walk = false) => this.hands.frame({ held, move: walk ? (he.x > me.x ? 1 : -1) : 0 });
+    if (s.phase === 'walk') return this.hands.frame({ held: 0, move: 1 });
+    if (s.phase === 'stare' || s.phase === 'roar') return go(!s.opener.result && !(s.opener.flinchTick >= 0 && s.tick >= s.opener.flinchTick + 5) ? Btn.Roar : 0);
+    if (s.phase !== 'fight') return go(0);
+    if (he.action === 'broken') return go(d < 1.6 ? Btn.Heavy : 0, d > 1.2);
+    const threat = he.stage === 'startup' || he.stage === 'active' || he.action === 'heavyCharge';
+    if (!threat) this.since = -1; else if (this.since < 0) this.since = s.tick;
+    if (threat && d < 2.4 && s.tick - this.since >= 14) return go(Btn.Guard);
+    if (d > 1.25) return go(0, true);
+    this.tap = !this.tap;
+    return go(this.tap && (['idle', 'walk', 'hit', 'stagger', 'parried'].includes(he.action) || he.stage === 'recovery') ? Btn.Light : 0);
+  }
+}
+
+/** The same plan in human hands: everything seen 12 to 18 ticks late, uneven taps, and only roughly the right distance. */
+class Crowder implements Player {
+  private hands = new Hands(); private eyes = new Eyes(); private r: () => number;
+  private delay: number; private release: number; private near = 1.4; private next = 0; private down = 0; private now = 0; private seenSwing = 0; private guards = false;
+  constructor(seed: number) { this.r = rng(seed); this.delay = 12 + Math.floor(this.r() * 7); this.release = this.delay - 6 + Math.floor(this.r() * 12); }
+  think(s: DuelState) {
+    const me = s.fighters[0], go = (held: number, walk: -1 | 0 | 1 = 0) => this.hands.frame({ held, move: (walk * me.facing) as Intent['move'] });
+    if (s.phase === 'walk') return this.hands.frame({ held: 0, move: 1 });
+    if (s.phase === 'stare' || s.phase === 'roar') return go(!s.opener.result && !(s.opener.flinchTick >= 0 && s.tick >= s.opener.flinchTick + this.release) ? Btn.Roar : 0);
+    if (s.phase !== 'fight') return go(0);
+    this.now++;
+    this.eyes.look(s.fighters[1], this.delay);
+    const g = this.eyes.seen, d = this.eyes.gap(me.x);
+    if (this.eyes.swings !== this.seenSwing) { this.seenSwing = this.eyes.swings; this.guards = this.r() < .85; }
+    if (g.action === 'broken') return go(d < 2 && this.now % 14 < 4 ? Btn.Heavy : 0, d > 1.5 ? 1 : 0);
+    if (me.action === 'broken') return go(this.now % 10 < 2 ? Btn.Roar : 0);
+    if ((g.stage === 'startup' || g.stage === 'active') && d < 2.6 && this.guards) return go(Btn.Guard);
+    if (d > this.near) return go(0, 1);
+    if (this.now >= this.next) {
+      // Lets go of the rhythm now and then, and drifts nearer or farther than he meant to.
+      this.down = this.now + 2; this.next = this.now + 5 + Math.floor(this.r() * 6) + (this.r() < .08 ? 20 : 0); this.near = 1.15 + this.r() * .55;
+    }
+    return go(this.now < this.down && g.action !== 'guard' && g.action !== 'guardHit' ? Btn.Light : 0);
+  }
+}
+
 /** Repeats one short loop of [buttons, ticks, walk] for ever, and only breaks it to take the finisher. */
 const LOOPS: Record<OneTrick, [number, number, 0 | 1 | -1][]> = {
   vaarOnly: [[Btn.Light, 2, 1], [0, 5, 1]],
@@ -230,4 +275,4 @@ class Trick implements Player {
 }
 
 export const createPlayer = (name: PlayerName, seed: number): Player =>
-  (name === 'masher' ? new Masher(seed) : name in LOOPS ? new Trick(LOOPS[name as OneTrick], seed) : new Person(SKILLS[name as keyof typeof SKILLS], seed));
+  (name === 'masher' ? new Masher(seed) : name === 'presser' ? new Presser() : name === 'crowder' ? new Crowder(seed) : name in LOOPS ? new Trick(LOOPS[name as OneTrick], seed) : new Person(SKILLS[name as keyof typeof SKILLS], seed));
