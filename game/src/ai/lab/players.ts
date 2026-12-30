@@ -1,0 +1,233 @@
+import { Btn, type DuelState, type FighterState, type InputFrame } from '../../core/contracts';
+import { rng } from '../../core/math';
+import { Eyes, swinging } from '../eyes';
+import { Hands, REST, type Intent, type Script } from '../hands';
+
+/* Stand-ins for people of different skill. Each sees the rival a reaction time late, through the same Eyes the rival
+   uses, and makes the mistakes that people of that skill make. */
+export type PlayerName = 'masher' | 'novice' | 'learner' | 'skilled' | OneTrick;
+/** One trick repeated for ever. None of these should beat him often: if one does, it is a hole in his game. */
+export type OneTrick = 'vaarOnly' | 'heavyOnly' | 'turtle' | 'dodger' | 'roller';
+export const ONE_TRICKS: OneTrick[] = ['vaarOnly', 'heavyOnly', 'turtle', 'dodger', 'roller'];
+export interface Player { think(s: DuelState): InputFrame }
+
+interface Skill {
+  delay: number;            // reaction time, ticks
+  jitter: number;           // and up to this much more
+  opener: number;           // spread of the release after the flinch: smaller is better
+  guardHeavy: number; guardLight: number; perfect: number; dodge: number;
+  reads: number;            // has learnt that he plants his feet in reach before a string, and guards or steps out
+  punish: number;           // sees the rest after a string and uses it
+  idle: [number, number];   // time between his own ideas
+  blind: number;            // chance that an idea is "walk in and swing" whatever the rival is doing
+  heavy: number;            // chance a blow of his own choice is a heavy
+  chain: number;            // chance to carry a Vaar on to the next one
+  beat: number;             // chance he times a free blow to the drum
+  escape: number;           // presses Bharak out of broken, if he has the Josh
+  retreat: number;          // backs off to breathe when low
+}
+
+export const SKILLS: Record<'novice' | 'learner' | 'skilled', Skill> = {
+  novice: { delay: 24, jitter: 8, opener: 30, guardHeavy: .4, guardLight: .2, perfect: 0, dodge: .1, reads: 0, punish: .25, idle: [25, 80], blind: .75, heavy: .3, chain: .5, beat: 0, escape: .35, retreat: .1 },
+  learner: { delay: 20, jitter: 4, opener: 14, guardHeavy: .8, guardLight: .45, perfect: .05, dodge: .4, reads: .08, punish: .6, idle: [35, 90], blind: .25, heavy: .25, chain: .7, beat: .1, escape: .7, retreat: .5 },
+  skilled: { delay: 16, jitter: 3, opener: 6, guardHeavy: .92, guardLight: .75, perfect: .33, dodge: .7, reads: .35, punish: .85, idle: [35, 80], blind: .12, heavy: .25, chain: .85, beat: .5, escape: .95, retreat: .7 },
+};
+
+const FREE = new Set(['idle', 'walk', 'guard', 'guardHit', 'parry']);
+const HURT = new Set(['hit', 'stagger', 'parried']);
+const VAARS = ['light1', 'light2', 'light3'];
+
+/** Walks at the rival and hammers whatever is under his fingers. */
+class Masher implements Player {
+  private hands = new Hands(); private r: () => number; private held = 0; private left = 0;
+  constructor(seed: number) { this.r = rng(seed); }
+  think(s: DuelState) {
+    const me = s.fighters[0], toward = me.facing as 1 | -1;
+    if (s.phase === 'walk') return this.hands.frame({ held: 0, move: 1 });
+    if (s.phase === 'stare' || s.phase === 'roar') return this.hands.frame({ held: this.r() < .012 ? 0 : Btn.Roar, move: 0 });
+    if (s.phase !== 'fight') return this.hands.frame(REST);
+    if (this.left-- <= 0) {
+      const k = this.r();
+      if (this.held) { this.held = 0; this.left = 2 + Math.floor(this.r() * 5); }
+      else { this.held = k < .66 ? Btn.Light : k < .84 ? Btn.Heavy : k < .9 ? Btn.Dodge : k < .95 ? Btn.Guard : Btn.Roar; this.left = 2 + Math.floor(this.r() * 5); }
+    }
+    return this.hands.frame({ held: this.held, move: this.r() < .9 ? toward : 0 });
+  }
+}
+
+class Person implements Player {
+  private hands = new Hands(); private eyes = new Eyes(); private r: () => number;
+  private script: Script | null = null; private me!: FighterState; private now = 0; private beat = 0;
+  private react: { kind: string; at: number } | null = null; private hurt = false; private release: number; private used = 0; private sawBroken = false; private wasBroken = false;
+  constructor(private k: Skill, seed: number) {
+    this.r = rng(seed);
+    // Aims to let go right after the flinch; the spread is the skill. Below zero means he jumped early.
+    this.release = 14 + Math.round((this.r() + this.r() - 1) * k.opener);
+  }
+  private chance(p: number) { return this.r() < p; }
+  private between(a: number, b: number) { return Math.round(a + (b - a) * this.r()); }
+  private get gap() { return this.eyes.gap(this.me.x); }
+  private toward(k: 1 | -1 = 1): Intent { return { held: 0, move: (this.me.facing * k) as Intent['move'] }; }
+
+  think(s: DuelState): InputFrame {
+    if (s.phase === 'walk') return this.hands.frame({ held: 0, move: 1 });
+    if (s.phase === 'stare') return this.hands.frame({ held: Btn.Roar, move: 0 });
+    if (s.phase === 'roar') return this.hands.frame({ held: s.opener.flinchTick >= 0 && s.tick >= s.opener.flinchTick + this.release ? 0 : Btn.Roar, move: 0 });
+    if (s.phase !== 'fight') return this.hands.frame(REST);
+    this.now++; this.me = s.fighters[0]; this.beat = s.beat.phase;
+    this.eyes.look(s.fighters[1], this.k.delay);
+    this.notice();
+    this.script ??= this.play();
+    let n = this.script.next();
+    if (n.done) { this.script = this.play(); n = this.script.next(); }
+    return this.hands.frame(n.done ? REST : n.value);
+  }
+
+  private notice() {
+    const { me, k, eyes } = this, g = eyes.seen, free = FREE.has(me.action);
+    const hurt = HURT.has(me.action);
+    if (me.action === 'broken') { if (!this.wasBroken) this.script = this.escape(); this.wasBroken = true; this.react = null; return; }
+    this.wasBroken = false;
+    if (hurt && !this.hurt) { this.script = this.wake(); this.react = null; }
+    this.hurt = hurt;
+    const broken = g.action === 'broken';
+    if (broken && !this.sawBroken && !hurt) this.script = this.finish();
+    this.sawBroken = broken;
+    if (broken) return;
+    if (eyes.fresh) this.react = { kind: g.action === 'heavyCharge' || g.action === 'heavy' ? 'heavy' : g.action === 'roar' ? 'roar' : 'light', at: this.now + this.between(0, k.jitter) };
+    if (eyes.turned) this.react = { kind: 'unblockable', at: this.now + this.between(0, 2) };
+    if (this.react && this.now >= this.react.at) {
+      const kind = this.react.kind; this.react = null;
+      if (free && this.gap < 3.2) this.answer(kind);
+    } else if (free && me.action !== 'guardHit' && this.used !== eyes.swings && this.gap < 2.1 && !swinging(g) && g.action !== 'guard' && g.action !== 'guardHit' && !HURT.has(g.action)) {
+      // His string is over and his hands are down.
+      this.used = eyes.swings;
+      if (this.chance(k.punish)) this.script = this.attack(true);
+    }
+  }
+
+  private answer(kind: string) {
+    const k = this.k;
+    if (kind === 'unblockable') { if (this.chance(k.dodge)) this.script = this.dodge(); return; }
+    if (kind === 'heavy' && this.chance(k.guardHeavy)) this.script = this.rok(this.between(24, 34), this.chance(k.perfect));
+    if (kind === 'light' && this.gap < 2.4 && this.chance(k.guardLight)) this.script = this.rok(this.between(14, 24), false);
+  }
+
+  private *play(): Script {
+    const k = this.k, me = this.me;
+    const keep = this.chance(k.retreat) && me.dum < me.dumMax * .35;
+    let walked = false;
+    for (let n = keep ? 150 : this.between(...k.idle); n > 0; n--) {
+      const gap = this.gap;
+      yield keep ? (gap < 3.2 ? this.toward(-1) : REST) : gap > 2.7 ? this.toward() : gap < 1.9 && !this.chance(k.blind) ? this.toward(-1) : REST;
+      const walking = this.eyes.closing(me.x);
+      if (walked && !walking && gap < 2.3 && this.eyes.seen.action === 'idle' && this.chance(k.reads)) { if (this.chance(k.dodge * .4)) yield* this.dodge(); else yield* this.rok(this.between(22, 34), false); return; }
+      walked = walking;
+      // A better player meets him as he walks in: he raises a guard when the rival steps into reach.
+      if (!keep && this.eyes.closing(me.x) && gap < 2 && this.chance(k.guardLight * .12)) { yield* this.rok(this.between(20, 40), false); return; }
+    }
+    if (keep || !this.chance(k.blind + .25)) return;
+    yield* this.attack(false);
+  }
+
+  private *attack(sure: boolean): Script {
+    const k = this.k, heavy = this.chance(sure ? k.heavy * .4 : k.heavy);
+    for (let n = 0; n < 90 && this.gap > (heavy ? 2.2 : 1.8); n++) yield this.toward();
+    // Seeing the guard already up, all but a beginner think again.
+    if (!sure && this.eyes.seen.action === 'guard' && !this.chance(k.blind)) return;
+    if (!sure && this.chance(k.beat)) for (let n = 0; n < 40 && Math.abs(this.beat * 40 + (heavy ? 22 : 9) - 40) > 2; n++) yield REST;
+    if (heavy) { yield* this.heavy(this.me.josh >= 1 && this.chance(.5)); return; }
+    for (let i = 0; i < 3; i++) {
+      yield* this.tap(Btn.Light);
+      for (let n = 0; n < 12 && this.me.action !== VAARS[i]; n++) yield REST;
+      while (this.me.action === VAARS[i] && !(this.me.stage === 'recovery' && this.me.stageT > .15)) yield REST;
+      if (this.me.action !== VAARS[i] || !this.chance(k.chain)) break;
+    }
+    while (!FREE.has(this.me.action)) yield REST;
+    if (this.chance(k.guardLight)) yield* this.rok(20, false); else if (this.chance(k.dodge * .5)) yield* this.dodge();
+  }
+
+  private *heavy(full: boolean): Script {
+    yield { held: Btn.Heavy, move: 0 };
+    for (let n = full ? 33 : 3; n > 0; n--) yield { held: Btn.Heavy, move: 0 };
+    yield REST;
+    while (!FREE.has(this.me.action)) yield REST;
+  }
+  private *tap(b: number): Script { yield { held: b, move: 0 }; yield { held: b, move: 0 }; yield REST; }
+  private *dodge(): Script { yield* this.tap(Btn.Dodge); while (this.me.action === 'dodge') yield REST; }
+
+  private *rok(ticks: number, exact: boolean): Script {
+    const k = this.k;
+    if (exact) {
+      // Waits for the swing itself, then presses. He is guessing the last moment from a picture that is late.
+      for (let n = 0; n < 40; n++) {
+        const g = this.eyes.seen;
+        if (g.action === 'heavyCharge' && g.actionTick < 8) { yield REST; continue; }
+        break;
+      }
+      for (let n = this.between(0, 3); n > 0; n--) yield REST;
+    }
+    let until = this.now + ticks; const last = this.now + 130;
+    while (this.now < until && this.now < last) {
+      yield { held: Btn.Guard, move: 0 };
+      if (this.me.action === 'parry') { for (let n = 0; n < 5; n++) yield REST; yield* this.attack(true); return; }
+      if (this.me.action === 'guardHit') {
+        until = Math.max(until, this.now + this.between(8, 16));
+        // The second Vaar of his pair comes on a rhythm, so a good player presses again for it.
+        if (this.me.actionTick === 1 && this.eyes.seen.action !== 'heavy' && this.chance(k.perfect)) {
+          for (let n = 0; n < 20 && !(this.me.action !== 'guardHit' && this.me.actionTick >= 1); n++) yield REST;
+        }
+      }
+      else if (swinging(this.eyes.seen) && this.eyes.seen.stage === 'startup') until = Math.max(until, this.now + 6);
+    }
+    yield REST;
+  }
+
+  private *wake(): Script {
+    const cover = this.chance(this.k.guardLight + .15);
+    while (HURT.has(this.me.action)) yield cover ? { held: Btn.Guard, move: 0 } : REST;
+    if (cover) yield* this.rok(this.between(12, 26), false);
+    else if (this.chance(this.k.dodge)) yield* this.dodge();
+  }
+  private *escape(): Script {
+    const roar = this.chance(this.k.escape);
+    for (let n = this.k.delay + this.between(5, 25); n > 0; n--) yield REST;
+    while (this.me.action === 'broken') { if (roar) yield* this.tap(Btn.Roar); yield REST; }
+  }
+  private *finish(): Script {
+    for (let n = this.between(0, this.k.jitter * 2); n > 0; n--) yield REST;
+    while (this.eyes.seen.action === 'broken') {
+      if (this.gap > 2.3) { yield this.toward(); continue; }
+      yield* this.tap(Btn.Heavy);
+      for (let n = 0; n < 12; n++) yield REST;
+    }
+  }
+}
+
+/** Repeats one short loop of [buttons, ticks, walk] for ever, and only breaks it to take the finisher. */
+const LOOPS: Record<OneTrick, [number, number, 0 | 1 | -1][]> = {
+  vaarOnly: [[Btn.Light, 2, 1], [0, 5, 1]],
+  heavyOnly: [[Btn.Heavy, 3, 1], [0, 6, 1]],
+  turtle: [[Btn.Guard, 90, 0], [0, 4, 0], [Btn.Light, 2, 0], [0, 12, 0]],
+  dodger: [[Btn.Dodge, 2, 0], [0, 22, 0], [0, 30, 1], [Btn.Light, 2, 1], [0, 24, 0]],
+  roller: [[Btn.Dodge, 2, 1], [0, 20, 1], [Btn.Light, 2, 0], [0, 16, 0], [Btn.Light, 2, 0], [0, 24, 0]],
+};
+class Trick implements Player {
+  private hands = new Hands(); private eyes = new Eyes(); private i = 0; private left = 0; private r: () => number;
+  constructor(private loop: [number, number, 0 | 1 | -1][], private seed: number) { this.r = rng(seed); }
+  think(s: DuelState) {
+    const me = s.fighters[0];
+    if (s.phase === 'walk') return this.hands.frame({ held: 0, move: 1 });
+    if (s.phase === 'stare' || s.phase === 'roar') return this.hands.frame({ held: s.opener.flinchTick >= 0 && s.tick > s.opener.flinchTick + 8 + this.seed % 20 ? 0 : Btn.Roar, move: 0 });
+    if (s.phase !== 'fight') return this.hands.frame(REST);
+    this.eyes.look(s.fighters[1], 20);
+    if (this.eyes.seen.action === 'broken') return this.hands.frame({ held: s.tick % 12 < 2 ? Btn.Heavy : 0, move: me.facing });
+    if (this.left <= 0) { this.i = (this.i + 1) % this.loop.length; const n = this.loop[this.i]![1]; this.left = n + (n > 8 ? Math.floor(this.r() * 12) : 0); }
+    this.left--;
+    const [held, , walk] = this.loop[this.i]!;
+    return this.hands.frame({ held, move: (walk * me.facing) as Intent['move'] });
+  }
+}
+
+export const createPlayer = (name: PlayerName, seed: number): Player =>
+  (name === 'masher' ? new Masher(seed) : name in LOOPS ? new Trick(LOOPS[name as OneTrick], seed) : new Person(SKILLS[name as keyof typeof SKILLS], seed));

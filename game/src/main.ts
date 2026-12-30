@@ -1,9 +1,9 @@
-import { Btn, TICK_HZ, type AppActions, type AppState, type ArenaId, type DuelConfig, type FrameInfo, type GameEvent, type InputFrame, type PostState, type WeaponId } from './core/contracts';
+import { Btn, TICK_HZ, type AppActions, type AppState, type ArenaId, type DuelConfig, type DuelState, type FrameInfo, type GameEvent, type InputFrame, type PostState, type WeaponId } from './core/contracts';
 import { arenaDef, ARENAS } from './core/arenas';
 import { loadSettings, saveSettings } from './core/settings';
 import { createStage } from './core/stage';
 import { createInput } from './input';
-import { createSim } from './sim';
+import { createSim, setHitstopScale } from './sim';
 import { createBrain } from './ai';
 import { createRig } from './rig';
 import { createRenderer, createPostPass } from './render';
@@ -26,7 +26,7 @@ const sim = createSim();
 const rig = createRig();
 const renderer = createRenderer({ rig });
 const postPass = createPostPass(stage.view);
-const cine = createCine({ rig, renderer, arena: arenaDef(settings.arena) });
+let cine = createCine({ rig, renderer, arena: arenaDef(settings.arena) });
 const audio = createAudio();
 const ui = createUi();
 let brain = createBrain('shamsher');
@@ -38,6 +38,9 @@ const seen: Partial<Record<WeaponId, number>> = (() => { try { return JSON.parse
 let pending: GameEvent[] = [];            // events since the last rendered frame
 let injected: InputFrame[] = [];          // scripted input for tests: used instead of the keyboard, one per tick
 let starting = false;
+/* A scripted player for tests: given the state it says what to hold. Edges are worked out here. */
+let bot: ((s: DuelState, app: AppState) => { move: -1 | 0 | 1; held: number }) | null = null, botHeld = 0;
+function botFrame(): InputFrame { const b = bot!(sim.state, app), pressed = b.held & ~botHeld, released = botHeld & ~b.held; botHeld = b.held; return { move: b.move, held: b.held, pressed: pressed | (pressed ? Btn.Any : 0), released }; }
 
 const actions: AppActions = {
   startDuel(cfg) {
@@ -46,14 +49,15 @@ const actions: AppActions = {
     const full: DuelConfig = { arena: settings.arena, seed: Number(Q.get('seed')) || (Date.now() & 0xffff) + 1, rival: lab ? 'dummy' : 'shamsher', skipOpener: lab || Q.has('skip'), dummy: lab, tasveerSeen: { ...seen }, ...cfg };
     void audio.unlock();
     renderer.load(arenaDef(full.arena)).then(() => {
-      brain = createBrain(full.rival); brain.reset(full.seed); sim.reset(full); pending = []; acc = 0; app.screen = 'duel'; audio.setPaused(false);
+      cine = createCine({ rig, renderer, arena: arenaDef(full.arena) });        // the arena can change in options
+      brain = createBrain(full.rival); brain.reset(full.seed); setHitstopScale(settings.hitstop); sim.reset(full); pending = []; acc = 0; app.screen = 'duel'; audio.setPaused(false);
     }).catch(err => { console.error(err); app.screen = 'title'; }).finally(() => { starting = false; });
   },
   resume() { if (app.screen === 'paused' || app.screen === 'photo') { app.screen = 'duel'; audio.setPaused(false); } },
   pause() { if (app.screen === 'duel') { app.screen = 'paused'; audio.setPaused(true); } },
   photo(on) { if (on && (app.screen === 'duel' || app.screen === 'paused')) { app.screen = 'photo'; audio.setPaused(true); } else if (!on && app.screen === 'photo') { app.screen = 'paused'; } },
   toTitle() { app.screen = 'title'; audio.setPaused(false); },
-  setSettings(patch) { Object.assign(settings, patch); saveSettings(settings); },
+  setSettings(patch) { Object.assign(settings, patch); saveSettings(settings); setHitstopScale(settings.hitstop); },
 };
 ui.mount(stage.ui, actions);
 
@@ -71,7 +75,7 @@ function onEvents(evs: GameEvent[]) {
 }
 
 function tick() {
-  const frame = injected.length ? injected.shift()! : input.sample();
+  const frame = injected.length ? injected.shift()! : bot ? botFrame() : input.sample();
   app.device = input.device();
   if (frame.pressed & Btn.Any) void audio.unlock();
   ui.input(frame, app);
@@ -108,11 +112,13 @@ function frame(now: number) {
   pending = [];
 }
 
+/* The interface cannot reach the sound, so it announces its clicks on the window. */
+addEventListener('lalkara:ui', e => { const d = (e as CustomEvent).detail; if (typeof d === 'string') audio.ui(d as Parameters<typeof audio.ui>[0]); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) actions.pause(); });
 addEventListener('resize', () => { if (stage.fit()) postPass.resize(stage.view.width, stage.view.height); });
 
 /* A handle for tests and for poking at the game from the console. */
-(window as any).__lalkara = { app, sim, actions, settings, renderer, inject: (frames: InputFrame[]) => { injected.push(...frames); }, events: () => pending };
+(window as any).__lalkara = { app, sim, actions, settings, renderer, inject: (frames: InputFrame[]) => { injected.push(...frames); }, setBot: (b: typeof bot) => { bot = b; botHeld = 0; }, events: () => pending };
 
 renderer.load(arenaDef(settings.arena)).catch(err => console.error(err)).finally(() => { app.screen = Q.has('lab') || Q.has('skip') ? 'title' : 'censor'; if (Q.has('auto')) actions.startDuel(); });
 postPass.resize(stage.view.width, stage.view.height);

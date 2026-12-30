@@ -1,8 +1,21 @@
-import type { DrawFigure, Pose, Rig, RigJoints } from '../core/contracts';
-/* STUB. Replaced by the rig module. Draws a stick. */
-const STAND: Pose = { lean: 3, head: 0, hip: .86, fF: .1, fB: -.1, hF: [.17, .16], hB: [-.08, .58], w: 207, grip: .27 };
-const solve = (o: DrawFigure): RigJoints => { const h = o.look.height * o.scale, x = o.x, g = o.ground; return { head: [x, g - h], chest: [x, g - h * .75], hip: [x, g - h * .5], handF: [x + 12 * o.facing, g - h * .6], handB: [x - 6 * o.facing, g - h * .6], footF: [x + 6, g], footB: [x - 6, g], tip: [x + 30 * o.facing, g - h * 1.05], butt: [x, g - h * .5] }; };
+import type { Pose, Rig } from '../core/contracts';
+import { drummerPose, poseFor } from './animate';
+import { drapeOf } from './cloth';
+import { drawSkel } from './composite';
+import { KEYS, type KeyName } from './keys';
+import { blendPose } from './pose';
+import { jointsOf, makeSkel, solveSkel } from './skeleton';
+export { KEY_NAMES } from './keys';
+
+const J = makeSkel();
+
+/* Poses: lean, head and rot all grow toward the way the man faces, so a fall on the back is rot -90. */
 export function createRig(): Rig {
-  return { poseFor: () => STAND, drummerPose: () => STAND, key: () => STAND, blend: (a) => a, solve,
-    draw(g, o) { const J = solve(o); g.save(); g.strokeStyle = o.ink || o.look.kurta; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(o.x, o.ground); g.lineTo(J.head[0], J.head[1]); g.stroke(); g.restore(); return J; } };
+  return {
+    poseFor, drummerPose, blend: blendPose,
+    /** A fresh copy: the caller may change it. An unknown name is a mistake worth hearing about. */
+    key(name: string): Pose { const k = KEYS[name as KeyName] as Pose | undefined; if (!k) throw new Error('no key pose called ' + name); return structuredClone(k); },
+    solve: o => jointsOf(solveSkel(o, J), o),
+    draw(g, o) { solveSkel(o, J); drawSkel(g, o, J, drapeOf(o, J)); return jointsOf(J, o); },
+  };
 }

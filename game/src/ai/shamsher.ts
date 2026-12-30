@@ -1,0 +1,352 @@
+import { Btn, type Brain, type DuelState, type FighterId, type FighterState, type InputFrame } from '../core/contracts';
+import { clamp, lerp, rng } from '../core/math';
+import { Eyes, swinging } from './eyes';
+import { Habits } from './habits';
+import { Hands, REST, type Intent, type Script } from './hands';
+import { K } from './knobs';
+
+/* Shamsher Baaz. He sizes a man up from just outside reach, comes in with one of a few strings, and then stands with
+   his hands down for a moment: he is that sure of himself, and that moment is how he is beaten. He never feints and
+   never cancels a tell. Between the strings he answers what he sees, a reaction time late. */
+
+const REELING = new Set(['hit', 'stagger', 'parried']);
+/** Actions from which a new intention can start. In anything else the hands are already committed. */
+const FREE = new Set(['idle', 'walk', 'guard', 'guardHit', 'parry']);
+const VAARS = ['light1', 'light2', 'light3'];
+/** Blows whose recovery is long enough to be punished after a block. */
+const BIG = new Set(['light3', 'heavy', 'heavyCharge']);
+
+export type StringName = 'vaarPair' | 'walkHeavy' | 'coil' | 'bharak' | 'backOff' | 'finish';
+
+export class Shamsher implements Brain {
+  private readonly eyes = new Eyes();
+  private readonly hands = new Hands();
+  private readonly habits = new Habits();
+  private random = rng(1);
+  private script: Script | null = null;
+  private now = 0;
+  private me!: FighterState;
+  private beat = 0;                       // 0..1 through the current beat
+  private perBeat = 40;
+  private resting = false;
+  private reeling = false;
+  private swungHeavy = false;             // his last action was a heavy: being hurt now means it failed
+  private react: { kind: 'light' | 'heavy' | 'coil' | 'unblockable'; at: number } | null = null;
+  private coilRead = 0;                   // the swing whose long coil he has already weighed
+  private punished = 0;                   // ... and whose miss
+  private judged = 0;                     // ... and whose Vaar he has counted as landed or not
+  private nearSince = -1;                 // since when the other man has stood too close
+  private hunchAt = 0;                    // one hunch per approach, or now and then against a man who stays close
+  private lastBackOff = -9999;
+  /** The string he is in, for the lab and the tests. */
+  playing: StringName | null = null;
+
+  constructor() { this.reset(1); }
+
+  reset(seed: number) {
+    this.random = rng(Math.imul(seed ^ 0x5bd1e995, 0x9e3779b1));
+    this.eyes.reset(); this.hands.reset(); this.habits.reset();
+    this.script = null; this.now = 0; this.swungHeavy = this.resting = this.reeling = false; this.react = null; this.hunchAt = 0;
+    this.coilRead = this.punished = this.judged = 0; this.nearSince = -1; this.lastBackOff = -9999; this.playing = null;
+  }
+
+  think(s: DuelState, self: FighterId): InputFrame {
+    if (s.phase !== 'fight') { this.script = null; return this.hands.frame(REST); }
+    this.now++;
+    this.me = s.fighters[self];
+    this.beat = s.beat.phase; this.perBeat = s.beat.ticksPerBeat;
+    this.eyes.look(s.fighters[self === 0 ? 1 : 0], K.reactMin);
+    this.habits.watch(this.eyes.seen, this.gap, this.eyes.fresh, this.eyes.closing(this.me.x));
+    this.notice(s);
+    if (!this.script) this.begin(this.fight());
+    let step = this.script!.next();
+    if (step.done) { this.begin(this.fight()); step = this.script!.next(); }
+    return this.hands.frame(step.done ? REST : step.value);
+  }
+
+  private get gap() { return this.eyes.gap(this.me.x); }
+  private chance(p: number) { return this.random() < p; }
+  /** A chance that climbs against a man who only hammers: his swings come without a thought, so they can be read. */
+  private sharp(p: number) { return this.chance(lerp(p, .95, clamp(K.adapt * 2 * this.habits.hammering, 0, 1))); }
+  private between(a: number, b: number) { return Math.round(lerp(a, b, this.random())); }
+  private begin(script: Script) { this.script = script; this.resting = false; this.playing = null; }
+  private toward(k: 1 | 0 | -1 = 1): Intent { return { held: 0, move: (this.me.facing * k) as Intent['move'] }; }
+
+  /* ---------------------------------------------------------------- what breaks into the plan */
+  private notice(s: DuelState) {
+    const me = this.me, e = this.eyes, g = e.seen, free = FREE.has(me.action);
+
+    // His own body tells him at once when he is hurt.
+    const reeling = REELING.has(me.action);
+    if (me.action === 'broken') { this.begin(this.still()); this.reeling = true; this.react = null; return; }
+    if (reeling && !this.reeling) { if (this.swungHeavy) this.habits.heavyEnded(true); this.react = null; this.begin(this.wake()); }
+    this.reeling = reeling; this.swungHeavy = me.action === 'heavy' || me.action === 'heavyCharge';
+
+    const broken = g.action === 'broken';
+    if (broken) { this.react = null; if (this.playing !== 'finish' && !reeling) { this.begin(this.finish()); this.playing = 'finish'; } return; }
+
+    if (e.fresh) {
+      const late = this.between(0, K.reactMax - K.reactMin);
+      if (g.action === 'heavyCharge' || g.action === 'heavy') this.react = { kind: 'heavy', at: this.now + late };
+      else if (VAARS.includes(g.action)) this.react = { kind: 'light', at: this.now + late };
+    }
+    if (e.turned) this.react = { kind: 'unblockable', at: this.now + this.between(0, 3) };
+    else if (g.action === 'heavyCharge' && g.actionTick >= 12 && this.coilRead !== e.swings) { this.coilRead = e.swings; this.react = { kind: 'coil', at: this.now }; }
+
+    if (VAARS.includes(g.action) && g.stage === 'recovery' && this.judged !== e.swings) { this.judged = e.swings; this.habits.vaarEnded(reeling); }
+
+    if (this.react && this.now >= this.react.at) { const r = this.react.kind; this.react = null; if (free) this.answer(r); }
+    else if (free && me.action !== 'guardHit' && g.stage === 'recovery' && swinging(g) && this.punished !== e.swings && this.gap < 1.9 && s.tick - me.hitTick > K.reactMin + g.actionTick + 4) {
+      // A swing that has just gone past him, and not one he took or blocked.
+      this.punished = e.swings;
+      // The first two Vaars may have another behind them, and against a man who never stops they always do.
+      const over = BIG.has(g.action) || !this.chance(this.habits.hammering);
+      if (this.playing === null && !this.resting && over && this.sharp(K.punish)) this.begin(this.counter());
+    }
+
+    const near = this.gap < K.crowdGap;
+    this.nearSince = near ? (this.nearSince < 0 ? this.now : this.nearSince) : -1;
+    if (this.gap > 2.7) this.hunchAt = 0;
+  }
+
+  private answer(kind: 'light' | 'heavy' | 'coil' | 'unblockable') {
+    const h = this.habits, calm = this.resting ? lerp(K.restGuard, 1, h.hammering) : 1, gap = this.gap, learn = K.adapt;
+    if (this.me.action === 'guard' || this.me.action === 'guardHit') {
+      if ((kind === 'coil' || kind === 'unblockable') && gap < 3.5 && this.chance(K.dodge)) this.begin(this.dodgeBack());
+      return;
+    }
+    if (kind === 'light') { if (gap < 2.4 && this.sharp((K.guardLight + learn * .5 * h.vaarHappy) * calm)) this.begin(this.rok(this.between(16, 28))); }
+    else if (kind === 'heavy') {
+      if (gap > 3 || !this.sharp(K.guardHeavy * calm)) return;
+      // Waiting for the moment is the braver answer, and he can be wrong about when it is.
+      this.begin(this.rok(this.between(22, 34), this.chance(K.perfectRok) ? this.between(3, 7) : 0));
+    } else if (gap < 3.5 && this.chance(K.dodge * calm)) this.begin(this.dodgeBack());
+  }
+
+  /* ---------------------------------------------------------------- the plan: size him up, a string, the opening */
+  private *fight(): Script {
+    const me = this.me;
+    // After the better part of a minute his patience goes: he stops giving ground and comes on faster.
+    const temper = clamp((this.now - K.patience) / 1200, 0, 1);
+    if (temper < .5 && me.dum < me.dumMax * K.lowDum && this.now - this.lastBackOff > K.backOffEvery) { this.lastBackOff = this.now; yield* this.named('backOff', this.backOff()); return; }
+    yield* this.stalk(this.between(K.stalkMin, K.stalkMax) / Math.max(.1, K.aggression * (1 + temper * K.temper)));
+    const name = this.choose();
+    yield* this.named(name, name === 'bharak' ? this.bharak() : name === 'coil' ? this.coil() : name === 'walkHeavy' ? this.walkHeavy() : this.vaarPair());
+    yield* this.rest();
+  }
+
+  private *named(name: StringName, script: Script): Script { this.playing = name; yield* script; this.playing = null; }
+
+  private choose(): StringName {
+    const h = this.habits, near = this.gap < 1.8, k = K.adapt * 2;
+    if (this.crowded()) return 'bharak';
+    const pair = 3 + (near ? 2 : 0);
+    // A heavy that keeps being answered is put away; against a guard that never comes down it is brought out.
+    const heavy = Math.max(.3, 2 - k * 1.8 * Math.max(0, h.heavyFails - .3)) + k * h.turtling;
+    const coil = this.me.josh >= 1 ? .5 + k * 5 * h.turtling : 0;
+    let r = this.random() * (pair + heavy + coil);
+    if ((r -= pair) < 0) return 'vaarPair';
+    return (r -= heavy) < 0 ? 'walkHeavy' : 'coil';
+  }
+
+  private crowded() { return this.me.josh >= 1 && this.nearSince >= 0 && this.now - this.nearSince >= K.crowdTicks; }
+
+  /** Holds his distance. The one place he may guard on a hunch: a man walking into reach usually means to swing. */
+  private *stalk(ticks: number): Script {
+    const until = this.now + ticks;
+    let roared = false;
+    while (this.now < until) {
+      const gap = this.gap, closing = this.eyes.closing(this.me.x);
+      if (this.crowded() && !roared) { roared = true; if (this.chance(K.bharak)) { yield* this.named('bharak', this.bharak()); return; } }
+      if ((closing || gap < 1.7) && gap < 2.15 && (yield* this.hunch(closing))) return;
+      yield gap > K.preferGap + .25 ? this.toward() : gap < K.preferGap - .35 && !closing ? this.toward(-1) : REST;
+    }
+  }
+
+  /** What he makes of a man walking into reach, before any swing has begun: a guard on a guess, or the first blow.
+      Says whether he did anything about it. */
+  private *hunch(closing: boolean): Generator<Intent, boolean, void> {
+    if (this.now < this.hunchAt) return false;
+    this.hunchAt = this.now + K.hunchEvery;
+    const h = this.habits;
+    // A man who strolls in and swings, again and again, walks onto the blade.
+    if (closing && this.chance(K.meet + K.adapt * 1.4 * h.stroller)) { yield* this.vaars(2); yield* this.rest(); return true; }
+    if (!this.sharp(K.anticipate + K.adapt * 1.5 * h.vaarHappy)) return false;
+    // Against a man who always comes in with a Vaar he lets the step finish first: that is a perfect Rok.
+    for (let i = this.chance(h.vaarHappy) ? this.between(4, 8) : 0; i > 0; i--) yield REST;
+    yield* this.rok(this.between(24, 40));
+    return true;
+  }
+
+  /** Hands down, feet still. Deliberate: this is when a new player gets to hit him. */
+  private *rest(): Script {
+    // A man who never stops swinging has not earned it: against him the guard goes straight back up.
+    if (this.chance(K.adapt * 2 * this.habits.hammering)) { yield* this.rok(this.between(24, 40)); return; }
+    this.resting = true;
+    for (let i = this.between(K.restMin, K.restMax); i > 0; i--) yield REST;
+    this.resting = false;
+  }
+
+  /* ---------------------------------------------------------------- the strings */
+  private *vaarPair(): Script {
+    yield* this.onBeat(1.75);
+    if (!(yield* this.approach(1.75))) return;
+    yield* this.setFeet();
+    yield* this.vaars(2);
+  }
+
+  private *walkHeavy(): Script {
+    yield* this.onBeat(2.2);
+    if (!(yield* this.approach(2.2))) return;
+    yield* this.setFeet();
+    yield* this.heavy(K.heavyHold);
+  }
+
+  /** Steps out, coils all the way and breaks the guard. */
+  private *coil(): Script {
+    if (this.gap < 2.6) yield* this.dodgeBack();
+    yield* this.heavy(-1);
+  }
+
+  /** Roars him off, and follows with his blade if the man is still in reach when the roar is done. */
+  private *bharak(): Script {
+    yield* this.tap(Btn.Roar); yield* this.until(() => this.me.action !== 'roar');
+    if (this.eyes.seen.action === 'stagger' && this.gap < 1.95) yield* this.vaars(2);
+  }
+
+  /** Low on breath: he gives ground until it comes back, unless the edge of the field is behind him. */
+  private *backOff(): Script {
+    if (this.gap < 2) yield* this.dodgeBack();
+    let stuck = 0;
+    for (let n = K.backOffTicks; n > 0 && stuck < 20; n--) {
+      const x = this.me.x, away = this.gap < 3.4;
+      yield away ? this.toward(-1) : REST;
+      stuck = away && this.me.action === 'walk' && Math.abs(this.me.x - x) < 1e-4 ? stuck + 1 : 0;
+    }
+  }
+
+  /** The other man is broken. He takes a breath, walks in, and does not hurry. */
+  private *finish(): Script {
+    this.playing = 'finish';
+    for (let n = K.mercy; n > 0; n--) yield REST;
+    while (this.gap > 2.2 && this.eyes.seen.action === 'broken') yield this.toward();
+    while (this.eyes.seen.action === 'broken') {
+      yield* this.until(() => !FREE.has(this.me.action), Btn.Heavy, 8);
+      yield* this.until(() => this.me.action === 'finisher' || FREE.has(this.me.action));
+      yield this.gap > 1.5 ? this.toward() : REST;
+    }
+    this.playing = null;
+  }
+
+  /* ---------------------------------------------------------------- the pieces they are made of */
+  private *still(): Script { for (;;) { if (this.me.action !== 'broken') return; yield REST; } }
+
+  private *until(done: () => boolean, held = 0, max = 200): Script { for (let n = 0; n < max && !done(); n++) yield held ? { held, move: 0 } : REST; }
+
+  /** A press as a finger makes it: down for two ticks. */
+  private *tap(button: number, move: Intent['move'] = 0): Script { yield { held: button, move }; yield { held: button, move }; yield REST; }
+
+  private *approach(to: number): Generator<Intent, boolean, void> {
+    for (let n = 0; n < 150; n++) {
+      if (this.gap <= to) return true;
+      // Two men walking at each other: the one who only walks gets hit.
+      if (this.gap < 2.6 && this.eyes.closing(this.me.x) && (yield* this.hunch(true))) return false;
+      yield this.toward();
+    }
+    return false;
+  }
+
+  /** He plants himself before he swings. A Vaar is too quick to answer once it has begun, so this is its fair warning. */
+  private *setFeet(): Script { for (let n = K.setFeet; n > 0; n--) yield REST; }
+
+  /** Sets off so that the walk in ends, and the swing begins, on the drum or halfway between two beats. */
+  private *onBeat(to: number): Script {
+    if (K.beatWait < .5) return;
+    for (let n = 0; n < 20; n++) {
+      const walk = (Math.max(0, this.gap - to) / .04 + K.setFeet) / this.perBeat;
+      if ((this.beat + walk) % .5 < 1.05 / this.perBeat) return;
+      yield REST;
+    }
+  }
+
+  private *vaars(count: number): Script {
+    let landed = false;
+    for (let i = 0; i < 3; i++) {
+      const name = VAARS[i];
+      yield* this.tap(Btn.Light);
+      yield* this.until(() => this.me.action === name, 0, 12);
+      while (this.me.action === name && !(this.me.stage === 'recovery' && this.me.stageT > .12)) { landed ||= this.eyes.seen.action === 'hit'; yield REST; }
+      if (this.me.action !== name) return;
+      if (i + 1 >= count && !(landed && i < 2 && this.chance(this.eyes.seen.dum < this.eyes.seen.dumMax * .4 ? 1 : K.triple))) break;
+    }
+    yield* this.until(() => FREE.has(this.me.action));
+  }
+
+  /** Winds up for `hold` ticks and lets go; a negative hold means "until it is full". */
+  private *heavy(hold: number): Script {
+    const down: Intent = { held: Btn.Heavy, move: 0 };
+    for (let n = 0; n < 10 && this.me.action !== 'heavyCharge'; n++) yield down;
+    if (hold < 0) { while (this.me.action === 'heavyCharge' && this.me.charge < 1 && this.me.actionTick < 40) yield down; hold = this.me.actionTick + K.chargeExtra; }
+    while (this.me.action === 'heavyCharge' && this.me.actionTick < hold) yield down;
+    yield REST;
+    let hurt = false;
+    while (this.me.action === 'heavy') { hurt ||= this.eyes.seen.action === 'hit' || this.eyes.seen.action === 'stagger'; yield REST; }
+    for (let n = 0; n < 6; n++) { hurt ||= this.eyes.seen.action === 'hit' || this.eyes.seen.action === 'stagger'; yield REST; }
+    this.habits.heavyEnded(!hurt);
+  }
+
+  private *dodgeBack(): Script { yield* this.tap(Btn.Dodge); yield* this.until(() => this.me.action !== 'dodge'); }
+
+  /** Raises the guard, keeps it up while blows are coming, and answers a big one. */
+  private *rok(ticks: number, wait = 0): Script {
+    for (; wait > 0; wait--) yield REST;
+    let until = this.now + ticks, struck = -1, heard = -1, blocked = 0;
+    const last = this.now + 150, up: Intent = { held: Btn.Guard, move: 0 };
+    while (this.now < until && this.now < last) {
+      yield up;
+      const me = this.me, g = this.eyes.seen;
+      if (me.action === 'parry') { if (this.chance(K.riposte)) { yield* this.riposte(); } return; }
+      if (me.action === 'guardHit') {
+        until = Math.max(until, this.now + 20);
+        if (me.hitTick !== heard) {
+          heard = me.hitTick; blocked++;
+          // The string has a rhythm. Once he has blocked one Vaar of it he knows when the next is due.
+          if (blocked <= 2 && !BIG.has(g.action) && this.sharp(K.readString + K.adapt * 1.5 * this.habits.vaarHappy)) {
+            yield* this.until(() => this.me.action !== 'guardHit' && this.me.actionTick >= (blocked === 1 ? 1 : 5), 0, 24);
+            continue;
+          }
+        }
+        if (me.hitTick !== struck && me.actionTick >= 9 && BIG.has(g.action)) {
+          struck = me.hitTick;
+          if (this.sharp(K.punish)) { this.punished = this.eyes.swings; yield* this.until(() => this.me.action !== 'guardHit' || this.me.actionTick >= 11, Btn.Guard); yield* this.counter(); return; }
+        }
+      } else if (swinging(g) && (g.stage === 'startup' || this.habits.hammering > .5)) until = Math.max(until, this.now + 10);
+    }
+    yield REST;
+  }
+
+  /** The quick answer: Vaar-Vaar, then the same opening as after any string. */
+  private *counter(): Script {
+    if (this.gap > 2.05) return;
+    yield* this.vaars(2);
+    yield* this.rest();
+  }
+
+  /** After a perfect Rok there is time for a heavy, if he does not dawdle. */
+  private *riposte(): Script {
+    for (let n = 6; n > 0; n--) yield REST;
+    if (this.chance(.35)) yield* this.heavy(2); else yield* this.vaars(3);
+    yield* this.rest();
+  }
+
+  /** What he does with his hands while he is still reeling. */
+  private *wake(): Script {
+    const roar = this.me.josh >= 1 && this.me.action === 'hit' && this.gap < 2.4 && this.chance(K.bharak * lerp(.25, 1, this.habits.vaarHappy));
+    const cover = this.sharp(clamp(K.wakeGuard + K.adapt * .7 * this.habits.vaarHappy, 0, .95));
+    const reel = () => REELING.has(this.me.action);
+    if (roar) { yield* this.until(() => !reel()); yield* this.named('bharak', this.bharak()); return; }
+    if (cover) { yield* this.until(() => !reel(), Btn.Guard); yield* this.rok(this.between(14, 30)); return; }
+    yield* this.until(() => !reel());
+    if (this.chance(K.dodge)) yield* this.dodgeBack();
+  }
+}
