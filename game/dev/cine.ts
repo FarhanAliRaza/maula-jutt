@@ -7,22 +7,23 @@ import { createRig } from '../src/rig';
 
 /* Scrub every cinematic by hand.
      ?phase=walk|stare|roar|clash|tasveer|settle|over   &t=<phaseTick>   &play=1   &arena=field_dawn
-     &trail=cleave|overhead|short|empty|flick|rise   &variant=3   &won=1 (the rival)   &seen=1 (shortened)   &calm=1
+     &trail=cleave|overhead|short|empty|flick|rise|drag   &variant=3   &won=1 (the rival)   &seen=1 (shortened)   &calm=1
      &breath=.6   &flinch=<ticks since>   &result=perfect|good|early|late   &since=<ticks since release>
      ?card=interval|end&t=<ticks>                                                                             */
 const Q = new URLSearchParams(location.search), num = (k: string, d: number) => (Q.has(k) ? Number(Q.get(k)) : d);
 const canvas = document.getElementById('c') as HTMLCanvasElement; canvas.width = num('w', 1920); canvas.height = canvas.width * 9 / 16;
 const g = canvas.getContext('2d', { alpha: false })!, A = arenaDef((Q.get('arena') as ArenaId) || 'field_dusk'), rig = createRig();
 
-type Fake = 'cleave' | 'overhead' | 'short' | 'empty' | 'flick' | 'rise';
+type Fake = 'cleave' | 'overhead' | 'short' | 'empty' | 'flick' | 'rise' | 'drag';
 /** Swings as the renderer would leave them: a slow wind-up, the cut, the freeze, a little shake on all of it. */
 function fakeTrail(kind: Fake, face: 1 | -1): TrailPoint[] {
   const out: TrailPoint[] = []; let tick = 0; if (kind === 'empty') return out;
   const put = (a: number, R: number) => out.push({ x: (face > 0 ? 270 : 370) + face * Math.cos(a) * R + Math.sin(tick * 2.1) * .8, y: 230 + Math.sin(a) * R, tick: tick++ });
-  const [from, to, ticks, R] = ({ cleave: [-2.2, .75, 8, 104], overhead: [-2.9, .5, 10, 112], short: [-.4, .1, 3, 40], flick: [-2.3, .6, 2, 104], rise: [2.2, -.9, 9, 104], empty: [0, 0, 0, 0] } as const)[kind];
+  const [from, to, ticks, R] = ({ drag: [-2.5, .5, 6, 108], cleave: [-2.2, .75, 8, 104], overhead: [-2.9, .5, 10, 112], short: [-.4, .1, 3, 40], flick: [-2.3, .6, 2, 104], rise: [2.2, -.9, 9, 104], empty: [0, 0, 0, 0] } as const)[kind];
   for (let i = 0; i < 44; i++) put(from + .5 - .5 * Math.min(1, i / 36), R * (.9 + i * .002));
   for (let i = 1; i <= ticks; i++) put(from + (to - from) * Math.pow(i / ticks, .85), R * (1 + .16 * Math.sin(i / ticks * 3)));
   for (let i = 0; i < 14; i++) out.push({ ...out[out.length - 1], tick: tick++ });
+  if (kind === 'drag') { const l = out[out.length - 1]; for (let i = 1; i <= 16; i++) out.push({ x: l.x - face * i * 24, y: 326 - Math.max(0, i - 12) * 14, tick: (tick += .3) }); }      // as the real finisher does: the blade comes back along the ground
   return out;
 }
 
@@ -64,6 +65,11 @@ declare global { interface Window { done?: number; cineTimes?: number[] } }
 renderer.load(A).catch(e => console.error(e)).then(() => document.fonts.ready).then(() => {
   document.body.classList.toggle('bare', !Q.has('play'));
   if (Q.has('card')) { g.setTransform(canvas.width / 640, 0, 0, canvas.width / 640, 0, 0); filmCard(g, (Q.get('card') === 'end' ? 'the end' : 'interval') as CardKind, num('t', 90) / 60); window.done = 1; return; }
+  if (Q.has('grid')) {                                     // ?grid=16&from=0: the same beat for many variants, on one sheet
+    const n = num('grid', 16), side = Math.ceil(Math.sqrt(n)), cell = document.createElement('canvas'); cell.width = canvas.width / side; cell.height = canvas.height / side; const c = cell.getContext('2d')!, k = cell.width / 640;
+    for (let i = 0; i < n; i++) { const one = createCine({ rig, renderer, arena: A }); for (const t of [0, num('t', 130)]) { const st = stateAt('tasveer', t, { breath: 1, flinch: -999, result: null }); st.tasveer!.variant = num('from', 0) + i; c.setTransform(k, 0, 0, k, 0, 0); one.draw(c, { state: st, events: [], time: 0, dt: 1 / 60, paused: false, settings }); } g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(cell, (i % side) * cell.width, Math.floor(i / side) * cell.height); }
+    window.done = 1; return;
+  }
   if (Q.has('play')) {
     const bar = document.getElementById('bar')!, out = document.createElement('span'); bar.append(out); let n = 0; const times: number[] = window.cineTimes = [];
     const step = () => { const s = reel(n), t0 = performance.now(); show(s, n / 60); times.push(performance.now() - t0); out.textContent = `${s.phase} ${s.phaseTick}  ${times[times.length - 1].toFixed(1)} ms`; n++; if (n < num('stop', 1e9)) requestAnimationFrame(step); else window.done = 1; }; step(); return;

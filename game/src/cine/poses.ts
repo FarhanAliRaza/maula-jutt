@@ -21,3 +21,15 @@ export function inkMan(g: G, rig: Rig, o: Pick<DrawFigure, 'x' | 'ground' | 'sca
   return rig.draw(g, { ...o, mode: 'ink', ink: col, noShadow: true });
 }
 export const looks = (a: FighterLook, p: Partial<FighterLook>): FighterLook => ({ ...a, ...p });
+
+/** Poses only a painter needs. The winner: chest up, planted wide, the blade through and out in front of him. The loser:
+    thrown off his feet with his face still toward the blow and both arms clear of it. */
+export const WINNER: readonly Pose[] = [
+  { lean: 15, head: -8, hip: .72, fF: .5, fB: -.46, hF: [.5, .2], w: 76, grip: .18, hB: 'shaft' },
+  { lean: 20, head: -10, hip: .7, fF: .54, fB: -.5, hF: [.46, .3], w: 56, grip: .18, hB: 'shaft' },
+  { lean: 12, head: -6, hip: .75, fF: .46, fB: -.44, hF: [.5, .04], w: 94, grip: .18, hB: 'shaft' },
+];
+export const THROWN: readonly Pose[] = [
+  { lean: -36, head: 14, hip: .7, fF: [.44, .2], fB: [-.1, .05], hF: [-.36, .3], w: 250, grip: .3, hB: [.46, -.3] },
+  { lean: -48, head: 22, hip: .62, fF: [.5, .26], fB: [.04, .06], hF: [-.4, .16], w: 262, grip: .32, hB: [.4, -.42] },
+];

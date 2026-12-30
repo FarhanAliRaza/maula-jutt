@@ -25,9 +25,10 @@ export function turning(pts: Vec2[]): number {
   return sum;
 }
 
-/** The trail holds a second and a half: walking, the slow wind-up, the swing, the freeze. Keep the swing: the fastest
-    moment and everything around it that is still moving with intent. */
-export function extractSwing(trail: readonly TrailPoint[]): TrailPoint[] {
+/** The trail holds a second and a half: walking, earlier blows, the slow wind-up, the cut, the freeze, and the blade
+    dragging back past his own feet afterwards. Keep the cut: of everything that was swung fast, the sweep that carried
+    the blade furthest forward and down. */
+export function extractSwing(trail: readonly TrailPoint[], facing: 1 | -1 = 1): TrailPoint[] {
   const p = trail.filter(q => Number.isFinite(q.x) && Number.isFinite(q.y));
   if (p.length < 2) return [];
   const speed: number[] = [0];
@@ -35,16 +36,28 @@ export function extractSwing(trail: readonly TrailPoint[]): TrailPoint[] {
     const dt = p[i].tick - p[i - 1].tick;
     speed.push(dt > 6 || dt < 0 ? -1 : Math.hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y) / Math.max(dt, .25));   // -1: a cut, never crossed
   }
-  let peak = 1;
-  for (let i = 1; i < p.length; i++) if (speed[i] > speed[peak] * 1.02) peak = i;
-  if (speed[peak] <= 0) return [];
-  const floor = speed[peak] * .14;
-  let a = peak, b = peak;
-  while (a > 1 && speed[a - 1] > floor) a--;
-  while (b < p.length - 1 && speed[b + 1] > floor) b++;
-  const out: TrailPoint[] = [];
-  for (let i = a - 1; i <= b; i++) { const l = out[out.length - 1]; if (!l || Math.hypot(p[i].x - l.x, p[i].y - l.y) > .5) out.push(p[i]); }
-  return out;
+  const top = Math.max(...speed); if (top <= 0) return [];
+  let best: TrailPoint[] = [], score = -Infinity;
+  for (let i = 1; i < p.length; i++) {
+    if (speed[i] <= top * .14) continue;
+    let b = i; while (b < p.length - 1 && speed[b + 1] > top * .14) b++;
+    // Once the blade turns back toward him the blow is over; what follows is him catching its weight.
+    for (let a = i - 1; a < b;) {
+      let far = a; for (let k = a; k <= b; k++) { if (p[k].x * facing > p[far].x * facing) far = k; if ((p[far].x - p[k].x) * facing > 26) break; }
+      let end = far; while (end < b && (p[far].x - p[end + 1].x) * facing <= 26 && p[end + 1].y > p[end].y) end++;
+      if (end > a) { const q = p.slice(a, end + 1), v = (q[q.length - 1].x - q[0].x) * facing + .35 * (q[q.length - 1].y - Math.min(...q.map(o => o.y))) + q[q.length - 1].tick * .1; if (v > score) { score = v; best = q; } a = end; } else a++;
+    }
+    i = b;
+  }
+  return best.filter((q, i, all) => !i || Math.hypot(q.x - all[i - 1].x, q.y - all[i - 1].y) > .5);
+}
+/** A cut that a painter would paint: it travels, and it does not hang like a washing line between two high ends. */
+export function readsAsCut(pts: readonly Vec2[]): boolean {
+  if (pts.length < 3) return false;
+  const a = pts[0], b = pts[pts.length - 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ys = pts.map(p => p[1]), xs = pts.map(p => p[0]);
+  const sag = Math.max(...pts.map(([x, y]) => (L > 1 ? y - lerp(a[1], b[1], clamp(((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / (L * L), 0, 1)) : 0)));
+  const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
+  return h > w * .24 && sag < Math.max(w, h) * .14;
 }
 
 /** Catmull-Rom (centripetal) through sparse samples: a two-tick swing leaves only a few points on a wide arc. */
@@ -108,7 +121,7 @@ export function fitPath(pts: Vec2[], box: Box, stretch = 1.3, maxScale = 7): Vec
 const DESIGNED: readonly [Vec2, Vec2, Vec2, Vec2][] = [
   [[70, 62], [250, 18], [430, 120], [556, 306]],
   [[96, 250], [120, 20], [430, 6], [560, 288]],
-  [[60, 120], [220, 210], [420, 250], [590, 170]],
+  [[52, 150], [170, 24], [452, 60], [584, 262]],
   [[120, 40], [330, 40], [480, 150], [500, 322]],
 ];
 export function designedStroke(variant: number, facing: 1 | -1, n = STROKE_POINTS): StrokePath {
@@ -123,7 +136,7 @@ export function designedStroke(variant: number, facing: 1 | -1, n = STROKE_POINT
 
 /** Everything together: the painter's stroke for this trail, or a designed one when there is too little to paint. */
 export function strokeFromTrail(trail: readonly TrailPoint[], box: Box, variant: number, facing: 1 | -1, n = STROKE_POINTS): StrokePath {
-  const swing = extractSwing(trail);
+  const swing = extractSwing(trail, facing);
   const raw = pathLength(swing.map(p => [p.x, p.y] as Vec2));
   if (swing.length < 3 || raw < 45) return designedStroke(variant, facing, n);
   let p = resample(curveThrough(swing, 8), n);
@@ -132,7 +145,7 @@ export function strokeFromTrail(trail: readonly TrailPoint[], box: Box, variant:
   let from = 0; while (from < n - 12 && turning(smoothPath(pt(p.slice(from)), 6)) > 4.1) from += 2;
   if (from) p = resample(p.slice(from), n);
   const pts = fitPath(smoothPath(pt(p), 10), box);
-  if (pathLength(pts) < 260) return designedStroke(variant, facing, n);
+  if (pathLength(pts) < 260 || !readsAsCut(pts) || (pts[n][0] - pts[0][0]) * facing < 60) return designedStroke(variant, facing, n);
   const t0 = p[0].tick, span = p[n].tick - t0;
   // The rhythm of the swing, with a little even motion under it so that a one-tick flick can still be followed.
   const time = p.map((q, i) => (span > 0 ? .72 * (q.tick - t0) / span + .28 * i / n : i / n));
@@ -164,10 +177,10 @@ export function standAtEnd(end: Vec2, tips: readonly Vec2[], xs: Vec2, grounds: 
 }
 
 /** Of several places for the word, the one that covers the least of what matters. */
-export function quietestBox(slots: readonly Box[], keep: readonly (Box & { weight?: number })[], stroke: readonly Vec2[], seed: number): number {
+export function quietestBox(slots: readonly Box[], keep: readonly (Box & { weight?: number })[], stroke: readonly Vec2[], seed: number, extra?: readonly number[]): number {
   const r = rng(seed); let best = 0, low = Infinity;
   slots.forEach((s, i) => {
-    let cost = r() * 260;
+    let cost = r() * 260 + (extra?.[i] ?? 0);
     for (const k of keep) cost += (k.weight ?? 1) * Math.max(0, Math.min(s.x + s.w, k.x + k.w) - Math.max(s.x, k.x)) * Math.max(0, Math.min(s.y + s.h, k.y + k.h) - Math.max(s.y, k.y));
     for (const [x, y] of stroke) if (x > s.x - 14 && x < s.x + s.w + 14 && y > s.y - 14 && y < s.y + s.h + 14) cost += 620;
     if (cost < low) { low = cost; best = i; }

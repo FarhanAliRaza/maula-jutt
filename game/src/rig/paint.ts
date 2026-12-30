@@ -16,6 +16,20 @@ function tone(c: string, rim: string): Tone {
   let t = m.get(c); if (!t) m.set(c, t = isHex(c) ? [shade(c, -.34), c, isHex(rim) ? hexMix(c, rim, .4) : shade(c, .25)] : [c, c, c]);
   return t;
 }
+/* The arenas give skin as the near-black of a man against the sun, which leaves him without a face. Dark skins are
+   lifted to a warm brown that keeps a trace of the arena's own tint; a skin that is already warm (the posters) is left. */
+const FLESH: [string, string, string] = ['#5a2b1e', '#a05c38', '#e09a62'], FLESH_HEAVY: [string, string, string] = ['#4e261d', '#8a4c32', '#cf8655'];
+const fleshes = new Map<string, Map<string, Tone>>(), heavyFleshes = new Map<string, Map<string, Tone>>();
+const hex6 = (a: string, c: string, t: number) => { const p = parseInt(a.slice(1), 16), q = parseInt(c.slice(1), 16); let n = 0; for (let i = 16; i >= 0; i -= 8) n = n * 256 + Math.round(lerp((p >> i) & 255, (q >> i) & 255, t)); return '#' + n.toString(16).padStart(6, '0'); };
+function flesh(c: string, rim: string, heavy: boolean): Tone {
+  const cache = heavy ? heavyFleshes : fleshes; let m = cache.get(rim); if (!m) cache.set(rim, m = new Map());
+  let t = m.get(c);
+  if (!t) {
+    const n = isHex(c) ? parseInt(c.slice(1), 16) : 0xffffff, lum = ((n >> 16) * .3 + ((n >> 8) & 255) * .59 + (n & 255) * .11) / 255, F = heavy ? FLESH_HEAVY : FLESH;
+    m.set(c, t = lum > .25 ? tone(c, rim) : [hex6(F[0], c, .15), hex6(F[1], c, .12), isHex(rim) ? hex6(F[2], rim, .35) : F[2]]);
+  }
+  return t;
+}
 const dim = (t: Tone): Tone => { let d = dims.get(t); if (!d) dims.set(t, d = [t[0], t[0], t[1]]); return d; };
 const dark = (c: string, k: number): string => { let m = mixes.get(c); if (!m) mixes.set(c, m = new Map()); let r = m.get(k); if (r == null) m.set(k, r = isHex(c) ? shade(c, k) : c); return r; };
 
@@ -96,7 +110,7 @@ export interface PaintIn { lx: number; ly: number; drape: Drape; flat: string }
 export function paintFigure(g: CanvasRenderingContext2D, o: DrawFigure, skel: Skel, I: PaintIn): void {
   G = g; J = skel; s = J.s; b = J.b; f = J.f; Lx = I.lx; Ly = I.ly; flat = I.flat; big = b > 1.1 ? 1.14 : 1;
   const D = I.drape, K = o.look, rim = o.rim || '#ffc070', wind = o.wind ?? 1, wd = Math.min(wind, 1.5), time = o.time ?? 0;
-  const skin = tone(K.skin, rim), kur = tone(K.kurta, rim), lac = tone(K.cloth, rim), tur = tone(K.turban, rim), steel = tone(K.steel, rim), wood = tone(K.wood, rim);
+  const skin = flesh(K.skin, rim, b > 1.1), kur = tone(K.kurta, rim), lac = tone(K.cloth, rim), tur = tone(K.turban, rim), steel = tone(K.steel, rim), wood = tone(K.wood, rim);
   const hair = dark(K.skin, -.62), sash = tone(K.hem || K.turban, rim), shoeT = tone(isHex(K.skin) ? HEXED(K.skin) : K.skin, rim);
   const flap = Math.sin(time * (4 + 2.5 * wind)) * .02 * (.4 + wind), sx = clamp(-D.bx * f, -.35, .35), sy = clamp(D.by, -.25, .25);   // sx: how far the hem streams behind him
   g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; if (flat) { g.fillStyle = flat; g.strokeStyle = flat; }
@@ -146,11 +160,14 @@ export function paintFigure(g: CanvasRenderingContext2D, o: DrawFigure, skel: Sk
   /* neck, then the head in profile */
   atv(p0, J.neck, 0, -.02); hpv(p1, -.01 / big, -.07 / big); limb(p0, p1, .052, .05, skin);
   hp(-.09, -.07); hp(-.135, .03); hp(-.07, .12); hp(.05, .125); hp(.1, .07); hp(.108, .028); hp(.1, .01); hp(.16, -.03); hp(.112, -.046); hp(.12, -.064); hp(.104, -.078); hp(.108, -.122); hp(.03, -.132); hp(-.03, -.095);
-  polygon(false); cel(skin, .022 * s, .13 * s);
+  polygon(false); cel(skin, .03 * s, .15 * s);
   hp(-.012, 0); hp(-.03, -.025); hp(-.008, -.045); line(skin[0], .012, .9);
+  hp(.075, -.035); hp(.05, -.06); hp(.058, -.085); line(skin[0], .014, .9);          // the fold of the cheek
   if (b > 1.1) { hp(-.02, -.02); hp(.06, -.07); hp(.125, -.07); hp(.13, -.15); hp(.04, -.2); hp(-.03, -.13); polygon(true); trace(g, 0, 0); g.fillStyle = flat || hair; g.fill(); }
   hp(.128, -.052); hp(.07, -.098); hp(0, -.05); stroke(hair, .03); hp(.128, -.052); hp(.15, -.07); hp(.165, -.05); stroke(hair, .018);
-  hp(.05, .04); hp(.108, .02); line(hair, .024); hp(.064, .006); hp(.096, 0); line(hair, .016);
+  /* a heavy brow just under the turban's edge, and under it the eye: a sliver of white with the pupil forward */
+  hp(.056, -.012); hp(.094, -.014); line(BONE, .017); hp(.082, -.011); hp(.086, -.015); line(hair, .02);
+  hp(.042, .016); hp(.075, .022); hp(.1, .009); line(hair, .024);
 
   /* the turban, its folds, its crest and the loose tail */
   hpv(p2, -.13, .06); chain(p2[0], p2[1], -f - J.skull[0] * .4, -.45, .60, wind, D.hx, D.hy, time, 0); ribbon(.035, .066, tur, .014, .07); fold(tur[0], .8);

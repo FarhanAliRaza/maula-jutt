@@ -21,6 +21,8 @@ export interface Stage {
   fit(): boolean;
   /** Reset both contexts to the logical transform and clear the HUD. */
   begin(): void;
+  /** Share of full resolution to draw at, 0.5 to 1. Takes effect at the next fit(). */
+  quality: number;
   /** Show the 2D scene directly (no full-screen pass). */
   direct(on: boolean): void;
 }
@@ -39,13 +41,13 @@ export function createStage(root: HTMLElement): Stage {
   const hudCtx = hud.getContext('2d')!;
   let isDirect = false;
   const st: Stage = {
-    box, view, scene, hud, ui, sceneCtx, hudCtx, scale: 1,
+    box, view, scene, hud, ui, sceneCtx, hudCtx, scale: 1, quality: 1,
     fit() {
       const ww = root.clientWidth || innerWidth, wh = root.clientHeight || innerHeight;
       const cssW = Math.max(160, Math.floor(Math.min(ww, wh * LOGICAL_W / LOGICAL_H))), cssH = Math.round(cssW * LOGICAL_H / LOGICAL_W);
       box.style.width = cssW + 'px'; box.style.height = cssH + 'px';
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.min(MAX_W, Math.round(cssW * dpr)), h = Math.round(w * LOGICAL_H / LOGICAL_W);
+      const w = Math.max(480, Math.round(Math.min(MAX_W, cssW * dpr) * st.quality)), h = Math.round(w * LOGICAL_H / LOGICAL_W);
       st.scale = w / LOGICAL_W;
       if (scene.width === w && scene.height === h) return false;
       for (const c of [scene, hud, view]) { c.width = w; c.height = h; }

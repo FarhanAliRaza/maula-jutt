@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { TrailPoint, Vec2 } from '../core/contracts';
 import { beatAt } from './beats';
-import { designedStroke, extractSwing, fitPath, pathLength, progressAt, quietestBox, resample, standAtEnd, STROKE_POINTS, strokeFromTrail, turning } from './path';
+import { designedStroke, extractSwing, fitPath, pathLength, progressAt, quietestBox, readsAsCut, resample, standAtEnd, STROKE_POINTS, strokeFromTrail, turning } from './path';
 
 const BOX = { x: 50, y: 30, w: 540, h: 300 };
 /** A slow wind-up, a fast swing over an arc, then a freeze: what a finisher leaves behind. */
@@ -38,6 +38,27 @@ describe('the swing', () => {
     expect(pathLength(extractSwing(t).map(p => [p.x, p.y] as Vec2))).toBeLessThan(300);
   });
   it('survives nothing at all', () => { expect(extractSwing([])).toEqual([]); expect(extractSwing([{ x: 1, y: 1, tick: 0 }])).toEqual([]); });
+});
+
+describe('a finisher the rival really made', () => {
+  /** Facing left: overhead cleave, freeze, then the blade drags back along the ground past his feet. */
+  const rival = (): TrailPoint[] => {
+    const out: TrailPoint[] = []; let tick = 0; const put = (x: number, y: number, dt = .3) => { tick += dt; out.push({ x, y, tick }); };
+    for (let i = 0; i < 20; i++) put(520 + i * .3, 130, 1);
+    for (let i = 0; i <= 16; i++) { const a = -.6 - 2.7 * i / 16; put(360 + Math.cos(a) * 180, 230 + Math.sin(a) * 160); }
+    for (let i = 0; i < 6; i++) put(out[out.length - 1].x, out[out.length - 1].y, 1);
+    for (let i = 1; i <= 16; i++) put(200 + i * 25, 326 - Math.max(0, i - 12) * 14, .2);
+    return out;
+  };
+  it('paints the cleave, not the drag along the ground', () => {
+    const s = extractSwing(rival(), -1); expect(s[0].x).toBeGreaterThan(450); expect(s[s.length - 1].x).toBeLessThan(230); expect(Math.min(...s.map(p => p.y))).toBeLessThan(90);
+    const { pts, source } = strokeFromTrail(rival(), BOX, 0, -1); expect(source).toBe('swing'); expect(pts[0][0]).toBeGreaterThan(pts[pts.length - 1][0]);
+  });
+  it('turns down a flat drag and a bowl', () => {
+    const flat = Array.from({ length: 12 }, (_, i) => ({ x: 500 - i * 30, y: 326, tick: i })), bowl = Array.from({ length: 14 }, (_, i) => ({ x: 520 - i * 30, y: 200 + 120 * Math.sin(i / 13 * Math.PI), tick: i }));
+    for (const t of [flat, bowl]) { const s = strokeFromTrail(t, BOX, 1, -1); expect(s.source).toBe('designed'); expect(s.pts[0][0]).toBeGreaterThan(s.pts[s.pts.length - 1][0]); }
+  });
+  it('has no designed stroke that sags', () => { for (let v = 0; v < 4; v++) for (const f of [1, -1] as const) expect(readsAsCut(designedStroke(v, f).pts)).toBe(true); });
 });
 
 describe('the stroke', () => {

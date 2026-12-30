@@ -53,7 +53,7 @@ const FADE: Record<ActionId, number> = {
 
 /* What poseFor remembers about a fighter: the pose it last gave, and the one it had when the action changed. Keyed by
    the state object, which the sim keeps for the whole duel. Without a memory every track still starts from its first key. */
-interface Memory { action: ActionId; tick: number; time: number; last: Row; from: Row; fading: boolean; start: number; turn: number; dodge: number }
+interface Memory { action: ActionId; tick: number; time: number; last: Row; from: Row; fading: boolean; low: boolean; start: number; turn: number; dodge: number }
 const memory = new WeakMap<FighterState, Memory>();
 const P = row(), Q = row();
 
@@ -104,10 +104,10 @@ function gait(f: FighterState, k: number, o: Row): void {
 export function poseFor(f: FighterState, time: number): RigPose {
   const o = P, t = unit(f.stageT), n = f.actionTick;
   let m = memory.get(f);
-  if (!m) memory.set(f, m = { action: f.action, tick: n, time, last: row(), from: row(), fading: false, start: n, turn: 0, dodge: 0 });
+  if (!m) memory.set(f, m = { action: f.action, tick: n, time, last: row(), from: row(), fading: false, low: false, start: n, turn: 0, dodge: 0 });
   else if (m.action !== f.action || n < m.tick) {
     /* only a change seen as it happens is worth easing from; after a reset or a rewind start clean */
-    m.fading = time >= m.time && time - m.time < .25; if (m.fading) m.from.set(m.last); m.start = n; m.turn = NaN; m.dodge = 0;
+    m.fading = time >= m.time && time - m.time < .25; if (m.fading) m.from.set(m.last); m.low = m.fading && m.from[HIP] < .4; m.start = n; m.turn = NaN; m.dodge = 0;
   }
 
   switch (f.action) {
@@ -142,12 +142,12 @@ export function poseFor(f: FighterState, time: number): RigPose {
       /* stage 'startup' (or the first part of the whole): on his knees, lifting his face to it. Then it lands */
       const wait = f.stage === 'startup' || (f.stage === 'none' && t < SPLIT.finisher![0]);
       if (wait) { mixRow(ROWS.kneel, ROWS.offered, smooth(4, 24, n), o); o[LEAN] += Math.sin(time * 5) * 1.2; }
-      else { const u = f.stage === 'none' ? (t - SPLIT.finisher![0]) / (1 - SPLIT.finisher![0]) : f.stage === 'active' ? t * .5 : .5 + t * .5; mixRow(ROWS.struck, ROWS.falling, smooth(.25, 1, u), o); }
+      else { const u = f.stage === 'none' ? (t - SPLIT.finisher![0]) / (1 - SPLIT.finisher![0]) : f.stage === 'active' ? t * .5 : .5 + t * .5; mixRow(ROWS.struck, ROWS.sprawl, smooth(.1, .5, u), o); }      // down on his haunches by the last active tick: the picture may be held there
       break;
     }
     case 'down': {
-      const a = unit(n / 14); mixRow(m.fading && m.from[HIP] < .6 ? m.from : ROWS.struck, ROWS.falling, a * a, o);
-      const b = unit((n - 12) / 12); if (b > 0) mixRow(o, ROWS.lying, easeInOut(b), o);
+      const a = unit(n / 14); if (m.low) mixRow(m.from, ROWS.lying, easeInOut(unit(n / 20)), o);
+      else { mixRow(ROWS.struck, ROWS.falling, a * a, o); const b = unit((n - 12) / 12); if (b > 0) mixRow(o, ROWS.lying, easeInOut(b), o); }
       const hop = unit((n - 24) / 10); if (hop < 1 && hop > 0) o[HIP] += Math.sin(hop * Math.PI) * .035;      // one small bounce
       break;
     }
@@ -160,7 +160,7 @@ export function poseFor(f: FighterState, time: number): RigPose {
     case 'opener_walk': o.set(ROWS.shoulder); { const br = Math.sin(time * 2 + f.id); o[HIP] += br * .005; o[LEAN] += br * .8; } gait(f, unit(Math.abs(f.vx) / GAIT.fullSpeed), o); break;
     case 'opener_breath': {
       const u = t, br = Math.sin(time * 34) * .004 * smooth(.8, 1, u);
-      o.set(ROWS.inhale); o[LEAN] = 4 - 16 * u; o[HEAD] = 6 - 18 * u; o[HIP] = .83 + .055 * u + br; o[HBX] = -.12 - .26 * u; o[HBY] = .50 - .20 * u; o[HFY] = .22 - .08 * u + br;
+      o.set(ROWS.inhale); o[LEAN] = 4 - 16 * u; o[HEAD] = 6 - 18 * u; o[HIP] = .83 + .055 * u + br; o[HBX] = -.10 - .30 * u; o[HBY] = .52 - .18 * u; o[HFY] = .40 + .06 * u + br;
       break;
     }
     case 'opener_roar': {

@@ -1,6 +1,6 @@
 /** Where a rendered backdrop lives. In development the dev server hands out docs/art at /art/; the build sits in
-    docs/play, next to it. */
-export const artUrl = (file: string): string => (import.meta.env.DEV ? '/art/' + file : new URL('../art/' + file, document.baseURI).href);
+    docs/play, next to it. A build that carries its own pictures sets VITE_ART_BASE (for example ./art/). */
+export const artUrl = (file: string): string => (import.meta.env.DEV ? '/art/' + file : new URL((import.meta.env.VITE_ART_BASE || '../art/') + file, document.baseURI).href);
 
 const cache = new Map<string, Promise<HTMLImageElement>>();
 export function loadArt(file: string): Promise<HTMLImageElement> {

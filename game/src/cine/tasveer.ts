@@ -5,7 +5,7 @@ import { face } from './face';
 import { cueMark } from './film';
 import { alpha, brush, C, type G, H, hatch, type Latin, lay, letter, type LetterOpts, liner, type Placed, placeWord, puff, scaleOf, scallop, sheet, type Sheet, splat, sunburst, undersides, W, type Word } from './paint';
 import { type Box, progressAt, quietestBox, standAtEnd, type StrokePath, strokeFromTrail, translate } from './path';
-import { inkMan, looks, poseOf } from './poses';
+import { inkMan, looks, poseOf, THROWN, WINNER } from './poses';
 import { POSTER_FACE } from './tones';
 
 /* The Tasveer. The killing blow is planned as a painting during the black, painted one brush stroke at a time along
@@ -38,7 +38,7 @@ const STROKE_BOX: Box = { x: 44, y: 34, w: 552, h: 292 };
 
 interface Plan {
   key: string; stroke: StrokePath; pts: Vec2[]; width: number; pal: Palette; stage: Staging; dir: 1 | -1;
-  men: { win: Man; lose: Man }; hit: Vec2; word: LetterOpts; placed: Placed; name: [Word, Latin]; seed: number; cold: boolean;
+  men: { win: Man; lose: Man }; hit: Vec2; word: LetterOpts; placed: Placed; name: [Word, Latin]; seed: number; cold: boolean; size: number; heads: Box[];
 }
 interface Man { x: number; ground: number; scale: number; facing: 1 | -1; pose: Pose; look: FighterLook; rot: number }
 
@@ -55,34 +55,44 @@ export function createTasveer(deps: CineDeps, arena: () => ArenaDef): Tasveer {
     const start = f.state.tick - f.state.phaseTick, seed = hashOf(tv.variant), r = rng(seed), dir = f.state.fighters[tv.winner].facing, cold = tv.winner === 1;
     const pals = cold ? COLD : PALETTES[tv.weapon], pal = pals[Math.floor(r() * pals.length)];
     const stroke = strokeFromTrail(renderer.trail(tv.winner), STROKE_BOX, seed % 97, dir), n = stroke.pts.length - 1;
-    // Any staging will do, except one where the stroke would run across the giant face's eyes.
-    const first = Math.floor(r() * STAGINGS.length), blinds = (s: Staging) => { if (!s.head) return 0; const h = headAt(s, dir); return stroke.pts.filter(([x, y]) => Math.abs(x - h.x) < 118 * h.s && y > h.y - 72 * h.s && y < h.y + 60 * h.s).length; };
-    const stage = [0, 1, 2, 3].map(i => STAGINGS[(first + i) % STAGINGS.length]).find(s => blinds(s) < 5) ?? STAGINGS[0];
+    const base = STAGINGS[Math.floor(r() * STAGINGS.length)], stage: Staging = { ...base };
     // The winner stands where the stroke ends, holding the blade that made it.
-    const names = tv.weapon === 'kushti' ? [['lift']] : [['finContact', 'contact'], ['contactH', 'contact'], ['followH', 'follow'], ['finFollow', 'follow'], ['follow'], ['contact']];
-    const poses = names.map(q => poseOf(rig, ...q)), A = arena(), S = stage.scale;
+    const poses = tv.weapon === 'kushti' ? [poseOf(rig, 'lift')] : WINNER, A = arena(), S = stage.scale;
     const lookW = posterLook(A.looks[tv.winner], tv.winner), lookL = posterLook(A.looks[tv.winner === 0 ? 1 : 0], tv.winner === 0 ? 1 : 0);
     const solve = (pose: Pose, look: FighterLook, facing: 1 | -1, sc: number): RigJoints => rig.solve({ x: 0, ground: 0, scale: sc, facing, pose, weapon: tv.weapon === 'kushti' ? null : tv.weapon, look, mode: 'ink' });
     const tips = poses.map(p => { const j = solve(p, lookW, dir, S); return j.tip ?? j.handF; });
-    const far = Math.min(330, W - 1.42 * S - 100), xs: Vec2 = dir > 0 ? [96, far] : [W - far, 544],      // leave room for the other man
+    const far = Math.min(330, W - 1.42 * S - 50 - S * .45), xs: Vec2 = dir > 0 ? [96, far] : [W - far, 544],      // leave room for the other man
       st = standAtEnd(stroke.pts[Math.round(n * .94)], tips, xs, stage.grounds, Math.floor(r() * 3));
     // Slide the stroke to the blade, but never so far that it leaves the picture.
     const ys = stroke.pts.map(p => p[1]), xx = stroke.pts.map(p => p[0]), dx = clamp(st.slide[0], -Math.min(...xx) + 8, W - 8 - Math.max(...xx)), dy = clamp(st.slide[1], -Math.min(...ys) + 36, H - 4 - Math.max(...ys));
     const pts = translate(stroke.pts, dx, dy), win: Man = { x: st.x, ground: st.ground, scale: S, facing: dir, pose: poses[st.pose], look: lookW, rot: 0 };
     // The other man is on the far side of the cut.
-    const sL = S * lerp(1, stage.foe, 1), down = cold, lx = clamp(st.x + dir * S * (down ? 1.25 : 1.42), 70, W - 70);
-    const lose: Man = down
-      ? { x: lx, ground: Math.min(st.ground + 4, 348), scale: sL, facing: -dir as 1 | -1, pose: poseOf(rig, r() < .5 ? 'falling' : 'offered', 'broken'), look: lookL, rot: 0 }
-      : { x: lx, ground: Math.min(st.ground - 4, 352), scale: sL, facing: -dir as 1 | -1, pose: poseOf(rig, r() < .5 ? 'struck' : 'recoil', 'recoil'), look: lookL, rot: -dir * lerp(-4, -12, r()) };
+    const sL = S * stage.foe, edge = 50 + sL * .45, lx = clamp(st.x + dir * S * 1.5, edge, W - edge)          // his head, thrown back, stays inside the border
+     ;
+    const lose: Man = { x: lx, ground: Math.min(st.ground - 4, 350), scale: sL, facing: -dir as 1 | -1, pose: THROWN[Math.floor(r() * THROWN.length)], look: lookL, rot: 0 };
     const jl = solve(lose.pose, lookL, lose.facing, sL), chest: Vec2 = [lose.x + lerp(jl.chest[0], jl.hip[0], .45), lose.ground + lerp(jl.chest[1], jl.hip[1], .45)], hit: Vec2 = near(pts, chest);
-    const jw = solve(win.pose, lookW, dir, S), box = (m: Man, j: RigJoints, pad: number): Box => { const q = [j.head, j.chest, j.hip, j.handF, j.handB], X = q.map(p => m.x + p[0]), Y = q.map(p => m.ground + p[1]); const x0 = Math.min(...X) - pad, y0 = Math.min(...Y) - pad * 1.3; return { x: x0, y: y0, w: Math.max(...X) + pad - x0, h: Math.max(...Y) + pad - y0 }; };
+    const jw = solve(win.pose, lookW, dir, S), box = (m: Man, j: RigJoints, pad: number): Box => { const q = [j.head, j.chest, j.hip, j.handF, j.handB, j.footF, j.footB], X = q.map(p => m.x + p[0]), Y = q.map(p => m.ground + p[1]); const x0 = Math.min(...X) - pad, y0 = Math.min(...Y) - pad * 1.3; return { x: x0, y: y0, w: Math.max(...X) + pad - x0, h: Math.max(...Y) + pad - y0 }; };
     const back = box(win, jw, S * .2); back.w += S * .4; if (dir > 0) back.x -= S * .4;                         // his turban and scarf fly behind him
-    const keep: (Box & { weight?: number })[] = [back, { ...box(lose, jl, sL * .2), weight: 2 }]; for (const [m, j] of [[win, jw], [lose, jl]] as const) keep.push({ x: m.x + j.head[0] - S * .2, y: m.ground + j.head[1] - S * .26, w: S * .4, h: S * .44, weight: 5 });
-    if (stage.head) { const h = headAt(stage, dir); keep.push({ x: h.x - 118 * h.s, y: h.y - 74 * h.s, w: 236 * h.s, h: 130 * h.s, weight: 6 }, { x: h.x - 110 * h.s, y: h.y + 56 * h.s, w: 220 * h.s, h: 150 * h.s, weight: 1.8 }); }
-    // the word goes where it covers least
-    const name = WORDS[tv.weapon], wide = 176, high = 108, slots: Box[] = [84, 150, 216, 250].flatMap(y => [112, 176, 240, 320, 400, 464, 528].map(x => [x, y])).map(([x, y]) => ({ x: x - wide / 2, y: y - high / 2, w: wide, h: high }));
-    const at = slots[quietestBox(slots, keep, pts, seed)], word: LetterOpts = { x: at.x + wide / 2, y: at.y + high / 2 - 6, h: high * .92, w: wide, rot: stage.tilt * (at.x < 220 ? -1 : 1) * .8, fill: pal.word, line: C.ink, lineW: 3, block: C.ink, depth: [5.5, 7], grain: pal.word === C.lal ? ['rgba(255,140,90,.5)', 'rgba(110,6,6,.5)'] : ['rgba(255,255,250,.6)', 'rgba(170,110,40,.34)'] };
-    return { key: `${start}:${tv.variant}:${tv.winner}`, stroke, pts, width: lerp(52, 66, r()), pal, stage, dir, men: { win, lose }, hit, word, placed: placeWord(name[0], word), name, seed, cold };
+    const keep: (Box & { weight?: number })[] = [back, { ...box(win, { ...jw, handF: jw.chest, handB: jw.chest }, S * .12), weight: 3 }, { ...box(lose, jl, sL * .2), weight: 3 }, { x: win.x + (jw.tip ?? jw.handF)[0] - S * .25, y: win.ground + (jw.tip ?? jw.handF)[1] - S * .25, w: S * .5, h: S * .5, weight: 4 }];
+    for (const u of [.2, .45, .7]) { const t = jw.tip ?? jw.handF; keep.push({ x: win.x + lerp(jw.handF[0], t[0], u) - S * .12, y: win.ground + lerp(jw.handF[1], t[1], u) - S * .1, w: S * .24, h: S * .2, weight: 4 }); }
+    // Never over a head, a turban or the cut itself: heavy enough that nothing else can outweigh them.
+    const heads = ([[win, jw], [lose, jl]] as const).map(([m, j]) => { const q = m.scale * m.look.height / 1.75; return { x: m.x + j.head[0] - q * .23, y: m.ground + j.head[1] - q * .33, w: q * .46, h: q * .5, weight: 400 }; });
+    // The giant face is shifted until neither the stroke nor a fighter's head is across his eyes.
+    if (base.head) {
+      let least = Infinity; for (const k of [1, .92, .84]) for (const dy of [0, 14, 28, 42]) for (const dx of [0, 24, -24, 48, -48, 72, -72, 100, -100, 130, 160]) {
+        const h = { x: base.head.x + dx, y: base.head.y + dy, s: base.head.s * k }, x0 = dir > 0 ? h.x : W - h.x;
+        const cost = stroke.pts.filter(([x, y]) => Math.abs(x - x0) < 112 * h.s + 18 && y > h.y - 44 * h.s - 26 && y < h.y + 26 * h.s + 26).length * 30 + (h.x < 104 * h.s || h.x > W - 104 * h.s ? 90 : 0) + heads.reduce((q, m) => q + Math.max(0, Math.min(m.x + m.w, x0 + 100 * h.s) - Math.max(m.x, x0 - 100 * h.s)) * Math.max(0, Math.min(m.y + m.h, h.y + 26 * h.s) - Math.max(m.y, h.y - 34 * h.s)) * .06, 0) + (1 - k) * 60 + dy * .4 + Math.abs(dx) * .2;
+        if (cost < least) { least = cost; stage.head = h; stage.sun = [h.x + 12, h.y]; }
+      }
+      if (least > 240) { stage.head = null; stage.sun = STAGINGS[0].sun; };
+    }
+    keep.push(...heads, { x: hit[0] - 34, y: hit[1] - 34, w: 68, h: 68, weight: 400 });
+    if (stage.head) { const h = headAt(stage, dir); keep.push({ x: h.x - 118 * h.s, y: h.y - 74 * h.s, w: 236 * h.s, h: 130 * h.s, weight: 8 }, { x: h.x - 110 * h.s, y: h.y + 56 * h.s, w: 220 * h.s, h: 150 * h.s, weight: 1.8 }); }
+    // The word goes where it covers least, and is lettered smaller if that is what it takes to fit.
+    const name = WORDS[tv.weapon], spots = [1, .84, .7].flatMap(k => [84, 118, 152, 186, 220, 250].flatMap(y => [90, 130, 170, 210, 250, 290, 330, 370, 410, 450, 490, 530, 552].map(x => ({ x: clamp(x, 34 + 74 * k, W - 34 - 74 * k), y: clamp(y, 24 + 58 * k, H - 26 - 80 * k), k }))));
+    const slots: Box[] = spots.map(({ x, y, k }) => ({ x: x - 74 * k, y: y - 58 * k, w: 148 * k, h: 138 * k }));
+    const at = spots[quietestBox(slots, keep, pts, seed, spots.map(q => (1 - q.k) * 26000))], word: LetterOpts = { x: at.x, y: at.y, h: 99 * at.k, w: 176 * at.k, rot: stage.tilt * (at.x < 220 ? -1 : 1) * .8, fill: pal.word, line: C.ink, lineW: 3 * at.k, block: C.ink, depth: [5.5 * at.k, 7 * at.k], grain: pal.word === C.lal ? ['rgba(255,140,90,.5)', 'rgba(110,6,6,.5)'] : ['rgba(255,255,250,.6)', 'rgba(170,110,40,.34)'] };
+    return { key: `${start}:${tv.variant}:${tv.winner}`, stroke, pts, width: lerp(52, 66, r()), pal, stage, dir, men: { win, lose }, hit, word, placed: placeWord(name[0], word), name, seed, cold, size: at.k, heads };
   }
   const headAt = (s: Staging, dir: 1 | -1) => ({ ...s.head!, x: dir > 0 ? s.head!.x : W - s.head!.x });
   const mirror = (x: number, dir: 1 | -1) => (dir > 0 ? x : W - x);
@@ -104,7 +114,7 @@ export function createTasveer(deps: CineDeps, arena: () => ArenaDef): Tasveer {
       for (const [i, dy] of [18, 34, 50].entries()) { const pts: Vec2[] = Array.from({ length: 31 }, (_, k) => [-30 + k * 23.4, y + dy + Math.sin(k * .5 + i * 2 + p.seed % 6) * 3]); brush(g, p.dir > 0 ? pts : pts.reverse(), { w: 40, cols: [dark, dark, '#120608'], seed: p.seed + 20 + i, dry: .35, taper: 'flat' }); }
     },
     p => {                                                                            // the two men, heavy black contour under flat paint
-      men = sheet(scale, men); inkMen = sheet(scale, inkMen); const g = men.g, order: Man[] = p.cold ? [p.men.win, p.men.lose] : [p.men.lose, p.men.win];
+      men = sheet(scale, men); inkMen = sheet(scale, inkMen); const g = men.g, order: Man[] = [p.men.lose, p.men.win];
       for (const m of order) {
         const man = sheet(scale, tmp); tmp = man; const q = man.g, turned = (fn: () => void) => { q.save(); if (m.rot) { q.translate(m.x, m.ground); q.rotate(m.rot * Math.PI / 180); q.translate(-m.x, -m.ground); } fn(); q.restore(); };
         const base = { x: m.x, ground: m.ground, scale: m.scale, facing: m.facing, pose: m.pose, weapon: 'gandasa' as const, look: m.look, wind: 1.9, time: p.seed % 11 }, w = m.scale / 150 * 3.4;
@@ -117,7 +127,9 @@ export function createTasveer(deps: CineDeps, arena: () => ArenaDef): Tasveer {
       }
       const ig = inkMen.g; lay(ig, men); ig.globalCompositeOperation = 'source-in'; ig.fillStyle = C.ink; ig.fillRect(0, 0, W, H); ig.globalCompositeOperation = 'source-over';
       // the cut
-      const [hx, hy] = p.hit, d = p.dir > 0 ? .3 : Math.PI - .3; splat(g, hx, hy, 58, p.seed + 40, C.ink, undefined, 40); splat(g, hx, hy, 50, p.seed + 41, C.lal, undefined, 50); splat(g, hx, hy, 74, p.seed + 42, C.lal, d, 70); splat(g, hx, hy, 24, p.seed + 43, '#ff5a3a', undefined, 16);
+      const [hx, hy] = p.hit, d = p.dir > 0 ? .3 : Math.PI - .3; 
+      g.save(); g.beginPath(); g.rect(-20, -20, W + 40, H + 40); for (const h of p.heads) g.ellipse(h.x + h.w / 2, h.y + h.h * .56, h.w * .42, h.h * .42, 0, 0, TAU); g.clip('evenodd');                   // no paint on the faces
+      splat(g, hx, hy, 58, p.seed + 40, C.ink, undefined, 40); splat(g, hx, hy, 50, p.seed + 41, C.lal, undefined, 50); splat(g, hx, hy, 74, p.seed + 42, C.lal, d, 70); splat(g, hx, hy, 24, p.seed + 43, '#ff5a3a', undefined, 16); g.restore();
     },
     p => {                                                                            // everything on the surface: border, panel seams, weather
       top = sheet(scale, top); const g = top.g, r = rng(p.seed + 60);
@@ -179,7 +191,7 @@ export function createTasveer(deps: CineDeps, arena: () => ArenaDef): Tasveer {
     g.restore();
     if (wt >= 0) {
       const sc = wt < 6 ? lerp(1.9, 1, easeOutBack(clamp((wt + 1) / 6, 0, 1), .9)) : 1; g.save(); cam(1.25); g.globalAlpha = clamp((wt + 1) / 3, 0, 1); letter(g, p.name[0], { ...p.word, sc });
-      const la = smooth(8, 14, wt), under = p.word.y + 66; if (la > 0) { g.globalAlpha = la; letter(g, p.name[1], { x: p.word.x + 2, y: under, h: 15, w: 90, rot: p.word.rot, fill: p.pal.word === C.lal ? C.ink : p.pal.trim, block: p.pal.word === C.lal ? undefined : C.ink, depth: [1.6, 2] }); } g.restore();
+      const la = smooth(8, 14, wt), under = p.word.y + 66 * p.size; if (la > 0) { g.globalAlpha = la; letter(g, p.name[1], { x: p.word.x + 2, y: under, h: 15 * p.size, w: 90, rot: p.word.rot, fill: p.pal.word === C.lal ? C.bone : p.pal.trim, block: C.ink, line: C.ink, lineW: .8, depth: [1.6, 2] }); } g.restore();
     }
     if (dripT >= 0) { g.save(); cam(1); drips(g, p, dripT); g.restore(); }
     // the evening light of the field on wet paint, then the surface of the boards
@@ -235,5 +247,5 @@ export function createTasveer(deps: CineDeps, arena: () => ArenaDef): Tasveer {
 /** Poster clothes: the arena's looks are nearly black against the sunset, and a hoarding is the opposite of that. */
 function posterLook(a: FighterLook, id: 0 | 1): FighterLook {
   return id === 0 ? looks(a, { skin: '#b2572b', kurta: '#ecdcb4', cloth: '#1d1a34', turban: C.lal, scarf: C.sarson, hem: C.sarson, steel: '#f4ead2', wood: '#6b3a1c' })
-    : looks(a, { skin: '#7d8f62', kurta: '#7d8f62', cloth: '#161f2e', turban: C.mor, scarf: '#0f5f5c', hem: null, steel: '#e8ecdc', wood: '#3d2418' });
+    : looks(a, { skin: '#98a56c', kurta: '#8a9a64', cloth: '#161f2e', turban: C.mor, scarf: '#0f5f5c', hem: null, steel: '#e8ecdc', wood: '#3d2418' });
 }

@@ -74,6 +74,7 @@ export const KEYS = {
   kneel: { lean: 32, head: 34, hip: .43, fF: .30, fB: -.44, hF: [.42, -.04], w: 183, grip: 'ground', hB: [.10, .50] },
   offered: { lean: 6, head: -26, hip: .43, fF: .28, fB: -.44, hF: [.22, .50], w: 66, grip: .36, hB: [-.20, .50] },
   struck: { lean: -46, head: -40, hip: .58, fF: [.44, .12], fB: -.16, hF: [-.12, -.52], w: 236, grip: .30, hB: [.36, -.44] },
+  sprawl: { lean: -50, head: -22, hip: .17, fF: .56, fB: .36, hF: [-.10, -.54], w: 236, grip: .30, hB: [-.22, .46] },
   falling: { lean: -72, head: -22, hip: .30, fF: [.56, .20], fB: .24, hF: [-.40, -.34], w: 262, grip: .30, hB: [.24, -.46] },
   lying: { lean: -87, head: 0, hip: .13, fF: .52, fB: [.86, .02], hF: [-.50, .06], w: 270, grip: .24, hB: [.30, .10] },
 
@@ -89,7 +90,7 @@ export const KEYS = {
   stand: { lean: -4, head: -5, hip: .87, fF: .20, fB: -.18, hF: [.38, .04], w: 180, grip: 'ground', hB: [-.04, .42] },
 
   /* the lalkara opener */
-  inhale: { lean: -12, head: -14, hip: .88, fF: .20, fB: -.20, hF: [.36, .14], w: 180, grip: 'ground', hB: [-.46, .20] },
+  inhale: { lean: -16, head: -12, hip: .87, fF: .22, fB: -.22, hF: [.34, .46], w: 58, grip: .40, hB: [-.40, .34] },
   lalkar: { lean: -20, head: -30, hip: .73, fF: .42, fB: -.42, hF: [.50, .02], w: 176, grip: 'ground', hB: [-.50, -.30] },
   flinch: { lean: -22, head: -8, hip: .68, fF: [.12, .14], fB: -.40, hF: [.16, -.22], w: 206, grip: .50, hB: [.34, -.16] },
   clash: { lean: 34, head: -10, hip: .60, fF: .52, fB: -.54, hF: [.48, -.10], w: 122, grip: .34, hB: 'shaft' },

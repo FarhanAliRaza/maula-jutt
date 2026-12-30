@@ -21,6 +21,11 @@ if (Q.has('lab')) settings.feelLab = true;
 const app: AppState = { screen: 'boot', settings, wins: 0, losses: 0, device: 'keyboard' };
 
 const stage = createStage(document.getElementById('game')!);
+/* Resolution steps down on a machine that cannot hold the frame rate, and never back up, so it cannot flicker between two
+   sizes. ?q=1 pins it. */
+const QUALITY = [1, .75, .6, .5], pinned = Number(Q.get('q')) || 0;
+let qStep = 0, slow = 0;
+if (pinned) stage.quality = Math.min(1, Math.max(.3, pinned));
 const input = createInput(window);
 const sim = createSim();
 const rig = createRig();
@@ -89,6 +94,10 @@ let last = performance.now(), acc = 0, t0 = last;
 function frame(now: number) {
   requestAnimationFrame(frame);
   const dt = Math.min(.1, Math.max(0, (now - last) / 1000)); last = now;
+  if (!pinned && !document.hidden && app.screen === 'duel' && qStep < QUALITY.length - 1) {
+    slow = dt > 1 / 45 ? slow + 1 : Math.max(0, slow - 2);              // about two seconds of frames slower than 45 a second
+    if (slow > 90) { slow = 0; stage.quality = QUALITY[++qStep]; }
+  }
   if (stage.fit()) postPass.resize(stage.view.width, stage.view.height);
   acc += dt; let steps = 0;
   while (acc >= TICK && steps < MAX_STEPS) { tick(); acc -= TICK; steps++; }

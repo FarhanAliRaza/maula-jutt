@@ -168,7 +168,7 @@ export function createHud(): Hud {
       else prompt(g, t(lang, key), 320, y, 13, lang, app, key === 'pWait' ? 1 : key === 'pBreath' ? +(Math.sin(clock * 5) > .3) : 0);
       g.restore();
     }
-    if (verdict?.r) { const a = clock - verdict.at; if (a < 2.2) { g.save(); g.globalAlpha = Math.min(1, (2.2 - a) * 2.5, a * 8); text(g, t(lang, verdict.r), 320, 58, 17, lang, { disp: true, align: 'center', col: verdict.r === 'perfect' ? '#ffd75a' : C.bone, edge: 4.5 }); g.restore(); } }
+    // the outcome of the lalkara is lettered into the picture by the cinematics, so nothing is printed here
   }
 
   /** First duel only: the five verbs along the ground, each struck through with the brush once it has been used. */

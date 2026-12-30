@@ -4,6 +4,7 @@
      ?action=heavy&stage=startup&t=.5 [&charge=1] [&tick=9]      one frozen frame at duel scale
      ?drum                            the drummer through a beat in each state
      ?modes                           paint, ink, ghost, mirrored, turned, zoomed
+     ?faces                           the three men in all three arenas, at the size the game shows them, and close
      ?bench                           time to draw three figures at 1920 x 1080
    and with nothing: a duel's worth of actions playing on a loop. */
 import { arenaDef } from '../src/core/arenas';
@@ -86,6 +87,17 @@ function modes(): void {
   const J2 = rig.solve(fig(400, y, { ...k('recoil'), rot: -60 }, 1, { facing: -1 })); g.fillStyle = '#0ff'; for (const p of Object.values(J2)) if (p) g.fillRect(p[0] - 1, p[1] - 1, 2, 2);
 }
 
+async function faces(): Promise<void> {
+  const ids = ['field_dusk', 'field_dawn', 'akhara'] as const, poses = [['ready', 'readyRival'], ['bharak', 'hitHigh'], ['contact1', 'brace']]; size(1280, 900, 1);
+  for (let r = 0; r < 3; r++) {
+    const B = arenaDef(ids[r]), im = await loadArt(B.back), c = document.createElement('canvas'); c.width = 1280; c.height = 720; const q = c.getContext('2d')!; q.setTransform(2, 0, 0, 2, 0, 0); q.drawImage(im, 0, 0, 640, 360);
+    const put = (x: number, k: string, id: 0 | 1 | 2) => rig.draw(q, { ...fig(x, B.groundY, id === 2 ? rig.drummerPose(.3, 'groove') : rig.key(k), id, { facing: id === 1 ? -1 : 1 }), scale: B.pxPerM, look: B.looks[id], light: B.light, rim: B.rim, shadow: B.shadow });
+    const J = [put(50, '', 2)]; for (let i = 0; i < 3; i++) { J.push(put(150 + i * 175, poses[i][0], 0)); J.push(put(245 + i * 175, poses[i][1], 1)); }
+    g.drawImage(c, 0, 400, 1280, 300, 0, r * 300, 1280, 300);
+    if (Q.has('close')) [J[0], J[1], J[2], J[3], J[4]].forEach((j, i) => g.drawImage(c, j.head[0] * 2 - 32, j.head[1] * 2 - 34, 64, 75, i * 256, r * 300, 256, 300));
+  }
+}
+
 function live(): void {
   size(640, 360, 2.4); const f = state(0, 'idle'), r = state(1, 'idle'), seq: [ActionId, ActionId][] = [['idle', 'idle'], ['light1', 'hit'], ['light2', 'hit'], ['light3', 'stagger'], ['idle', 'light1'], ['parry', 'parried'], ['heavyCharge', 'guard'], ['heavy', 'guardHit'], ['roar', 'stagger'], ['dodge', 'heavy'], ['idle', 'broken'], ['finisher', 'executed'], ['victory', 'down']];
   let i = 0, n = 0; f.x = -.75; r.x = .75;
@@ -107,6 +119,6 @@ function bench(): void {
 }
 
 const link = (q: string, s = q) => `<a href="?${q}">${s}</a>`;
-document.getElementById('nav')!.innerHTML = [link('', 'loop'), link('sheet=paint'), link('sheet=paint&page=1'), link('sheet=paint&page=2'), link('sheet=paint&page=3'), link('sheet=ink'), link('sheet=ink&page=1'), link('drum'), link('modes'), link('bench'), ...ACTIONS.map(a => link('film=' + a, a))].join(' ');
-if (Q.has('sheet')) sheet(); else if (Q.has('film')) film(); else if (Q.has('action')) frozen(); else if (Q.has('drum')) drumSheet(); else if (Q.has('modes')) modes(); else if (Q.has('bench')) bench(); else live();
+document.getElementById('nav')!.innerHTML = [link('', 'loop'), link('sheet=paint'), link('sheet=paint&page=1'), link('sheet=paint&page=2'), link('sheet=paint&page=3'), link('sheet=ink'), link('sheet=ink&page=1'), link('drum'), link('modes'), link('faces'), link('faces&close'), link('bench'), ...ACTIONS.map(a => link('film=' + a, a))].join(' ');
+if (Q.has('sheet')) sheet(); else if (Q.has('film')) film(); else if (Q.has('action')) frozen(); else if (Q.has('drum')) drumSheet(); else if (Q.has('modes')) modes(); else if (Q.has('faces')) await faces(); else if (Q.has('bench')) bench(); else live();
 (window as any).ready = true;
