@@ -15,6 +15,24 @@ The game is at the planning stage. There is no playable build yet.
   entirely in Python (terrain, grass, trees, clouds, sky) and rendered with Cycles on
   an ordinary processor.
 
+## The game
+
+`game/` is the first playable build: Reel 5, one duel in the mustard field. TypeScript and Vite, Canvas 2D with one
+WebGL pass, Web Audio, no other dependencies. It builds to `docs/play/` and reads its backdrops from `docs/art/`.
+
+```
+cd game
+npm install
+npm run dev        # play at the address it prints
+npm run build      # type-check, then build to ../docs/play
+npm test           # unit tests for every module
+```
+
+Keys: A/D move, J Vaar, K heavy (hold to charge), L Rok, Space dodge, F Bharak, Esc pause, P photo. A gamepad works
+too. `?lab` opens the feel lab: a training post and a slider for every tuning number.
+
+`game/ARCHITECTURE.md` describes how it is put together and how to check it.
+
 ## Rendering the backdrops
 
 ```bash

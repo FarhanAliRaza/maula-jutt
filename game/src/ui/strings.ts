@@ -22,7 +22,7 @@ export const STRINGS = {
   certNote: { en: 'Passed for adults. All blood is paint.', ar: 'صرف بالغاں لئی۔ سارا لہو رنگ اے۔', gu: 'ਸਿਰਫ਼ ਬਾਲਗਾਂ ਲਈ। ਸਾਰਾ ਲਹੂ ਰੰਗ ਏ।', check: true },
   certFlash: { en: 'This print has flashing frames. Options can reduce them.', ar: 'ایس فلم وچ تیز چمک اے۔ سیٹنگاں وچوں گھٹ کرو۔', gu: 'ਇਸ ਫ਼ਿਲਮ ਵਿੱਚ ਤੇਜ਼ ਚਮਕ ਏ। ਸੈਟਿੰਗਾਂ ਵਿੱਚੋਂ ਘੱਟ ਕਰੋ।', check: true },
   certStamp: { en: 'Passed', ar: 'منظور', gu: 'ਮਨਜ਼ੂਰ' },
-  anyKey: { en: 'Press any key to run the film', ar: 'فلم چلان لئی کوئی بٹن دباؤ', gu: 'ਫ਼ਿਲਮ ਚਲਾਉਣ ਲਈ ਕੋਈ ਬਟਨ ਦਬਾਓ', check: true },
+  anyKey: { en: 'Click or press any key to run the film', ar: 'فلم چلان لئی کوئی بٹن دباؤ', gu: 'ਫ਼ਿਲਮ ਚਲਾਉਣ ਲਈ ਕੋਈ ਬਟਨ ਦਬਾਓ', check: true },
 
   /* menus */
   start: { en: 'Start the duel', ar: 'مقابلہ شروع کرو', gu: 'ਮੁਕਾਬਲਾ ਸ਼ੁਰੂ ਕਰੋ' },
