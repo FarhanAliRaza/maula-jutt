@@ -3,7 +3,7 @@
 Working title: **Lalkara**. A browser duel game that mixes Punjabi gandasa cinema
 (the Maula Jatt and Sultan Rahi era), anime action and modern action RPG combat.
 
-The game is at the planning stage. There is no playable build yet.
+The first playable build is one duel: Waryam against Shamsher Baaz in the mustard field (see "The game" below).
 
 - `docs/index.html` is the plan and storyboard: research on game feel, the combat
   system, a frame-by-frame anatomy of one hit, illustrated storyboard panels, a
