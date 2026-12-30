@@ -33,9 +33,12 @@ The scene scripts are `din.py` (Basant noon in the sarson), `gul.py` (the canal 
 dusk), `chand.py` (moonrise on the Chenab), `raat.py` (the pind at night),
 `akhara.py` (the wrestling pit) and `field.py` (the mustard field; pass `dusk` or
 `dawn` after the output name, and `front` as a fifth argument for the cut-out crop
-that sits in front of the fighters). `punjab.py` holds the props that place the
-scenes in Punjab: kacha houses, haystacks, a tubewell, a brick kiln, buffalo, a
-charpai, clay pots, kana reeds, a shrine, a mosque.
+that sits in front of the fighters). `build.py` is the building kit: kacha houses
+with verandas, stairs and walled yards, the mosque, the shrine, the tubewell and
+its power line, haystacks, a bullock cart, a charpai, a hand pump, a canal
+bridge, a boatman's hut. `punjab.py` holds the rest of what places the scenes in
+Punjab: the land, a brick kiln, buffalo, clay pots, a boat, kana reeds.
+`kit.py` renders the building kit on bare ground, for checking shapes.
 The numbers after the output name are width and sample count. `post.py` is the
 painter's pass: a Kuwahara filter, bloom and a grade. A world takes four to ten
 minutes at 1920 by 1080.

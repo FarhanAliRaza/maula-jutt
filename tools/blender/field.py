@@ -51,8 +51,13 @@ vx, vy = np.meshgrid(np.linspace(-12000, 12000, 60), np.linspace(120, 12000, 60)
 ribbon('canal', [(-900, 96), (-200, 88), (300, 92), (900, 82)], 7.5, mat_water('water', T['water'], rough=.04, bump=.1, scale=.2), .12, relax=10); ribbon('canalbank', [(-900, 96), (-200, 88), (300, 92), (900, 82)], 11., mat_vcol('bank', fog=FOGN), .06, col=T['earth'][0], relax=10)
 M_far = mat_vcol('fartree', fog=FOG); n = 7000; tx = rng.uniform(-5000, 5000, n); ty = 190 + rng.random(n) ** 1.6 * 7000; m = fbm(tx / 260, ty / 260, 3, 51) > .5; tx, ty = tx[m], ty[m]
 groves('vt', tx, ty, rng.uniform(6, 12, len(tx)) * (1 + ty / 3000), -.4, rng, M_far, lo=T['far'][0], hi=T['far'][1])
-village(-95, 370, 60, 42, 1, -.4, FOG, walls=T['walls'], white=T['white'], dome_lo=T['dome'], lit=T['lit'], grove=50, grove_cols=dict(lo=T['far'][0], hi=T['far'][1]), scale=.8)
-village(420, 900, 60, 80, 2, -.4, FOG, walls=T['walls'], white=T['white'], dome_lo=T['dome'], lit=T['lit'], mosque=False, grove_cols=dict(lo=T['far'][0], hi=T['far'][1]))
+village(-78, 225, 22, 36, 1, -.4, FOG, walls=T['walls'], white=T['white'], dome_lo=T['dome'], lit=T['lit'], grove=26, grove_cols=dict(lo=T['far'][0], hi=T['far'][1]), scale=.62)
+KP = Kit('line', mat_vcol('linem', fog=FOG), None, rng, shade=.5); PL = []
+for x in np.arange(-150., 151., 50.):      # the power line that follows the canal
+    KP.at(x, 104. + .02 * x, -.3, 1.5708); PL.append(bijli(KP, (0, 0, 0), h=8.5))
+    if len(PL) > 1: wires(KP, PL[-2], PL[-1], sag=1.1)
+KP.flush()
+village(420, 900, 40, 80, 2, -.4, FOG, walls=T['walls'], white=T['white'], dome_lo=T['dome'], lit=T['lit'], mosque=False, grove_cols=dict(lo=T['far'][0], hi=T['far'][1]))
 far_hills('hills', dict(col=T['fog'], d0=6000, d1=42000, max=.72, strength=.95), -.4, [(11500, 16000, 520, 2600), (17000, 26000, 1050, 4200), (27000, 40000, 1800, 6500)], cols=T['hills'])
 
 anch = {'hero': project(cam, [(-.9, FY, float(R.z(-.9, FY)))])[0], 'rival': project(cam, [(1.12, FY, float(R.z(1.12, FY)))])[0], 'sun': project(cam, [tuple(np.array(cam_loc) + SUN * 60000)])[0]}

@@ -41,23 +41,33 @@ NL = ['#0c2840', '#123a50', '#1a5060', '#266a6c', '#3c8a7c', '#8ac8a0']; bz = fl
 tree('bohr', (BN[0], BN[1], bz - .3), 15.5, 4, 'peepal', NL, bark=('#1a1c30', '#4a3c48'), leaf=.115, dens=.9, mats=(M_bark, M_leaf), crown_squash=.8, lean=(.16, -.03))
 rn = 26; rx = BN[0] + rng.uniform(-5.5, 6.5, rn); ry = BN[1] + rng.uniform(-3.5, 3.5, rn); rl = rng.uniform(1.6, 4.2, rn); boxes('roots', np.stack([rx, ry, 7.6 - rl + rng.uniform(-.6, .6, rn)], -1), np.stack([np.full(rn, .035), np.full(rn, .035), rl], -1), np.tile(pal(['#241c2c']), (rn, 1)), M_bark)
 L = np.array([[BN[0] + 3.4, BN[1] - 2.2, bz + 2.5], [BN[0] - 1.6, BN[1] - 3.0, bz + 3.2], [BN[0] + 6.0, BN[1] + .6, bz + 3.6]])
-boxes('lanterns', L, np.tile([.22, .22, .32], (3, 1)), np.tile(pal(['#ffa030']), (3, 1)), M_lamp); boxes('ropes', L + [0, 0, .36], np.stack([np.full(3, .025), np.full(3, .025), 7.4 - L[:, 2]], -1), np.tile(pal(['#1a1420']), (3, 1)), M_bark)
+KL = Kit('laltain', M_plain, M_lamp, rng, shade=.4)
+for p in L: laltain(KL, p + [0, 0, .36], 1.5)
+KL.flush(); boxes('ropes', L + [0, 0, .36], np.stack([np.full(3, .025), np.full(3, .025), 7.4 - L[:, 2]], -1), np.tile(pal(['#1a1420']), (3, 1)), M_bark)
 point_light(tuple(L[0] + [0, -.3, .1]), 520, '#ffa850', .2); point_light(tuple(L[2] + [0, -.3, .1]), 260, '#ffa850', .2)
-charpai('charpai', BN[0] + 3.2, BN[1] - 3.4, float(R.z(BN[0] + 3.2, BN[1] - 3.4)), -.3, M_plain); pots('pots', [(BN[0] + 5.3, BN[1] - 2.6, bz), (BN[0] + 5.8, BN[1] - 2.2, bz)], rng, M_plain, r=.25)
+KN = Kit('near', M_plain, M_lamp, rng, shade=night_tone((.5, .5, .95), .55, .4)); KN.at(BN[0] + 3.2, BN[1] - 3.4, float(R.z(BN[0] + 3.2, BN[1] - 3.4)), -.3); manji(KN); KN.at(BN[0] + 4.6, BN[1] - 4.2, bz); huqqa(KN); pots('pots', [(BN[0] + 5.3, BN[1] - 2.6, bz), (BN[0] + 5.8, BN[1] - 2.2, bz)], rng, M_plain, r=.25)
 
 # ---- the shrine: green dome, diyas along its walls, strings of bulbs, flags ----
-sz = float(R.z(*SH)); door = shrine('mazar', SH[0], SH[1], sz, 1.15, M_plain, M_door, rng)
+sz = float(R.z(*SH)); KS = Kit('mazar', M_plain, M_door, rng, shade=.9); KS.at(SH[0], SH[1], sz, 0., 1.25); MZ = mazar(KS, rng); KS.flush(); door = tuple(MZ['door'])
 point_light((SH[0], SH[1] - 8.5, sz + 1.2), 300, '#ffb060', .5); point_light((SH[0] - 7., SH[1] - 8., sz + 7.5), 260, '#ffc890', .6)
-top = np.array([SH[0], SH[1] - .4, sz + 9.9])
+top = np.array(MZ['top']) - [0, .3, 1.7]
 for i, (px, py, ph) in enumerate([(SH[0] - 10.5, SH[1] - 7., 5.2), (SH[0] + 10.5, SH[1] - 6., 5.4), (SH[0] - 6., SH[1] - 10., 4.6), (SH[0] + 6.5, SH[1] - 10.5, 4.6)]):
     boxes('pole%d' % i, np.array([[px, py, sz]]), np.array([[.09, .09, ph]]), pal(['#3a3040']), M_plain); string_lights('bulbs%d' % i, top, (px, py, sz + ph), 22, M_bulb, sag=.9, size=.13)
 string_lights('bulbsf', (SH[0] - 6., SH[1] - 10., sz + 4.6), (SH[0] + 6.5, SH[1] - 10.5, sz + 4.6), 26, M_bulb, sag=.7, size=.13)
 
 # ---- the pind around it ----
 HS = [(20.5, 20., 0, 5.6, 4.4, 3.3, -.35), (27.5, 28., 0, 6.2, 4.6, 3.6, -.2), (19., 45., 0, 5.4, 4.2, 3.2, .1), (-22., 34., 0, 6., 4.6, 3.4, .3), (-31., 43., 0, 5.6, 4.4, 3.7, .2), (-15., 52., 0, 5., 4.2, 3.1, .05), (33., 50., 0, 6., 4.6, 3.4, -.1), (-40., 60., 0, 5.6, 4.4, 3.3, .2)]
-D = houses('ghar', [(x, y, float(R.z(x, y)) - .05, w, d, h, a) for x, y, _, w, d, h, a in HS], rng, M_plain, M_lamp, lit=.75, cols=('#5a5068', '#665a70', '#50485e', '#6e6276'))
+D = []
+for x, y, _, w, d, h, a in HS: KN.at(x, y, float(R.z(x, y)) - .05, a); D.append(ghar(KN, rng, w=w, d=d, h=h, lit=len(D) in (0, 1, 3, 4, 6), night=True)['door'])
+D = np.array(D)
 for i in (0, 1, 3): point_light((float(D[i, 0]), float(D[i, 1]) - 1.2, float(D[i, 2]) + 1.5), 240, '#ffa850', .2)
-haystacks('kupp', [(24.5, 17., float(R.z(24.5, 17.))), (-27., 28., float(R.z(-27., 28.)))], rng, M_plain, size=(1.3, 1.6))
+for x, y, s in [(26.5, 15., .7), (-27., 27., .75)]: KN.at(x, y, float(R.z(x, y)), 0., s); kupp(KN, rng)
+KN.at(17.2, 15.2, float(R.z(17.2, 15.2)), .5); gadda(KN, rng); KN.at(14.6, 19.6, float(R.z(14.6, 19.6)), .4); nalka(KN); KN.at(-17., 31., float(R.z(-17., 31.)), .2); khurli(KN)
+PL = []
+for x, y in [(16.5, 31.), (-14., 41.), (-44., 52.)]:      # the line that brings power to the pind, with one bare bulb on the nearest pole
+    KN.at(x, y, float(R.z(x, y)) - .1, .3); PL.append(bijli(KN, (0, 0, 0)))
+    if len(PL) > 1: wires(KN, PL[-2], PL[-1], sag=.9)
+KN.at(16.5, 31., float(R.z(16.5, 31.))); KN.rod((0, 0, 5.2), (0, -.7, 5.4), .03, '#3a3a40'); KN.box((0, -.72, 5.22), (.16, .16, .2), '#ffd890', lit=True); KN.flush()
 for i, (x, y, h) in enumerate([(-2., 46., 13.), (2.5, 50., 10.), (20., 40., 12.), (-36., 50., 11.)]): palm('palm%d' % i, (x, y, float(R.z(x, y)) - .2), h, 30 + i, (M_bark, M_leaf), leaf=('#0c2a40', '#143c50', '#266068'))
 tree('tahli', (30., 36., float(R.z(30., 36.)) - .3), 11., 9, 'peepal', NL, bark=('#1a1c30', '#3a3448'), leaf=.11, dens=.5, mats=(M_bark, M_leaf))
 
@@ -67,7 +77,7 @@ vx, vy = np.meshgrid(np.linspace(-12000, 12000, 60), np.linspace(150, 12000, 60)
 M_far = mat_vcol('fartree', fog=FOG); n = 5000; tx = rng.uniform(-5000, 5000, n); ty = 170 + rng.random(n) ** 1.6 * 6000; m = fbm(tx / 260, ty / 260, 3, 51) > .5; tx, ty = tx[m], ty[m]
 groves('vt', tx, ty, rng.uniform(6, 12, len(tx)) * (1 + ty / 3000), -.4, rng, M_far, lo=('#0a2444', '#0c2a4c'), hi=('#1c4a6a', '#225674', '#18405e'))
 W_ = ('#3a4a7a', '#4a5a8a', '#2f3f6c', '#56669a'); GC = dict(lo=('#0a2444', '#0c2a4c'), hi=('#1c4a6a', '#225674'))
-village(-420, 520, 60, 60, 1, -.4, FOG, walls=W_, white='#8a9ad0', dome_lo='#3a6a70', lit=8., grove_cols=GC); village(600, 900, 60, 80, 2, -.4, FOG, walls=W_, white='#8a9ad0', dome_lo='#3a6a70', lit=8., grove_cols=GC); village(-1700, 1900, 60, 110, 3, -.4, FOG, walls=W_, mosque=False, lit=8., grove_cols=GC)
+NT = night_tone(k=.5); village(-420, 520, 40, 60, 1, -.4, FOG, lit=8., grove_cols=GC, tint=NT); village(600, 900, 40, 80, 2, -.4, FOG, lit=8., grove_cols=GC, tint=NT); village(-1700, 1900, 40, 110, 3, -.4, FOG, mosque=False, lit=8., grove_cols=GC, tint=NT)
 
 spots = {'hero': (1.6, 4.0), 'rival': (4.2, 9.0)}
 anch = {k: project(cam, [(x, y, float(R.z(x, y)))])[0] for k, (x, y) in spots.items()}; anch['lantern'] = project(cam, [tuple(L[0])])[0]; anch['door'] = project(cam, [door])[0]; anch['dome'] = project(cam, [tuple(top)])[0]

@@ -199,6 +199,9 @@ def flowers(name, pos, radius, colours, centres, rng, cam, mat=None, tilt=.55, p
     faces.append(tuple(range(i0, i0 + k)))
     V = np.stack(V, 1); C = np.stack(C, 1)
     return mesh_inst(name, V, faces, C, np.repeat(nz[:, None, :], V.shape[1], 1), mat)
+def trunk_dir(seed, lean=(0, 0)):
+    """the direction tree() gives its trunk for this seed, so things can be fitted to it (paint, rope, a swing)"""
+    r = random.Random(seed); d = np.array([r.uniform(-.08, .08) + lean[0], r.uniform(-.08, .08) + lean[1], 1.]); d /= np.linalg.norm(d); d = d + [r.uniform(-.18, .18), r.uniform(-.18, .18), r.uniform(-.05, .12)]; return d / np.linalg.norm(d)
 def tree(name, base, H, seed, kind, leaf_pal, bark=('#3a2a1c', '#6a4c32'), leaf=.34, dens=1.0, mats=None, crown_squash=1.0, pal2=None, frac2=.3, lean=(0, 0)):
     """A tree grown by recursion. Leaves are diamond cards gathered in clumps, with normals pointing out of the clump so each clump shades as one soft volume."""
     K = dict(peepal=dict(depth=6, trunk=.24, girth=.036, split=.55, shrink=.72, tri=.5, up=.25, leaf_from=2, clump=.085),

@@ -229,7 +229,8 @@ footer{padding:40px 0 60px;color:var(--dust);font-size:.9rem;border-top:1px soli
 
     <h3>How each frame is made</h3>
     <ol class="rules">
-      <li><b>The land is built, not drawn</b>A script lays out flat farmland in metres: fields, a canal or a river, a footpath, kacha houses, a mosque or a shrine, a tubewell, kilns on the skyline. About half a million stalks of wheat or mustard are placed one by one.</li>
+      <li><b>The land is built, not drawn</b>A script lays out flat farmland in metres: crop plots divided by earth bunds, a canal or a river, a footpath, a tubewell and the power line that feeds it, kilns on the skyline. About half a million stalks of wheat or mustard are placed one by one.</li>
+      <li><b>Buildings are built the way they are built</b>A kacha house has walls that lean in toward the roof, a parapet, beam ends, a painted plank door in a limewashed border, a lamp niche, a thatched veranda on posts, steps up to the roof and a walled yard with dung cakes drying on it. The mosque has pointed arches, bulbed domes on drums and banded minarets with balconies. The shrine has an eight-sided drum under its dome, corner turrets, flags and rows of diyas.</li>
       <li><b>Trees are grown</b>Each hero tree grows branch by branch, then carries several hundred thousand leaves gathered in clumps, so a crown shades as soft masses and light comes through the leaves.</li>
       <li><b>One sun, one sky</b>Blender's Cycles renderer traces the light: real shadows, light bouncing off the ground, the sky tinting the shade, water reflecting what is above it. This is the part hand-written drawing code could not fake.</li>
       <li><b>Clouds are solid forms</b>Cumulus is built from large bodies carrying smaller puffs, with a flat base, and lit by the same sun. Sunset streaks are the same forms pressed flat and coloured from underneath.</li>
@@ -1075,10 +1076,10 @@ const LOOK = {
   /* The full moon rising over the Chenab. Two men on the sand, a boat pulled up with its lantern lit. */
   chand(g, W, H, t, live) {
     g.save(); const im = backdrop(g, 'chand.jpg', t, live);
-    if (im) { const T = { rim:'#e4ecff', shadow:'#0a1030' }, moon = [388, 132], lamp = [490, 225], w = 1 + .3 * Math.sin(t * 2.2), base = { weapon:'gandasa', ink:'#1c2248', kurta:'#3a4480', cloth:'#141a40', steel:'#eef2ff', wind:w, rimW:1 };
+    if (im) { const T = { rim:'#e4ecff', shadow:'#0a1030' }, moon = [388, 132], lamp = [490, 225], fire = [158, 259], w = 1 + .3 * Math.sin(t * 2.2), base = { weapon:'gandasa', ink:'#1c2248', kurta:'#3a4480', cloth:'#141a40', steel:'#eef2ff', wind:w, rimW:1 };
       g.save(); g.globalCompositeOperation = 'lighter'; const r = rng(23);        /* the moon's road on the water */
       for (let i = 0; i < 40; i++) { const u = r(), x = moon[0] + (r() - .5) * (10 + u * 60), y = 228 + u * 34, a = .5 + .5 * Math.sin(t * (2.5 + r() * 4) + i * 1.7); g.globalAlpha = a * .7; g.fillStyle = '#fffbe8'; g.beginPath(); g.ellipse(x, y, 1.2 + u * 4, .45 + u * .6, 0, 0, TAU); g.fill(); }
-      g.globalAlpha = 1; puff(g, lamp[0], lamp[1], 22 + Math.sin(t * 5) * 1.5, '#ff9a3a', .5); g.restore();
+      g.globalAlpha = 1; puff(g, lamp[0], lamp[1], 22 + Math.sin(t * 5) * 1.5, '#ff9a3a', .5); puff(g, fire[0], fire[1] - 2, 26 + Math.sin(t * 9) * 2.5 + Math.sin(t * 5.3) * 1.5, '#ff7a28', .5 + .12 * Math.sin(t * 13)); g.restore();
       actor(g, Object.assign({}, base, { x:236.5, ground:285.0, s:34.0, face:1, pose:POSE.shoulder, turban:C.lal, scarf:C.sarson, hem:C.sarson }), T, moon);
       actor(g, Object.assign({}, base, { x:416.6, ground:279.7, s:31.5, face:-1, pose:POSE.plant, turban:C.mor, scarf:'#1b8a86' }), T, moon);
       g.save(); g.globalCompositeOperation = 'lighter'; const r2 = rng(78);
@@ -1089,7 +1090,7 @@ const LOOK = {
   /* The pind at night: the shrine strung with bulbs, lanterns in the banyan, doorways lit, sarson in the dark. */
   raat(g, W, H, t, live) {
     g.save(); const im = backdrop(g, 'raat.jpg', t, live);
-    if (im) { const lamp = [120, 228], door = [429, 235];
+    if (im) { const lamp = [120, 228], door = [430, 229];
       g.save(); g.globalCompositeOperation = 'lighter'; puff(g, lamp[0], lamp[1], 26 + Math.sin(t * 5) * 2, '#ff9a3a', .45); puff(g, door[0], door[1], 44 + Math.sin(t * 3.1) * 3, '#ffb050', .22 + .05 * Math.sin(t * 7.3)); g.restore();
       actor(g, { x:360.6, ground:295.3, s:28.3, face:1, pose:POSE.shoulder, weapon:'gandasa', ink:'#141a34', kurta:'#26305a', cloth:'#10152e', turban:C.lal, scarf:C.sarson, hem:C.sarson, steel:'#c8d4ff', wind:.5 + .2 * Math.sin(t * 1.7), rimW:.9 }, { rim:'#ffa850', shadow:'#040818' }, door);
       g.save(); g.globalCompositeOperation = 'lighter';
@@ -1312,10 +1313,10 @@ playBtn.addEventListener('click', () => {
 muteBtn.addEventListener('click', () => { muted = !muted; muteBtn.textContent = muted ? 'Sound is off' : 'Sound is on'; muteBtn.setAttribute('aria-pressed', String(muted)); });
 /* the look test runs only while it is on screen, and holds still if the viewer prefers reduced motion */
 const lookC = document.getElementById('lookcanvas'), stillBtn = document.getElementById('still'), lookCap = document.getElementById('lookcap');
-const CAPS = { gul:'The nehr at dusk. The canal runs straight into the sun between rows of tahli. Wheat stands ripe on both banks, buffalo cool off in the water, and a brick kiln smokes on the skyline.',
-  chand:'Moonrise on the Chenab. Two men meet on the sand of the river of Sohni and Mahiwal. Kana reeds in plume, a beri pulled up with its lantern lit, clay pitchers by the water.',
-  raat:'The pind at night. The shrine is strung with bulbs and diyas, lanterns hang in the banyan over a charpai, doorways glow, and the sarson holds a little light.',
-  din:'Basant noon. Sarson in flower to the horizon, a tubewell running, the pind and its mosque behind, kites up for the spring festival.',
+const CAPS = { gul:'The nehr at dusk. The canal runs straight into the sun between rows of tahli. Wheat stands ripe on both banks, buffalo cool off in the water, a cart waits by the track, and the mosque of the pind shows through the limewashed trunks.',
+  chand:'Moonrise on the Chenab. Two men meet on the sand of the river of Sohni and Mahiwal. Kana reeds in plume, a beri pulled up with its lantern lit, a reed hut with a fire burning in front of it, a net hung to dry.',
+  raat:'The pind at night. The mazar is strung with bulbs and diyas, hurricane lanterns hang in the banyan over a charpai, doors and windows glow in the kacha houses, and the sarson holds a little light.',
+  din:'Basant noon. Sarson in flower between earth bunds, a tubewell running under its power line, kacha houses with verandas and walled yards, the mosque behind them, kites up for the spring festival.',
   dusk:'The duel camera at dusk. Both men stand on an earth bund through mustard in flower. The sun sits behind them, so each gets a rim of light and a long shadow.',
   night:'The akhara at night. Torches ring the clay pit, the village watches, and the drummer stands in the scene.' };
 lookCap.textContent = CAPS[lookTone];

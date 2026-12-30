@@ -3,6 +3,7 @@ import math
 import numpy as np
 import bpy
 from lib import *
+from build import *
 
 class Rise:
     """the grassy rise the camera stands on; it tips over an edge and falls `drop` metres to the plain"""
@@ -18,13 +19,13 @@ class Rise:
         dx = (self.z(x + e, y) - self.z(x - e, y)) / (2 * e); dy = (self.z(x, y + e) - self.z(x, y - e)) / (2 * e); n = np.stack([-dx, -dy, np.ones_like(dx)], -1); return n / np.linalg.norm(n, axis=-1, keepdims=True)
 
 def meadow(R, cam_xy, cam_loc, rng, fog, ground=('#2c7d33', '#49a53c'), earth=('#c9a377', '#ecd3a6'), roots=('#1b6a2c', '#237a30', '#2a8032'), tips=('#58bb46', '#74d050', '#48aa40', '#98de5c', '#d6f07a'),
-           path=None, blades=520000, reach=185., span=.92, ymax=108., tall=1., trans=.35, flower_n=60000, flower_cols=None, flower_mid=None, flower_emit=.18, flower_cut=.5, flower_size=1., wind=(.8, .3), fine_y=(-18, 42), far_y=150., ymin=-1e9, ground_on=True, flower_reach=110., flower_lift=1., flower_simple=False):
+           path=None, blades=520000, reach=185., span=.92, ymax=108., tall=1., trans=.35, flower_n=60000, flower_cols=None, flower_mid=None, flower_emit=.18, flower_cut=.5, flower_size=1., wind=(.8, .3), fine_y=(-18, 42), far_y=150., ymin=-1e9, ground_on=True, flower_reach=110., flower_lift=1., flower_simple=False, flower_ok=None, earth_y=40.):
     """ground, grass and flower drifts. path(x, y) gives the distance from a footpath (or None)."""
     pd = (lambda x, y: path(x, y) + .5 * (fbm(x * .9, y * .9, 2, 8) - .5)) if path else (lambda x, y: np.full(np.shape(x), 99.))
     gx, gy = np.meshgrid(np.concatenate([np.linspace(-150, -22, 90), np.linspace(-21.8, 30, 520), np.linspace(30.2, 150, 90)]), np.concatenate([np.linspace(fine_y[0], fine_y[1], 600), np.linspace(fine_y[1] + .3, far_y, 150)]))
     gz = R.z(gx, gy); n1 = fbm(gx / 9, gy / 9, 4, 11)[..., None]; gc = np.array(hexl(ground[0])) * (1 - n1) + np.array(hexl(ground[1])) * n1
     if path:
-        pth = (1 - smooth(.6, 1.45, pd(gx, gy)))[..., None] * (gy < 40)[..., None]; pn = fbm(gx * 1.7, gy * 1.7, 3, 41)[..., None]; rut = np.exp(-((path(gx, gy) - .42) / .16) ** 2)[..., None] * .22
+        pth = (1 - smooth(.6, 1.45, pd(gx, gy)))[..., None] * (gy < earth_y)[..., None]; pn = fbm(gx * 1.7, gy * 1.7, 3, 41)[..., None]; rut = np.exp(-((path(gx, gy) - .42) / .16) ** 2)[..., None] * .22
         gc = gc * (1 - pth) + (np.array(hexl(earth[0])) * (1 - pn) + np.array(hexl(earth[1])) * pn) * (1 - rut) * pth
     if ground_on: grid('ground', gx, gy, gz, gc, mat_vcol('ground', fog=fog))
     u = rng.random(blades); r = (math.sqrt(.7) + u * (math.sqrt(reach) - math.sqrt(.7))) ** 2; th = rng.uniform(-span, span, blades); px = cam_xy[0] + r * np.sin(th); py = cam_xy[1] + r * np.cos(th)
@@ -33,7 +34,7 @@ def meadow(R, cam_xy, cam_loc, rng, fog, ground=('#2c7d33', '#49a53c'), earth=('
     grass('grass', np.stack([px, py, R.z(px, py)], -1), R.n(px, py), gh, gw, rng, pal(roots), pal(tips), patch=patch * .55, lean=.4, wind=wind, mat=mat_vcol('grass', rough=.7, trans=trans, fog=fog))
     if flower_n and flower_cols:
         NF = flower_n; u = rng.random(NF); r = (math.sqrt(1.6) + u * (math.sqrt(flower_reach) - math.sqrt(1.6))) ** 2; th = rng.uniform(-span, span, NF); fx = cam_xy[0] + r * np.sin(th); fy = cam_xy[1] + r * np.cos(th)
-        drift = fbm(fx / 4.2, fy / 4.2, 3, 21); ok = pd(fx, fy) > 1.5; keep = ((drift > flower_cut + .14 * rng.random(NF) ** .5 - .06) | (rng.random(NF) < .035)) & ok & (fy < ymax) & (fy > ymin); fx, fy, r = fx[keep], fy[keep], r[keep]
+        drift = fbm(fx / 4.2, fy / 4.2, 3, 21); ok = (pd(fx, fy) > 1.5) & (flower_ok(fx, fy) if flower_ok else True); keep = ((drift > flower_cut + .14 * rng.random(NF) ** .5 - .06) | (rng.random(NF) < .035)) & ok & (fy < ymax) & (fy > ymin); fx, fy, r = fx[keep], fy[keep], r[keep]
         fz = R.z(fx, fy) + .30 * tall * flower_lift * (1 + r / 26) ** .75 * rng.uniform(.8, 1.2, len(fx)); kz = fbm(fx / 6.5 + 40, fy / 6.5, 2, 33); k = len(flower_cols)
         kind = np.clip(((kz + rng.normal(0, .035, len(fx)) - .32) / .36 * k).astype(int), 0, k - 1)
         fr = .046 * flower_size * (1 + r / 6.5) ** .9 * rng.uniform(.75, 1.3, len(fx))
@@ -57,20 +58,18 @@ def groves(name, cx, cy, size, z, rng, mat, squash=(1, 1, .85), lo=('#14532a', '
     blobs(name, C, (rr * size[:, None]).reshape(-1), pal(lo)[rng.integers(0, len(lo), n * k)], pal(hi)[rng.integers(0, len(hi), n * k)], rng, mat, squash=squash, sub=sub)
     boxes(name + 't', np.stack([cx, cy, np.full(n, z)], -1), np.stack([size * .16, size * .16, size * 1.3], -1), np.tile(pal([trunk]), (n, 1)), mat)
 
-def village(cx, cy, n, spread, seed, z, fog, mosque=True, walls=('#e8c89a', '#f4e6cf', '#d8a878', '#f0d9b0', '#c98e64', '#fbf3e4'), white='#fffaf0', dome_lo='#cfe0ea', lit=0., grove=90, grove_cols=None, scale=1.):
-    r = np.random.default_rng(seed); bx = cx + r.normal(0, spread, n); by = cy + r.normal(0, spread * .7, n); sz = np.stack([r.uniform(9, 20, n), r.uniform(8, 16, n), r.uniform(4.5, 9, n)], -1) * scale
-    cols = pal(walls)[r.integers(0, len(walls), n)]; M = mat_vcol('wall%d' % seed, fog=fog); rot = r.normal(.38, .08, n)
-    boxes('houses%d' % seed, np.stack([bx, by, np.full(n, z)], -1), sz, cols, M, rot=rot)
-    k = n // 3; boxes('upper%d' % seed, np.stack([bx[:k] + 2, by[:k], z + sz[:k, 2]], -1), sz[:k] * np.array([.5, .55, .6]), cols[:k] * 1.05, M, rot=rot[:k])
-    if lit:   # lamp-lit windows and doorways facing the camera
-        m = n * 2; i = r.integers(0, n, m); wx = bx[i] + r.uniform(-.3, .3, m) * sz[i, 0]; wy = by[i] - sz[i, 1] * .56; wz = z + sz[i, 2] * r.uniform(.3, .7, m)
-        boxes('lit%d' % seed, np.stack([wx, wy, wz], -1), np.tile(np.array([[1.1, .8, 1.5]]) * scale, (m, 1)), np.tile(pal(['#ff9a30']), (m, 1)), mat_vcol('lamp%d' % seed, emit=lit))
-    if mosque:
-        mx, my = cx + spread * .5, cy - spread * 1.3; w = pal([white]); s = scale
-        boxes('masjid%d' % seed, np.array([[mx, my, z], [mx - 24 * s, my, z], [mx + 24 * s, my, z]]), np.array([[40, 22, 14], [4.5, 4.5, 40], [4.5, 4.5, 40]]) * s, np.tile(w, (3, 1)), M)
-        blobs('domes%d' % seed, np.array([[mx, my, z + 15 * s], [mx - 12 * s, my, z + 14 * s], [mx + 12 * s, my, z + 14 * s], [mx - 24 * s, my, z + 41 * s], [mx + 24 * s, my, z + 41 * s]]), np.array([9., 5.5, 5.5, 3.3, 3.3]) * s, np.tile(pal([dome_lo]), (5, 1)), np.tile(w, (5, 1)), r, M, squash=(1, 1, 1.15), sub=2)
+def village(cx, cy, n, spread, seed, z, fog, mosque=True, walls=None, white='#f2eee0', dome_lo='#176a44', lit=0., grove=90, grove_cols=None, scale=1., tint=1., dome_hi=None):
+    """a village seen from a distance: houses drawn larger than life so they still read, a mosque above them, trees among them.
+    lit is how brightly lamp-lit doors and windows glow (0 by day); tint darkens or colours every surface, for dusk and night."""
+    r = np.random.default_rng(seed); M = mat_vcol('wall%d' % seed, fog=fog); K = Kit('vill%d' % seed, M, mat_vcol('lamp%d' % seed, emit=lit) if lit else None, r, shade=tint); s = 1.9 * scale
+    mx, my = cx + spread * .5, cy - spread * 1.1; P = scatter(r, n, cx, cy, spread, spread * .6, 9.5 * s, avoid=[(mx, my, 16 * s)] if mosque else ()); P = P[np.argsort(-P[:, 1])]
+    for x, y in P:
+        K.at(x, y, z, r.normal(0, .3), s * r.uniform(.85, 1.2)); ghar(K, r, w=r.uniform(5., 8.), d=r.uniform(4., 5.4), h=r.uniform(2.9, 4.4), mud=None if walls is None else walls[r.integers(0, len(walls))], lit=bool(lit) and r.random() < .65, night=bool(lit), detail=False)
+    if mosque: K.at(mx, my, z, r.normal(0, .12), 1.5 * s); masjid(K, r, white=white, lo=dome_lo, hi=dome_hi or mix(dome_lo, '#ffffff', .35), trim=dome_lo, lit=bool(lit), court=False)
+    K.flush()
     if grove:
-        gc = grove_cols or dict(); groves('grove%d' % seed, cx + r.normal(0, spread * 1.5, grove), cy + r.normal(0, spread * 1.2, grove), r.uniform(7, 14, grove) * scale, z, r, M, parts=11, sub=2, **gc)
+        gc = grove_cols or dict(); gx = cx + r.normal(0, spread * 1.5, grove); gy = cy + r.normal(0, spread * 1.2, grove); ok = ~((np.abs(gx - mx) < 24 * s) & (gy < my + 6 * s)) if mosque else np.ones(grove, dtype=bool)      # nothing grows in front of the mosque
+        groves('grove%d' % seed, gx[ok], gy[ok], r.uniform(7, 14, int(ok.sum())) * scale, z, r, M, parts=11, sub=2, **gc)
 
 def palm(name, base, H, seed, mats, fronds=17, leaf=('#1d5a2a', '#2f7d36', '#5aa646'), lean=.12):
     """a date palm: a bent trunk and arching fronds"""

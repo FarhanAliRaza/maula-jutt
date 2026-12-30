@@ -3,6 +3,7 @@ import sys, json, math, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from common import *
+from build import *
 
 out = sys.argv[1]; W = int(sys.argv[2]) if len(sys.argv) > 2 else 960; S = int(sys.argv[3]) if len(sys.argv) > 3 else 32
 sc = setup(W, W * 9 // 16, S); rng = np.random.default_rng(41)
@@ -52,11 +53,13 @@ blobs('turbans', np.stack([cx, cy, bh * 1.05 + .22], -1), np.full(cn, .15), tcol
 M_bark = mat_vcol('bark', rough=1, fog=FOGN); M_leaf = mat_vcol('leaf', rough=.6, trans=.4, fog=FOGN)
 tb = (-15.5, 13.); tree('banyan', (tb[0], tb[1], -.3), 16., 14, 'peepal', ['#0c2840', '#123a50', '#1a5060', '#266a6c', '#3c8a7c', '#8ac8a0'], bark=('#1a1c30', '#4a3c48'), leaf=.11, dens=.8, mats=(M_bark, M_leaf), lean=(.14, -.02))
 ln = 7; lx = tb[0] + rng.uniform(-1., 9.5, ln); ly = tb[1] + rng.uniform(-6.5, -1.5, ln); lz = rng.uniform(3.4, 5.6, ln); M_lamp = mat_vcol('lamp', emit=1.7)
-boxes('lanterns', np.stack([lx, ly, lz], -1), np.tile(np.array([[.22, .22, .32]]), (ln, 1)), np.tile(pal(['#ffa030']), (ln, 1)), M_lamp); boxes('ropes', np.stack([lx, ly, lz + .38], -1), np.stack([np.full(ln, .025), np.full(ln, .025), 9.5 - lz], -1), np.tile(pal(['#1a1420']), (ln, 1)), M_bark)
+KL = Kit('laltain', M_bark, M_lamp, rng, shade=.5)
+for i in range(ln): laltain(KL, (lx[i], ly[i], lz[i] + .38), 1.6)
+KL.flush(); boxes('ropes', np.stack([lx, ly, lz + .38], -1), np.stack([np.full(ln, .025), np.full(ln, .025), 9.5 - lz], -1), np.tile(pal(['#1a1420']), (ln, 1)), M_bark)
 for x, y, z in zip(lx, ly, lz): point_light((float(x), float(y) - .25, float(z) + .1), 420, '#ffb050', .2)
 WL = ('#3a3a6a', '#4a4a7c', '#30305e', '#54548a'); GC = dict(lo=('#0a1c3c', '#0c2244'), hi=('#1c3c60', '#22486c'))
-village(-10., 150., 80, 55, 1, 0., FOG, walls=WL, mosque=False, lit=2.6, grove=0, scale=.7); village(30., 205., 30, 22, 2, 0., FOG, walls=WL, white='#7a84c4', dome_lo='#3a3c88', lit=2.6, grove=0, scale=.55)
-village(130., 230., 50, 45, 3, 0., FOG, walls=WL, mosque=False, lit=2.6, grove=0)
+NT = night_tone((.5, .42, .95), 1.1, .4); village(-10., 138., 46, 62, 1, 0., FOG, mosque=False, lit=2.6, grove=0, scale=.62, tint=NT); village(30., 205., 14, 26, 2, 0., FOG, lit=2.6, grove=0, scale=.55, tint=NT)
+village(130., 230., 24, 50, 3, 0., FOG, mosque=False, lit=2.6, grove=0, tint=NT)
 for i, (x, y, h) in enumerate([(26., 44., 13.), (31., 52., 10.), (-27., 58., 12.), (48., 70., 11.)]): palm('palm%d' % i, (x, y, -.2), h, 30 + i, (M_bark, M_leaf), leaf=('#0c2840', '#143a50', '#1e5060'))
 M_far = mat_vcol('fartree', fog=FOG); n = 2400; fx = rng.uniform(-1500, 1500, n); fy = 260 + rng.random(n) ** 1.6 * 3000; groves('vt', fx, fy, rng.uniform(6, 12, n) * (1 + fy / 2500), 0., rng, M_far, **GC)
 far_hills('hills', dict(col='#2a3a80', d0=4000, d1=42000, max=.7, strength=.55), 0., [(9000, 14000, 600, 2600), (16000, 26000, 1400, 4200)], cols=('#12204a', '#1a2c5c'))

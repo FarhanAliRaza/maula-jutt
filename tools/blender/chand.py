@@ -1,4 +1,4 @@
-"""Moonrise on the Chenab: a sand bank with kana reeds, a beached boat and its lantern, clay pots by the water, a full moon over the far bank. Usage: python chand.py out.png [width] [samples]"""
+"""Moonrise on the Chenab: a sand bank with kana reeds, a beached boat and its lantern, the boatman's reed hut and fire, a net hung to dry, clay pots by the water, a full moon over the far bank. Usage: python chand.py out.png [width] [samples]"""
 import sys, json, math, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
@@ -38,7 +38,12 @@ tb = (-11.5, 3.5); tree('tahli', (tb[0], tb[1], float(R.z(*tb)) - .3), 11.5, 12,
 
 # ---- the boat, its lantern, the pots ----
 bq = (6.2, 7.4); bz = float(R.z(*bq)) + .05; boat('beri', bq[0], bq[1], bz, .32, M_plain); boxes('pole', np.array([[bq[0] + 1.9, bq[1] + .6, bz + .3]]), np.array([[.07, .07, 2.5]]), pal(['#2a1c14']), M_plain)
-M_lamp = mat_vcol('lamp', emit=9.); boxes('lantern', np.array([[bq[0] + 1.9, bq[1] + .45, bz + 2.2]]), np.array([[.2, .2, .28]]), pal(['#ffa030']), M_lamp); point_light((bq[0] + 1.9, bq[1] + .2, bz + 2.3), 420, '#ffa040', .12)
+M_lamp = mat_vcol('lamp', emit=9.); KB = Kit('ghat', M_plain, M_lamp, rng, shade=night_tone((.6, .58, .9), .7, .55)); KB.at(0, 0, 0); KB.rod((bq[0] + 1.9, bq[1] + .6, bz + 2.72), (bq[0] + 1.9, bq[1] + .3, bz + 2.78), .02, WOOD, segs=4); laltain(KB, (bq[0] + 1.9, bq[1] + .32, bz + 2.74), 1.5)
+KB.at(bq[0], bq[1], bz, .32)
+for x in (-1.7, -.2, 1.4): KB.box((x, 0, .4), (.2, 1.25, .05), '#7a5636')
+KB.rod((-2.9, -.95, .2), (.9, -.8, .78), .03, '#8a6a44', segs=5); KB.hexa(np.array([[-3.7, -1.1, .02], [-2.9, -1.1, .16], [-2.9, -.84, .2], [-3.7, -.84, .06], [-3.7, -1.1, .05], [-2.9, -1.1, .2], [-2.9, -.84, .24], [-3.7, -.84, .09]]), '#8a6a44')      # the oar, laid against the hull
+hq = (-8.3, 6.0); KB.at(hq[0], hq[1], float(R.z(*hq)) - .03, .45); jhuggi(KB, rng); fq = (-5.6, 4.3); KB.at(fq[0], fq[1], float(R.z(*fq))); dhuni(KB, rng, .3); point_light((fq[0], fq[1] - .1, float(R.z(*fq)) + .55), 260, '#ff8a30', .15)
+nq = (10.8, 5.0); KB.at(nq[0], nq[1], float(R.z(*nq)), .25); jaal(KB); KB.at(-3.2, 6.6, float(R.z(-3.2, 6.6)), 2.2); KB.rod((0, 0, .06), (2.2, .2, .1), .07, '#5a4a3a', segs=6, r1=.04); KB.flush(); point_light((bq[0] + 1.9, bq[1] + .2, bz + 2.3), 420, '#ffa040', .12)
 pots('gharra', [(.9, 4.6, float(R.z(.9, 4.6))), (1.55, 5.0, float(R.z(1.55, 5.0))), (-4.6, 5.6, float(R.z(-4.6, 5.6)))], rng, M_plain, r=.28)
 
 # ---- the river, its sandbars, the far bank with its lamps ----
@@ -49,10 +54,10 @@ fx, fy = np.meshgrid(np.linspace(-30000, 30000, 300), np.linspace(760, 40000, 30
 grid('farbank', fx, fy, fz, np.tile(np.array(hexl('#26365a')), fx.shape + (1,)), mat_vcol('farbank', fog=FOG))
 M_far = mat_vcol('fartree', fog=FOG); n = 1500; tx = rng.uniform(-5000, 5000, n); ty = 900 + rng.random(n) ** 2 * 2600; m = fbm(tx / 200, ty / 200, 3, 9) > .45; tx, ty = tx[m], ty[m]
 groves('vt', tx, ty, rng.uniform(7, 13, len(tx)) * (1 + ty / 3000), WZ + 2.2, rng, M_far, squash=(1.3, 1.3, .6), lo=('#16243e', '#1a2a46'), hi=('#30486a', '#3a5674', '#2a4062'), parts=6)
-village(-520, 1020, 50, 60, 1, WZ + 2.2, FOG, walls=('#3a4868', '#445478', '#34405e'), white='#8a98c0', dome_lo='#3a5a70', lit=6., grove=0); village(760, 1250, 40, 60, 2, WZ + 2.2, FOG, walls=('#3a4868', '#445478', '#34405e'), lit=6., grove=0, mosque=False)
+NT = night_tone(k=.5); village(-470, 900, 40, 60, 1, WZ + 2.2, FOG, lit=6., grove=0, tint=NT); village(700, 1150, 40, 60, 2, WZ + 2.2, FOG, lit=6., grove=0, mosque=False, tint=NT)
 b2 = (-34., 150.); boat('beri2', b2[0], b2[1], WZ - .12, .1, mat_vcol('boat2', rough=.8, fog=FOG), L=9., Wd=2.4, col=('#0c1020', '#1c2440')); boxes('lantern2', np.array([[b2[0] + 1., b2[1], WZ + 1.5]]), np.array([[.4, .4, .5]]), pal(['#ffa030']), M_lamp); point_light((b2[0] + 1., b2[1] - .6, WZ + 1.8), 2600, '#ffa040', .3)
 
 spots = {'hero': (-2.2, 1.0), 'rival': (3.4, 2.0)}
-anch = {k: project(cam, [(x, y, float(R.z(x, y)))])[0] for k, (x, y) in spots.items()}; anch['moon'] = project(cam, [tuple(np.array(cam_loc) + MOON * 50000)])[0]; anch['lantern'] = project(cam, [(bq[0] + 1.9, bq[1] + .45, bz + 2.3)])[0]
+anch = {k: project(cam, [(x, y, float(R.z(x, y)))])[0] for k, (x, y) in spots.items()}; anch['moon'] = project(cam, [tuple(np.array(cam_loc) + MOON * 50000)])[0]; anch['lantern'] = project(cam, [(bq[0] + 1.9, bq[1] + .45, bz + 2.3)])[0]; anch['fire'] = project(cam, [(fq[0], fq[1], float(R.z(*fq)) + .4)])[0]
 json.dump(anch, open(out.replace('.png', '.json'), 'w')); print('anchors', anch)
 render(out)

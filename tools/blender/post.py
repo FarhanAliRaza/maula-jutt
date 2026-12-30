@@ -8,13 +8,13 @@ def kuwahara(img, r):
     """each pixel takes the mean of whichever of its four corner windows is calmest: detail flattens into dabs, edges stay sharp"""
     lum = img @ np.array([.299, .587, .114], dtype=np.float32); k = r + 1
     mean = nd.uniform_filter(img, size=(k, k, 1), mode='nearest'); m1 = nd.uniform_filter(lum, size=k, mode='nearest'); m2 = nd.uniform_filter(lum * lum, size=k, mode='nearest'); var = m2 - m1 * m1
-    h = k // 2; best = None; out = np.zeros_like(img)
+    h = k // 2; best = None; out = np.zeros_like(img); p = k; var = np.pad(var, p, mode='edge'); mean = np.pad(mean, ((p, p), (p, p), (0, 0)), mode='edge')      # padded, so the shifts below cannot wrap one edge of the picture onto the other
     for dy in (-h, r - h):
         for dx in (-h, r - h):
             v = np.roll(var, (dy, dx), (0, 1)); m = np.roll(mean, (dy, dx), (0, 1))
             if best is None: best = v.copy(); out = m.copy()
             else: sel = v < best; best[sel] = v[sel]; out[sel] = m[sel]
-    return out
+    return out[p:-p, p:-p]
 def post(src, dst, brush=2, bloom=.22, sat=1.12, warm=.0, vig=.16, th=.78):
     a = np.asarray(Image.open(src).convert('RGB'), dtype=np.float32) / 255.; H, W, _ = a.shape; sc = W / 1920.
     r = max(1, int(round(brush * sc)))
