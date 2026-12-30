@@ -9,8 +9,8 @@ export const JOSH = tuning('sim.josh', { max: 3, start: 0, perfectRok: 1, perfec
 export const TAAL = tuning('sim.taal', { ticksPerBeat: 40, window: 4, bonus: 1.3, beatsPerBar: 4 });
 
 export const MOVE = tuning('sim.walk', {
-  forwardPerSec: 2.4, backPerSec: 1.8, accelTicks: 4, minGap: .75, partPerTick: .14,
-  stepIn: .95,               // an attacker's step stops this far from the target, so bodies do not overlap
+  forwardPerSec: 2.4, backPerSec: 1.8, accelTicks: 4, minGap: .9, partPerTick: .14,
+  stepIn: 1.1,               // an attacker's step stops this far from the target, so bodies do not overlap
   stride: .54,               // metres per footfall: twice rig.gait.step, so sound and feet agree
   pushEase: .28,             // share of the remaining pushback travelled each tick
   blockPush: .6,             // pushback of a blocked hit, as a share of a clean one

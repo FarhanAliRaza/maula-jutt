@@ -97,7 +97,7 @@ describe('frame data', () => {
     expect(k.of('chargeFull').length).toBe(0);
   });
   it('dodge: untouchable exactly on its active ticks, and travels its distance', () => {
-    const k = duel(4), f = k.sim.state.fighters[0], x = f.x, safe: number[] = [];
+    const k = duel(2.5), f = k.sim.state.fighters[0], x = f.x, safe: number[] = [];
     k.step(Dodge); expect(f.action).toBe('dodge');
     while (f.action === 'dodge') { if (f.invulnerable) safe.push(f.actionTick); k.step(); }
     const m = MOVES.dodge; expect(safe).toEqual(Array.from({ length: m.active }, (_, i) => m.startup + i));
