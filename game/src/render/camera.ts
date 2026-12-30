@@ -9,7 +9,7 @@ import { tuning } from '../core/tuning';
 
 export const CAM = tuning('render.camera', {
   zoomMin: 1.02, zoomMax: 1.32, margin: 4.2,        // metres of air kept around the two men
-  follow: .16, zoomHalf: .28, slack: 28,            // seconds to close half the gap; picture px it may look past the edge
+  follow: .16, zoomHalf: .28, slack: 8,            // seconds to close half the gap; picture px it may look past the edge
   windLight: .015, windHeavy: .07, windFinisher: .2, lean: .22,
   punch2: .035, punchHeavy: .07, punch3: .17, punch4: .2, punchHalf: .2,
 });
