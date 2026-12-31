@@ -2,7 +2,7 @@ import { tuning } from '../core/tuning';
 
 /* Every number of the duel that is not a move row. Times are ticks unless the name says otherwise. */
 export const DUM = tuning('sim.dum', {
-  player: 220, rival: 300, regenPerSec: 10, regenDelay: 60,      // from the balance lab: with 100 and 130 a duel was over in ten seconds
+  player: 220, rival: 510, regenPerSec: 5, regenDelay: 60,       // from the balance lab, after the rival's wind-ups were made readable
   brokenTicks: 150, recoverTo: .4, escapeTo: .35, breakHitstop: 12, breakSlowmo: 0,
 });
 export const JOSH = tuning('sim.josh', { max: 3, start: 0, perfectRok: 1, perfectDodge: 1 });

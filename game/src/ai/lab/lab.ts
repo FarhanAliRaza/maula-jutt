@@ -6,9 +6,9 @@ import { createPlayer, type PlayerName } from './players';
 
 /* The balance lab: whole duels, opener included, between a simulated player and Shamsher in the real sim. */
 
-/** Changes to the sim's numbers under trial. They live here, not in src/sim, until the planner adopts them. Empty: the
-    lab plays by the sim's own rules. */
-export const PROPOSED: Record<string, Record<string, number>> = {};
+/** Changes to the sim's numbers under trial. They live here, not in src/sim, until the planner adopts them. When this is empty
+    the lab plays by the sim's own rules. */
+export const PROPOSED: Record<string, Record<string, number>> = { 'sim.dum': { rival: 510, regenPerSec: 5 } };
 export function applyProposed(on = true, set = PROPOSED) {
   for (const [group, values] of Object.entries(set)) { resetTuning(group); if (on) Object.assign(tuning(group, {}), values); }
 }

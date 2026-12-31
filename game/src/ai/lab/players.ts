@@ -7,15 +7,19 @@ import { Hands, REST, type Intent, type Script } from '../hands';
    uses, and makes the mistakes that people of that skill make. */
 export type PlayerName = 'masher' | 'novice' | 'learner' | 'skilled' | 'presser' | 'crowder' | OneTrick;
 /** One trick repeated for ever. None of these should beat him often: if one does, it is a hole in his game. */
-export type OneTrick = 'vaarOnly' | 'heavyOnly' | 'turtle' | 'dodger' | 'roller';
-export const ONE_TRICKS: OneTrick[] = ['vaarOnly', 'heavyOnly', 'turtle', 'dodger', 'roller'];
+export type OneTrick = 'vaarOnly' | 'heavyOnly' | 'turtle' | 'holder' | 'dodger' | 'roller';
+export const ONE_TRICKS: OneTrick[] = ['vaarOnly', 'heavyOnly', 'turtle', 'holder', 'dodger', 'roller'];
 export interface Player { think(s: DuelState): InputFrame }
 
 interface Skill {
-  delay: number;            // reaction time, ticks
-  jitter: number;           // and up to this much more
+  delay: number;            // the soonest he can act on what he sees, ticks
+  spread: number;           // and up to this much later, mostly near the middle: his mean reaction is delay + spread / 2
   opener: number;           // spread of the release after the flinch: smaller is better
-  guardHeavy: number; guardLight: number; perfect: number; dodge: number;
+  guardHeavy: number; guardLight: number;   // how often he gets the Rok button in answer to one of these at all
+  exact: number;            // how often he waits for a slow blow to arrive instead of pressing as soon as he sees it
+  error: number;            // ... and how far out, in ticks, his idea of when that is can be
+  early: number;            // presses before anything has begun, because he sees the rival come
+  dodge: number;            // knows that a full charge has to be dodged, and does it. Otherwise he keeps his guard up.
   reads: number;            // has learnt that he plants his feet in reach before a string, and guards or steps out
   punish: number;           // sees the rest after a string and uses it
   idle: [number, number];   // time between his own ideas
@@ -28,9 +32,9 @@ interface Skill {
 }
 
 export const SKILLS: Record<'novice' | 'learner' | 'skilled', Skill> = {
-  novice: { delay: 24, jitter: 8, opener: 30, guardHeavy: .4, guardLight: .2, perfect: 0, dodge: .1, reads: 0, punish: .25, idle: [25, 80], blind: .75, heavy: .3, chain: .5, beat: 0, escape: .35, retreat: .1 },
-  learner: { delay: 20, jitter: 4, opener: 14, guardHeavy: .8, guardLight: .45, perfect: .05, dodge: .4, reads: .08, punish: .6, idle: [35, 90], blind: .25, heavy: .25, chain: .7, beat: .1, escape: .7, retreat: .5 },
-  skilled: { delay: 16, jitter: 3, opener: 6, guardHeavy: .92, guardLight: .75, perfect: .33, dodge: .7, reads: .35, punish: .85, idle: [35, 80], blind: .12, heavy: .25, chain: .85, beat: .5, escape: .95, retreat: .7 },
+  novice: { delay: 18, spread: 16, opener: 30, guardHeavy: .55, guardLight: .4, exact: .05, error: 14, early: .1, dodge: .15, reads: 0, punish: .3, idle: [25, 80], blind: .7, heavy: .3, chain: .5, beat: 0, escape: .35, retreat: .1 },
+  learner: { delay: 15, spread: 11, opener: 14, guardHeavy: .82, guardLight: .7, exact: .2, error: 9, early: .1, dodge: .5, reads: .08, punish: .6, idle: [35, 90], blind: .25, heavy: .25, chain: .7, beat: .1, escape: .7, retreat: .5 },
+  skilled: { delay: 13, spread: 7, opener: 6, guardHeavy: .94, guardLight: .88, exact: .55, error: 6, early: .06, dodge: .85, reads: .25, punish: .85, idle: [35, 80], blind: .12, heavy: .25, chain: .85, beat: .5, escape: .95, retreat: .7 },
 };
 
 const FREE = new Set(['idle', 'walk', 'guard', 'guardHit', 'parry']);
@@ -66,6 +70,8 @@ class Person implements Player {
   }
   private chance(p: number) { return this.r() < p; }
   private between(a: number, b: number) { return Math.round(a + (b - a) * this.r()); }
+  /** Humans cluster round a mean: two dice, not one. */
+  private late() { return Math.round((this.r() + this.r()) / 2 * this.k.spread); }
   private get gap() { return this.eyes.gap(this.me.x); }
   private toward(k: 1 | -1 = 1): Intent { return { held: 0, move: (this.me.facing * k) as Intent['move'] }; }
 
@@ -94,8 +100,8 @@ class Person implements Player {
     if (broken && !this.sawBroken && !hurt) this.script = this.finish();
     this.sawBroken = broken;
     if (broken) return;
-    if (eyes.fresh) this.react = { kind: g.action === 'heavyCharge' || g.action === 'heavy' ? 'heavy' : g.action === 'roar' ? 'roar' : 'light', at: this.now + this.between(0, k.jitter) };
-    if (eyes.turned) this.react = { kind: 'unblockable', at: this.now + this.between(0, 2) };
+    if (eyes.fresh) this.react = { kind: g.action === 'heavyCharge' || g.action === 'heavy' ? 'heavy' : g.action === 'roar' ? 'roar' : 'light', at: this.now + this.late() };
+    if (eyes.turned) this.react = { kind: 'unblockable', at: this.now + this.late() };
     if (this.react && this.now >= this.react.at) {
       const kind = this.react.kind; this.react = null;
       if (free && this.gap < 3.2) this.answer(kind);
@@ -108,9 +114,15 @@ class Person implements Player {
 
   private answer(kind: string) {
     const k = this.k;
-    if (kind === 'unblockable') { if (this.chance(k.dodge)) this.script = this.dodge(); return; }
-    if (kind === 'heavy' && this.chance(k.guardHeavy)) this.script = this.rok(this.between(24, 34), this.chance(k.perfect));
-    if (kind === 'light' && this.gap < 2.4 && this.chance(k.guardLight)) this.script = this.rok(this.between(14, 24), false);
+    // A full charge or a roar goes through a guard. Not everybody remembers in time, and then the guard stays up.
+    if (kind === 'unblockable' || kind === 'roar') { if (this.chance(kind === 'roar' ? k.dodge * .6 : k.dodge)) this.script = this.dodge(); else if (this.me.action !== 'guard' && this.chance(k.guardLight)) this.script = this.rok(24); return; }
+    if (this.me.action === 'guard') return;
+    if (kind === 'heavy' && this.chance(k.guardHeavy)) {
+      // The blow lands about 41 ticks after the wind-up began; he has already spent his reaction time.
+      const left = 36 - this.eyes.seen.actionTick - k.delay + Math.round((this.r() + this.r() - 1) * k.error);
+      this.script = this.rok(this.between(24, 34), this.chance(k.exact) ? Math.max(0, left) : 0);
+    }
+    if (kind === 'light' && this.gap < 2.6 && this.chance(k.guardLight)) this.script = this.rok(this.between(14, 24));
   }
 
   private *play(): Script {
@@ -121,10 +133,10 @@ class Person implements Player {
       const gap = this.gap;
       yield keep ? (gap < 3.2 ? this.toward(-1) : REST) : gap > 2.7 ? this.toward() : gap < 1.9 && !this.chance(k.blind) ? this.toward(-1) : REST;
       const walking = this.eyes.closing(me.x);
-      if (walked && !walking && gap < 2.3 && this.eyes.seen.action === 'idle' && this.chance(k.reads)) { if (this.chance(k.dodge * .4)) yield* this.dodge(); else yield* this.rok(this.between(22, 34), false); return; }
+      if (walked && !walking && gap < 2.3 && this.eyes.seen.action === 'idle' && this.chance(k.reads)) { if (this.chance(k.dodge * .4)) yield* this.dodge(); else yield* this.rok(this.between(22, 34)); return; }
       walked = walking;
-      // A better player meets him as he walks in: he raises a guard when the rival steps into reach.
-      if (!keep && this.eyes.closing(me.x) && gap < 2 && this.chance(k.guardLight * .12)) { yield* this.rok(this.between(20, 40), false); return; }
+      // Presses on the strength of the walk alone. Early, and so a plain block at best.
+      if (!keep && this.eyes.closing(me.x) && gap < 2.2 && this.chance(k.early * .4)) { yield* this.rok(this.between(20, 50)); return; }
     }
     if (keep || !this.chance(k.blind + .25)) return;
     yield* this.attack(false);
@@ -144,7 +156,7 @@ class Person implements Player {
       if (this.me.action !== VAARS[i] || !this.chance(k.chain)) break;
     }
     while (!FREE.has(this.me.action)) yield REST;
-    if (this.chance(k.guardLight)) yield* this.rok(20, false); else if (this.chance(k.dodge * .5)) yield* this.dodge();
+    if (this.chance(k.guardLight)) yield* this.rok(20); else if (this.chance(k.dodge * .5)) yield* this.dodge();
   }
 
   private *heavy(full: boolean): Script {
@@ -156,26 +168,19 @@ class Person implements Player {
   private *tap(b: number): Script { yield { held: b, move: 0 }; yield { held: b, move: 0 }; yield REST; }
   private *dodge(): Script { yield* this.tap(Btn.Dodge); while (this.me.action === 'dodge') yield REST; }
 
-  private *rok(ticks: number, exact: boolean): Script {
+  private *rok(ticks: number, wait = 0): Script {
     const k = this.k;
-    if (exact) {
-      // Waits for the swing itself, then presses. He is guessing the last moment from a picture that is late.
-      for (let n = 0; n < 40; n++) {
-        const g = this.eyes.seen;
-        if (g.action === 'heavyCharge' && g.actionTick < 8) { yield REST; continue; }
-        break;
-      }
-      for (let n = this.between(0, 3); n > 0; n--) yield REST;
-    }
+    for (; wait > 0; wait--) yield REST;
     let until = this.now + ticks; const last = this.now + 130;
     while (this.now < until && this.now < last) {
       yield { held: Btn.Guard, move: 0 };
       if (this.me.action === 'parry') { for (let n = 0; n < 5; n++) yield REST; yield* this.attack(true); return; }
       if (this.me.action === 'guardHit') {
         until = Math.max(until, this.now + this.between(8, 16));
-        // The second Vaar of his pair comes on a rhythm, so a good player presses again for it.
-        if (this.me.actionTick === 1 && this.eyes.seen.action !== 'heavy' && this.chance(k.perfect)) {
-          for (let n = 0; n < 20 && !(this.me.action !== 'guardHit' && this.me.actionTick >= 1); n++) yield REST;
+        // The next Vaar comes on a rhythm, about 28 ticks after this one, so a good player lets go and presses again.
+        if (this.me.actionTick === 1 && this.eyes.seen.action !== 'heavy' && this.chance(k.exact * .6)) {
+          for (let n = 23 + Math.round((this.r() + this.r() - 1) * k.error); n > 0; n--) yield REST;
+          until = this.now + 16;
         }
       }
       else if (swinging(this.eyes.seen) && this.eyes.seen.stage === 'startup') until = Math.max(until, this.now + 6);
@@ -186,7 +191,7 @@ class Person implements Player {
   private *wake(): Script {
     const cover = this.chance(this.k.guardLight + .15);
     while (HURT.has(this.me.action)) yield cover ? { held: Btn.Guard, move: 0 } : REST;
-    if (cover) yield* this.rok(this.between(12, 26), false);
+    if (cover) yield* this.rok(this.between(12, 26));
     else if (this.chance(this.k.dodge)) yield* this.dodge();
   }
   private *escape(): Script {
@@ -195,7 +200,7 @@ class Person implements Player {
     while (this.me.action === 'broken') { if (roar) yield* this.tap(Btn.Roar); yield REST; }
   }
   private *finish(): Script {
-    for (let n = this.between(0, this.k.jitter * 2); n > 0; n--) yield REST;
+    for (let n = this.between(0, this.k.spread); n > 0; n--) yield REST;
     while (this.eyes.seen.action === 'broken') {
       if (this.gap > 2.3) { yield this.toward(); continue; }
       yield* this.tap(Btn.Heavy);
@@ -226,7 +231,7 @@ class Presser implements Player {
 /** The same plan in human hands: everything seen 12 to 18 ticks late, uneven taps, and only roughly the right distance. */
 class Crowder implements Player {
   private hands = new Hands(); private eyes = new Eyes(); private r: () => number;
-  private delay: number; private release: number; private near = 1.4; private next = 0; private down = 0; private now = 0; private seenSwing = 0; private guards = false;
+  private delay: number; private release: number; private near = 1.4; private next = 0; private down = 0; private now = 0; private seenSwing = 0; private guards = false; private wait = 0; private dodges = false;
   constructor(seed: number) { this.r = rng(seed); this.delay = 12 + Math.floor(this.r() * 7); this.release = this.delay - 6 + Math.floor(this.r() * 12); }
   think(s: DuelState) {
     const me = s.fighters[0], go = (held: number, walk: -1 | 0 | 1 = 0) => this.hands.frame({ held, move: (walk * me.facing) as Intent['move'] });
@@ -236,10 +241,11 @@ class Crowder implements Player {
     this.now++;
     this.eyes.look(s.fighters[1], this.delay);
     const g = this.eyes.seen, d = this.eyes.gap(me.x);
-    if (this.eyes.swings !== this.seenSwing) { this.seenSwing = this.eyes.swings; this.guards = this.r() < .85; }
+    if (this.eyes.swings !== this.seenSwing) { this.seenSwing = this.eyes.swings; this.guards = this.r() < .8; this.wait = Math.floor((this.r() + this.r()) * 4); this.dodges = this.r() < .4; }
+    if ((g.tell === 'unblockable' || g.tell === 'roar') && this.dodges && d < 3.4) return go(this.now % 24 < 2 ? Btn.Dodge : 0);
     if (g.action === 'broken') return go(d < 2 && this.now % 14 < 4 ? Btn.Heavy : 0, d > 1.5 ? 1 : 0);
     if (me.action === 'broken') return go(this.now % 10 < 2 ? Btn.Roar : 0);
-    if ((g.stage === 'startup' || g.stage === 'active') && d < 2.6 && this.guards) return go(Btn.Guard);
+    if ((g.stage === 'startup' || g.stage === 'active') && d < 2.6 && this.guards) return go(this.wait-- > 0 ? 0 : Btn.Guard);
     if (d > this.near) return go(0, 1);
     if (this.now >= this.next) {
       // Lets go of the rhythm now and then, and drifts nearer or farther than he meant to.
@@ -254,6 +260,7 @@ const LOOPS: Record<OneTrick, [number, number, 0 | 1 | -1][]> = {
   vaarOnly: [[Btn.Light, 2, 1], [0, 5, 1]],
   heavyOnly: [[Btn.Heavy, 3, 1], [0, 6, 1]],
   turtle: [[Btn.Guard, 90, 0], [0, 4, 0], [Btn.Light, 2, 0], [0, 12, 0]],
+  holder: [[Btn.Guard, 9999, 0]],
   dodger: [[Btn.Dodge, 2, 0], [0, 22, 0], [0, 30, 1], [Btn.Light, 2, 1], [0, 24, 0]],
   roller: [[Btn.Dodge, 2, 1], [0, 20, 1], [Btn.Light, 2, 0], [0, 16, 0], [Btn.Light, 2, 0], [0, 24, 0]],
 };

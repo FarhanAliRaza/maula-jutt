@@ -108,13 +108,16 @@ describe('whole duels', () => {
   it('reward skill in order', () => {
     const [masher, novice, learner, skilled] = (['masher', 'novice', 'learner', 'skilled'] as PlayerName[]).map(n => table(n, 150));
     expect(masher!.win).toBeLessThan(.15);
-    expect(novice!.win).toBeGreaterThan(masher!.win); expect(novice!.win).toBeLessThan(.42);
-    expect(learner!.win).toBeGreaterThan(novice!.win); expect(learner!.win).toBeGreaterThan(.45);
-    expect(skilled!.win).toBeGreaterThan(learner!.win); expect(skilled!.win).toBeGreaterThan(.78);
+    expect(novice!.win).toBeGreaterThan(masher!.win); expect(novice!.win).toBeGreaterThan(.13); expect(novice!.win).toBeLessThan(.38);
+    expect(learner!.win).toBeGreaterThan(.47); expect(learner!.win).toBeLessThan(.72);
+    expect(skilled!.win).toBeGreaterThan(learner!.win); expect(skilled!.win).toBeGreaterThan(.85);
     // Standing in his face and tapping Vaar is a plan, not a way round him.
     const presser = table('presser', 150), crowder = table('crowder', 150);
-    expect(presser.win).toBeLessThan(.9); expect(presser.wonIn).toBeGreaterThan(1500);
+    expect(presser.win).toBeLessThan(.85); expect(presser.median).toBeGreaterThan(1500);
     expect(crowder.win).toBeGreaterThan(.4); expect(crowder.win).toBeLessThan(.72);
-    expect(learner!.median).toBeGreaterThan(2400); expect(learner!.median).toBeLessThan(4800);
+    expect(learner!.median).toBeGreaterThan(2400); expect(learner!.median).toBeLessThan(4500);
+    for (const row of [masher!, novice!, learner!, skilled!, presser, crowder]) expect(row.max, row.player).toBeLessThan(7500);
   }, 30000);
+
+  it('break a man who only holds his Rok', () => { expect(table('holder', 60).win).toBe(0); }, 30000);
 });
