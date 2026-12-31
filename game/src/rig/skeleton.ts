@@ -1,6 +1,6 @@
 import type { DrawFigure, RigJoints, Vec2 } from '../core/contracts';
 import { DEG, clamp, smooth } from '../core/math';
-import { AIR, ARMED, EDGE, FBX, FBY, FFX, FFY, GAP, GRIP, HBX, HBY, HEAD, HFX, HFY, HIP, HOLD, LEAN, PLANT, ROT, W, row, toRow, type RigPose } from './pose';
+import { AIR, ARMED, EDGE, FBX, FBY, FFX, FFY, GAP, GRIP, HBX, HBY, HEAD, HFX, HFY, HIP, HOLD, LEAN, PLANT, ROT, W, row, toRow, type RigPose, type Row } from './pose';
 
 /* The skeleton: a pose and a place in, joints out. One object is filled again and again, so drawing a fighter does
    not litter. Everything here is in the figure's own upright frame; `rot` is applied by whoever draws. */
@@ -31,8 +31,10 @@ export function ik(S: Vec2, tx: number, ty: number, a: number, b: number, bend: 
 }
 
 const R = row();
-export function solveSkel(o: DrawFigure, J: Skel): Skel {
-  const P = toRow(o.pose as RigPose, R), f = o.facing, s = o.scale * o.look.height / 1.75, gr = o.ground, air = P[AIR] * s;
+export const solveSkel = (o: DrawFigure, J: Skel): Skel => solveRow(o, toRow(o.pose as RigPose, R), J);
+/** The same from a working row; o.pose is not read. */
+export function solveRow(o: DrawFigure, P: Row, J: Skel): Skel {
+  const f = o.facing, s = o.scale * o.look.height / 1.75, gr = o.ground, air = P[AIR] * s;
   J.f = f; J.s = s; J.b = o.look.bulk; J.ground = gr; J.x = o.x;
   J.hip[0] = o.x; J.hip[1] = gr - P[HIP] * s - air;
   const la = P[LEAN] * DEG, ha = (P[LEAN] + P[HEAD]) * DEG;

@@ -1,7 +1,9 @@
-import type { ActionId, DrummerState, FighterState } from '../core/contracts';
+import { ARENAS } from '../core/arenas';
+import type { ActionId, DrawFigure, DrummerState, FighterId, FighterState } from '../core/contracts';
 import { TAU, clamp, easeInOut, easeOut, easeOutBack, smooth } from '../core/math';
 import { tuning } from '../core/tuning';
 import { ROWS, type KeyName } from './keys';
+import { makeSkel, solveRow } from './skeleton';
 import { AIR, FBX, FBY, FFX, FFY, HBX, HBY, HEAD, HFX, HFY, HIP, HOLD, LEAN, W, mixRow, nearestTurn, row, toPose, unit, type RigPose, type Row } from './pose';
 
 export const TIMING = tuning('rig.timing', { swingTicks: 2.2, settle: 1 });
@@ -25,7 +27,7 @@ const ATTACKS: Partial<Record<ActionId, Attack>> = {
     active: [[0, 'contact2'], [.34, 'contact2'], [1, 'follow2', out]], recovery: [[0, 'follow2'], [.32, 'follow2'], [1, 'ready']] },
   light3: { n: 12, wind: [[0, 'follow2'], [.6, 'coil3', out], [1, 'coil3']], cut: [[0, 'coil3'], [.5, 'mid3', rush], [1, 'contact3', linear]],
     active: [[0, 'contact3'], [.26, 'contact3'], [.8, 'follow3', snap], [1, 'follow3']], recovery: [[0, 'follow3'], [.45, 'follow3'], [1, 'ready']] },
-  heavy: { n: 22, wind: [[0, 'ready'], [.16, 'gather', out], [.66, 'coilH', both], [1, 'coilFull', out]], cut: [[0, 'coilFull'], [.5, 'midH', rush], [1, 'contactH', linear]],
+  heavy: { n: 28, wind: [[0, 'ready'], [.16, 'gather', out], [.66, 'coilH', both], [1, 'coilFull', out]], cut: [[0, 'coilFull'], [.5, 'midH', rush], [1, 'contactH', linear]],
     active: [[0, 'contactH'], [.26, 'contactH'], [.8, 'followH', snap], [1, 'followH']], recovery: [[0, 'followH'], [.42, 'followH'], [1, 'ready']] },
   finisher: { n: 40, swing: 1.4, wind: [[0, 'ready'], [.34, 'finLow', both], [.44, 'finLow'], [.74, 'finHigh', both], [1, 'finHigh']], cut: [[0, 'finHigh'], [.5, 'finMid', rush], [1, 'finContact', linear]],
     active: [[0, 'finContact'], [.17, 'finContact'], [1, 'finFollow', out]], recovery: [[0, 'finFollow'], [.6, 'finFollow'], [1, 'stand']] },
@@ -53,7 +55,7 @@ const FADE: Record<ActionId, number> = {
 
 /* What poseFor remembers about a fighter: the pose it last gave, and the one it had when the action changed. Keyed by
    the state object, which the sim keeps for the whole duel. Without a memory every track still starts from its first key. */
-interface Memory { action: ActionId; tick: number; time: number; last: Row; from: Row; fading: boolean; low: boolean; start: number; turn: number; dodge: number }
+interface Memory { action: ActionId; tick: number; time: number; last: Row; from: Row; fading: boolean; low: boolean; start: number; turn: number; dodge: number; stop: number; stopTick: number }
 const memory = new WeakMap<FighterState, Memory>();
 const P = row(), Q = row();
 
@@ -81,12 +83,55 @@ function attack(id: ActionId, f: FighterState, time: number, o: Row): void {
   if (st === 'active') play(A.active, t, f, time, o);
   else if (st === 'recovery') play(A.recovery, Math.pow(t, TIMING.settle), f, time, o);
   else {
-    const n = t > 0 && f.stage === 'startup' ? clamp((f.actionTick + 1) / t, A.n * .3, A.n * 3) : A.n, cut = clamp(TIMING.swingTicks * (A.swing ?? 1) / n, .03, .45), at = 1 - cut;
+    const n = t > 0 && f.stage === 'startup' ? clamp((f.actionTick + 1) / t, A.n * .3, A.n * 6) : A.n, cut = clamp(TIMING.swingTicks * (A.swing ?? 1) / n, .03, .45), at = 1 - cut;
     if (f.stage === 'startup') t = Math.max(0, t - 1 / n);                                  // back to the start of the tick, so the blade arrives with the first active one
     if (t <= at) play(A.wind, t / at, f, time, o); else play(A.cut, (t - at) / cut, f, time, o);
+    /* a long tell is not a frozen one: he goes on winding, a little deeper all the way to the cut */
+    const deep = t <= at && id !== 'roar' ? smooth(.45, 1, t / at) * unit((n - A.n) / 18) : 0;
+    if (deep) { o[LEAN] -= 4 * deep; o[HIP] -= .025 * deep; o[HFX] -= .04 * deep; o[W] += (id === 'light2' ? -7 : 9) * deep; }
     if (id === 'heavy' && f.charge > 0 && t <= at) o.set(ROWS.coilFull);             // released from a held charge: he is already wound
     if (id === 'finisher' && t > .7 && t <= at) o[HFY] += Math.sin(time * 60) * .006; // the strain at the top
   }
+}
+
+/* ---- a cut that a raised guard stops */
+interface Stop3 { far: Row; near: Row; kick: Row; ticks: number }
+const BLOCKED: Partial<Record<ActionId, Stop3>> = {
+  light1: { far: ROWS.stop1Far, near: ROWS.stop1Near, kick: ROWS.kick1, ticks: 5 }, light2: { far: ROWS.stop2Far, near: ROWS.stop2Near, kick: ROWS.kick2, ticks: 5 },
+  light3: { far: ROWS.stop3Far, near: ROWS.stop3Near, kick: ROWS.kick3, ticks: 5 }, heavy: { far: ROWS.stopHFar, near: ROWS.stopHNear, kick: ROWS.kickH, ticks: 7 },
+};
+/* poseFor is given one man at a time, but where a blade stops depends on how far off the other one is. Each call
+   leaves its fighter's place here for the other to read. */
+const SEEN = [{ x: 0, time: -9 }, { x: 0, time: -9 }], USUAL_GAP = 1.45;
+const size = (id: FighterId) => ARENAS.field_dusk.looks[id].height / 1.75;
+const PA = makeSkel(), PD = makeSkel(), probe = { x: 0, ground: 0, scale: 1, facing: 1, weapon: 'gandasa', look: ARENAS.field_dusk.looks[0], mode: 'ink' } as DrawFigure;
+const S = row();
+
+/** 0 near .. 1 far: the stop at which the belly of the blade touches the shaft the other man is holding up. */
+function stopFor(f: FighterState, B: Stop3, time: number): number {
+  const foe = SEEN[1 - f.id], gap = Math.abs(time - foe.time) < .25 ? clamp(Math.abs(foe.x - f.x), .6, 2.4) : USUAL_GAP;
+  probe.look = ARENAS.field_dusk.looks[1 - f.id]; probe.x = gap; probe.facing = -1; solveRow(probe, ROWS.jolt, PD);
+  probe.look = ARENAS.field_dusk.looks[f.id]; probe.x = 0; probe.facing = 1;
+  const slope = (PD.tip[0] - PD.butt[0]) / (PD.tip[1] - PD.butt[1]), bite = .05 * size(f.id);
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 9; i++) {
+    const u = (lo + hi) / 2; solveRow(probe, mixRow(B.near, B.far, u, S), PA);
+    let x = PA.tip[0] - PA.dir[0] * bite, y = PA.tip[1] - PA.dir[1] * bite;
+    if (y < PD.tip[1]) { x += (PD.tip[1] - y) * PA.dir[0] / PA.dir[1]; y = PD.tip[1]; }      // too close for the blade: his shaft lands on the top of the guard
+    if (x < PD.butt[0] + slope * (clamp(y, PD.tip[1], PD.butt[1]) - PD.butt[1])) lo = u; else hi = u;
+  }
+  return (lo + hi) / 2;
+}
+
+function blocked(f: FighterState, m: Memory, time: number, o: Row): void {
+  const B = BLOCKED[f.action]!;
+  if (m.stop < 0) { m.stop = stopFor(f, B, time); m.stopTick = f.stage === 'active' ? f.actionTick : f.actionTick - B.ticks; }
+  const k = f.actionTick - m.stopTick;
+  mixRow(B.near, B.far, m.stop, S);
+  /* the first tick is iron on iron, and hit stop holds it. Then the shaft jumps back past where it will rest */
+  mixRow(S, B.kick, k <= 0 ? 0 : easeOutBack(unit(k / B.ticks), 1.9), o);
+  if (k > 0 && k < 12) { const q = Math.sin(k * 2.6) * Math.exp(-k * .3); o[HFY] += q * .03; o[W] += q * 5; }       // the sting in the hands
+  if (f.stage === 'recovery') { const r = smooth(.3, 1, f.stageT); if (r > 0) { stance(f, time, Q); Q[W] = nearestTurn(Q[W], o[W]); mixRow(o, Q, r, o); if (f.action === 'light2') o[HFX] -= .5 * Math.sin(Math.PI * r); } }      // the low blade is drawn in as it comes up, not poked through the guard
 }
 
 /** Feet that do not slide: half a cycle on the ground travelling back at walking speed, half a cycle lifted forward. */
@@ -104,20 +149,22 @@ function gait(f: FighterState, k: number, o: Row): void {
 export function poseFor(f: FighterState, time: number): RigPose {
   const o = P, t = unit(f.stageT), n = f.actionTick;
   let m = memory.get(f);
-  if (!m) memory.set(f, m = { action: f.action, tick: n, time, last: row(), from: row(), fading: false, low: false, start: n, turn: 0, dodge: 0 });
+  if (!m) memory.set(f, m = { action: f.action, tick: n, time, last: row(), from: row(), fading: false, low: false, start: n, turn: 0, dodge: 0, stop: -1, stopTick: 0 });
   else if (m.action !== f.action || n < m.tick) {
     /* only a change seen as it happens is worth easing from; after a reset or a rewind start clean */
-    m.fading = time >= m.time && time - m.time < .25; if (m.fading) m.from.set(m.last); m.low = m.fading && m.from[HIP] < .4; m.start = n; m.turn = NaN; m.dodge = 0;
+    m.fading = time >= m.time && time - m.time < .25; if (m.fading) m.from.set(m.last); m.low = m.fading && m.from[HIP] < .4; m.start = n; m.turn = NaN; m.dodge = 0; m.stop = -1;
   }
+
+  const at = SEEN[f.id]; at.x = f.x; at.time = time;
 
   switch (f.action) {
     case 'idle': stance(f, time, o); break;
     case 'walk': stance(f, time, o); gait(f, unit(Math.abs(f.vx) / GAIT.fullSpeed) * unit((n + 1) / 6), o); break;
-    case 'light1': case 'light2': case 'light3': case 'heavy': case 'finisher': case 'roar': attack(f.action, f, time, o); break;
+    case 'light1': case 'light2': case 'light3': case 'heavy': case 'finisher': case 'roar': if (f.rebound && BLOCKED[f.action]) blocked(f, m, time, o); else attack(f.action, f, time, o); break;
     case 'heavyCharge': {
       /* the same road the tapped heavy takes, so letting go early does not show a seam */
       const c = unit(f.charge), up = unit(n / 13);
-      play(ATTACKS.heavy!.wind, Math.min(.66, n / 19.8), f, time, o); mixRow(o, ROWS.coilFull, smooth(.25, 1, c), o);
+      play(ATTACKS.heavy!.wind, Math.min(.66, n / 25.8), f, time, o); mixRow(o, ROWS.coilFull, smooth(.25, 1, c), o);
       const q = Math.sin(time * 70) * (.2 + c) * up; o[HFY] += q * .006; o[LEAN] += q * .5; o[W] += Math.sin(time * 53) * 1.6 * c;   // muscles shaking under the load
       break;
     }

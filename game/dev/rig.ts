@@ -5,6 +5,7 @@
      ?drum                            the drummer through a beat in each state
      ?modes                           paint, ink, ghost, mirrored, turned, zoomed
      ?faces                           the three men in all three arenas, at the size the game shows them, and close
+     ?block [&ink] [&from=1] [&gap=1.5]   each cut stopped by a raised guard, both men in the frame
      ?bench                           time to draw three figures at 1920 x 1080
    and with nothing: a duel's worth of actions playing on a loop. */
 import { arenaDef } from '../src/core/arenas';
@@ -17,9 +18,10 @@ const canvas = document.getElementById('c') as HTMLCanvasElement, g = canvas.get
 const back = await loadArt(A.back);
 const size = (w: number, h: number, k: number) => { canvas.width = w * k; canvas.height = h * k; g.setTransform(k, 0, 0, k, 0, 0); };
 
-const state = (id: FighterId, action: ActionId): FighterState => ({ id, x: 0, y: 0, vx: 0, facing: id ? -1 : 1, weapon: 'gandasa', action, actionTick: 0, stage: 'none', stageT: 0, moveId: null, combo: 0, charge: 0, dum: 100, dumMax: 100, josh: 0, invulnerable: false, guarding: false, perfectWindow: false, hitTick: -1, tell: null });
+const state = (id: FighterId, action: ActionId): FighterState => ({ id, x: 0, y: 0, vx: 0, facing: id ? -1 : 1, weapon: 'gandasa', action, actionTick: 0, stage: 'none', stageT: 0, moveId: null, combo: 0, charge: 0, dum: 100, dumMax: 100, josh: 0, invulnerable: false, guarding: false, perfectWindow: false, hitTick: -1, tell: null, rebound: false });
 /* start-up, active, recovery, or the length of the whole */
-const TICKS: Record<ActionId, number[]> = { idle: [60], walk: [60], light1: [9, 3, 14], light2: [8, 3, 15], light3: [12, 4, 22], heavyCharge: [60], heavy: [22, 4, 26], guard: [20], guardHit: [12], parry: [24], parried: [34], dodge: [22], roar: [8, 6, 20], hit: [20], stagger: [40], broken: [150], finisher: [34, 6, 40], executed: [34, 6, 40], down: [44], victory: [70], opener_walk: [80], opener_breath: [80], opener_roar: [40], opener_flinch: [40], opener_clash: [30] };
+const TICKS: Record<ActionId, number[]> = { idle: [60], walk: [60], light1: [9, 3, 14], light2: [8, 3, 15], light3: [12, 4, 22], heavyCharge: [60], heavy: [28, 4, 26], guard: [20], guardHit: [12], parry: [24], parried: [34], dodge: [22], roar: [8, 6, 20], hit: [20], stagger: [40], broken: [150], finisher: [34, 6, 40], executed: [34, 6, 40], down: [44], victory: [70], opener_walk: [80], opener_breath: [80], opener_roar: [40], opener_flinch: [40], opener_clash: [30] };
+if (Q.has('slow')) { TICKS.light1[0] = 29; TICKS.light2[0] = 26; TICKS.light3[0] = 29; TICKS.heavy[0] = 41; }      // the rival's longest tells
 const ACTIONS = Object.keys(TICKS) as ActionId[];
 function advance(f: FighterState, action: ActionId, n: number): void {
   if (action !== f.action && n === 0) f.hitTick += 1;
@@ -63,6 +65,25 @@ function film(): void {
   size(cw * per, shots.length * 190, Number(Q.get('k') || 1.5));
   shots.forEach((row, r) => { if (ink) { g.fillStyle = '#f0e6d2'; g.fillRect(0, r * 190, 9999, 190); } else strip(r * 190, cw * per);
     row.forEach((s, i) => { const x = i * cw + cw * .45, y = r * 190 + 172; rig.draw(g, { ...s.f, x, ground: y, light: [430 + (i * cw > 640 ? 640 : 0), y - 119] }); label(s.a + ' ' + s.n + ' ' + s.s, x, y + 14, ink ? '#a3140f' : undefined); }); });
+}
+
+function block(): void {
+  const from = Number(Q.get('from') || 0) as 0 | 1, ink = Q.has('ink'), cuts: [ActionId, number, number][] = [['light1', .22, 10], ['light2', .25, 10], ['light3', .9, 14], ['heavy', 1, 18]], show = [-3, -2, -1, 0, 1, 2, 4, 7, 11, 17], cw = 240;
+  size(cw * show.length, cuts.length * 190, Number(Q.get('k') || 1));
+  cuts.forEach(([a, push, stun], r) => {
+    if (ink) { g.fillStyle = '#f0e6d2'; g.fillRect(0, r * 190, 9999, 190); } else strip(r * 190, cw * show.length);
+    const f = state(from, a), d = state(from ? 0 : 1, 'guard'), dir = from ? -1 : 1, [su, ac, re] = TICKS[a], gap = Number(Q.get('gap') || 1.5); let slide = push * .6, i = 0;
+    for (let n = 0; n < su + ac + re; n++) {
+      const k = n - su, time = 1 + n / 60; if (k > 0) { d.x += slide * .28 * dir; slide *= .72; } else { d.x = gap * dir; f.x = 0; }
+      advance(f, a, n); f.rebound = k >= 0; f.vx = 0;
+      if (k < 0) { d.actionTick = 20 + n; d.stageT = 0; } else { d.action = k < stun ? 'guardHit' : 'guard'; d.actionTick = k < stun ? k : k - stun; d.stageT = Math.min(1, (k + 1) / stun); }
+      const pf = rig.poseFor(f, time), pd = rig.poseFor(d, time);
+      if (!show.includes(k)) continue;
+      const mid = i * cw + cw / 2 - gap * dir * A.pxPerM / 2, y = r * 190 + 172, o = { mode: ink ? 'ink' as const : 'paint' as const, time, light: [430 + Math.floor(i * cw / 640) * 640, y - 119] as [number, number] };
+      rig.draw(g, fig(mid + d.x * A.pxPerM, y, pd, d.id, { ...o, ink: '#8a1a10', facing: d.facing })); rig.draw(g, fig(mid + f.x * A.pxPerM, y, pf, f.id, { ...o, ink: '#000', facing: f.facing }));
+      label(a + ' contact' + (k < 0 ? k : '+' + k), i * cw + cw / 2, y + 14, ink ? '#a3140f' : undefined); i++;
+    }
+  });
 }
 
 const scene = (time: number) => { g.drawImage(back, 0, 0, 640, 360); void time; };
@@ -119,6 +140,6 @@ function bench(): void {
 }
 
 const link = (q: string, s = q) => `<a href="?${q}">${s}</a>`;
-document.getElementById('nav')!.innerHTML = [link('', 'loop'), link('sheet=paint'), link('sheet=paint&page=1'), link('sheet=paint&page=2'), link('sheet=paint&page=3'), link('sheet=ink'), link('sheet=ink&page=1'), link('drum'), link('modes'), link('faces'), link('faces&close'), link('bench'), ...ACTIONS.map(a => link('film=' + a, a))].join(' ');
-if (Q.has('sheet')) sheet(); else if (Q.has('film')) film(); else if (Q.has('action')) frozen(); else if (Q.has('drum')) drumSheet(); else if (Q.has('modes')) modes(); else if (Q.has('faces')) await faces(); else if (Q.has('bench')) bench(); else live();
+document.getElementById('nav')!.innerHTML = [link('', 'loop'), link('sheet=paint'), link('sheet=paint&page=1'), link('sheet=paint&page=2'), link('sheet=paint&page=3'), link('sheet=ink'), link('sheet=ink&page=1'), link('drum'), link('modes'), link('block'), link('block&ink&from=1'), link('faces'), link('faces&close'), link('bench'), ...ACTIONS.map(a => link('film=' + a, a))].join(' ');
+if (Q.has('sheet')) sheet(); else if (Q.has('film')) film(); else if (Q.has('action')) frozen(); else if (Q.has('drum')) drumSheet(); else if (Q.has('modes')) modes(); else if (Q.has('block')) block(); else if (Q.has('faces')) await faces(); else if (Q.has('bench')) bench(); else live();
 (window as any).ready = true;

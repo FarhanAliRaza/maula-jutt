@@ -7,7 +7,7 @@ import { ik } from './skeleton';
 
 const rig = createRig();
 const ACTIONS: ActionId[] = ['idle', 'walk', 'light1', 'light2', 'light3', 'heavyCharge', 'heavy', 'guard', 'guardHit', 'parry', 'parried', 'dodge', 'roar', 'hit', 'stagger', 'broken', 'finisher', 'executed', 'down', 'victory', 'opener_walk', 'opener_breath', 'opener_roar', 'opener_flinch', 'opener_clash'];
-const man = (action: ActionId, stage: Stage = 'none', stageT = 0, actionTick = 0): FighterState => ({ id: 0, x: .3, y: 0, vx: 0, facing: 1, weapon: 'gandasa', action, actionTick, stage, stageT, moveId: null, combo: 0, charge: 0, dum: 100, dumMax: 100, josh: 0, invulnerable: false, guarding: false, perfectWindow: false, hitTick: -1, tell: null });
+const man = (action: ActionId, stage: Stage = 'none', stageT = 0, actionTick = 0): FighterState => ({ id: 0, x: .3, y: 0, vx: 0, facing: 1, weapon: 'gandasa', action, actionTick, stage, stageT, moveId: null, combo: 0, charge: 0, dum: 100, dumMax: 100, josh: 0, invulnerable: false, guarding: false, perfectWindow: false, hitTick: -1, tell: null, rebound: false });
 const place = (pose: Pose, o: Partial<DrawFigure> = {}): DrawFigure => ({ x: 100, ground: 300, scale: 65, facing: 1, pose, weapon: 'gandasa', look: ARENAS.field_dusk.looks[0], mode: 'paint', ...o });
 const numbers = (v: unknown): number[] => (typeof v === 'number' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(numbers) : []);
 const dist = (a: Vec2, b: Vec2) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -60,6 +60,18 @@ describe('poseFor', () => {
       const f = man(a), tips: number[] = [];
       for (let i = 0; i < n + 1; i++) { f.actionTick = i; f.stage = i < n ? 'startup' : 'active'; f.stageT = i < n ? (i + 1) / n : 1 / m; tips.push((rig.solve(place(rig.poseFor(f, i / 60))).tip![0] - 100) / 65); }
       expect(Math.min(...tips), a).toBeLessThan(-.6); expect(tips[n], a).toBeGreaterThan(1.3); expect(tips[n - 3], a).toBeLessThan(0);
+    }
+  });
+  it('a blocked blade stops at the raised shaft from any distance, both ways round, then goes back', () => {
+    for (const id of [0, 1] as const) for (const gap of [1.1, 1.45, 1.75]) for (const [a, n, m] of [['light1', 13, 3], ['light2', 29, 3], ['light3', 12, 4], ['heavy', 32, 4]] as [ActionId, number, number][]) {
+      const r = createRig(), dir = id ? -1 : 1, f = man(a), d = man('guard'); f.id = id; f.x = 0; f.facing = dir; d.id = id ? 0 : 1; d.x = gap * dir; d.facing = -dir as 1 | -1;
+      const at = (s: FighterState, t: number) => r.solve({ ...place(r.poseFor(s, t)), x: 100 + s.x * 65, facing: s.facing, look: ARENAS.field_dusk.looks[s.id] });
+      for (let i = 0; i < n; i++) { f.actionTick = i; f.stage = 'startup'; f.stageT = (i + 1) / n; at(d, i / 60); at(f, i / 60); }
+      f.actionTick = n; f.stage = 'active'; f.stageT = 1 / m; f.rebound = true; d.action = 'guardHit'; d.stageT = .1;
+      const D = at(d, n / 60), A = at(f, n / 60), [t, b] = [D.tip!, D.butt!], [T, H] = [A.tip!, A.butt!], y = Math.max(T[1], t[1]);
+      const mine = H[0] + (T[0] - H[0]) * (y - H[1]) / (T[1] - H[1] || 1e-9), his = b[0] + (t[0] - b[0]) * (Math.min(b[1], y) - b[1]) / (t[1] - b[1]);
+      const why = `${a} from ${id} at ${gap}`; expect(Math.abs(mine - his) / 65, why).toBeLessThan(.12); expect((300 - T[1]) / 65, why).toBeGreaterThan(.95);
+      f.stageT = 1; f.actionTick = n + m - 1; expect((at(f, (n + m - 1) / 60).tip![0] - A.tip![0]) * dir / 65, why).toBeLessThan(-.1);
     }
   });
   it('eases into a new action instead of jumping, except for a blow', () => {

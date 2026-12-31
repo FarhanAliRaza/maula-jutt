@@ -34,7 +34,7 @@ export const KEYS = {
   follow1: { lean: 28, head: -4, hip: .64, fF: .44, fB: -.44, hF: [.44, .34], w: 52, grip: .24, hB: 'shaft' },
   /* Vaar 2: the backhand. The blade is dragged behind the hip, turns over and rips upward */
   coil2: { lean: 34, head: -22, hip: .60, fF: .34, fB: -.40, hF: [-.22, .42], w: -66, grip: .24, hB: 'shaft', edge: -1 },
-  mid2: { lean: 16, head: -8, hip: .68, fF: .38, fB: -.40, hF: [.36, .42], w: 40, grip: .24, hB: 'shaft', edge: -1 },
+  mid2: { lean: 18, head: -8, hip: .66, fF: .36, fB: -.40, hF: [.12, .46], w: 20, grip: .24, hB: 'shaft', edge: -1 },
   contact2: { lean: -2, head: -4, hip: .76, fF: .42, fB: -.36, hF: [.56, -.08], w: 104, grip: .22, hB: [-.40, .16], edge: -1 },
   follow2: { lean: -16, head: -6, hip: .82, fF: .36, fB: -.30, hF: [.34, -.48], w: 168, grip: .22, hB: [-.48, .02], edge: -1 },
   /* Vaar 3: straight over the head and into the earth */
@@ -52,7 +52,21 @@ export const KEYS = {
 
   /* Rok: the shaft stood up between the two men, a hand near each end */
   brace: { lean: 12, head: -4, hip: .68, fF: .32, fB: -.38, hF: [.42, -.14], w: 170, grip: .66, hB: 'shaft', gap: -.52 },
-  jolt: { lean: -12, head: 14, hip: .60, fF: .22, fB: -.52, hF: [.22, -.12], w: 192, grip: .66, hB: 'shaft', gap: -.52 },
+  /* A cut stopped by that shaft. `Far` is at the end of the reach, `Near` with the men chest to chest; the real stop
+     lies between, wherever the blade meets the shaft. Then the blow comes back up the arms: `kick` */
+  stop1Far: { lean: 18, head: 0, hip: .70, fF: .44, fB: -.40, hF: [.52, .02], w: 98, grip: .22, hB: 'shaft' },
+  stop1Near: { lean: 0, head: 4, hip: .75, fF: .26, fB: -.36, hF: [.16, -.12], w: 152, grip: .22, hB: 'shaft' },
+  kick1: { lean: -14, head: -4, hip: .75, fF: .24, fB: -.42, hF: [.04, -.36], w: 192, grip: .22, hB: 'shaft' },
+  stop2Far: { lean: 8, head: -4, hip: .74, fF: .42, fB: -.38, hF: [.55, -.02], w: 94, grip: .24, hB: 'shaft', edge: -1 },
+  stop2Near: { lean: -10, head: 6, hip: .74, fF: .22, fB: -.42, hF: [-.55, .02], w: 92, grip: .24, hB: 'shaft', edge: -1 },
+  kick2: { lean: -20, head: 8, hip: .70, fF: .24, fB: -.48, hF: [-.06, .06], w: 26, grip: .24, hB: 'shaft', edge: -1 },
+  stop3Far: { lean: 24, head: -2, hip: .64, fF: .48, fB: -.48, hF: [.53, -.08], w: 104, grip: .20, hB: 'shaft' },
+  stop3Near: { lean: -2, head: 2, hip: .78, fF: .28, fB: -.36, hF: [.14, -.24], w: 150, grip: .20, hB: 'shaft' },
+  kick3: { lean: -22, head: -2, hip: .82, fF: [.26, .05], fB: -.36, hF: [-.02, -.54], w: 214, grip: .20, hB: 'shaft' },
+  stopHFar: { lean: 30, head: -4, hip: .57, fF: .60, fB: -.58, hF: [.57, -.04], w: 98, grip: .18, hB: 'shaft' },
+  stopHNear: { lean: 4, head: 2, hip: .66, fF: .36, fB: -.50, hF: [.12, -.12], w: 148, grip: .18, hB: 'shaft' },
+  kickH: { lean: -26, head: 2, hip: .64, fF: [.38, .04], fB: -.54, hF: [-.12, -.38], w: 222, grip: .18, hB: 'shaft' },
+  jolt: { lean: -8, head: 10, hip: .62, fF: .24, fB: -.52, hF: [.37, -.14], w: 186, grip: .66, hB: 'shaft', gap: -.52 },
   parryHit: { lean: 20, head: -6, hip: .66, fF: .46, fB: -.42, hF: [.54, -.24], w: 136, grip: .50, hB: [-.44, .02] },
   parryUp: { lean: -8, head: -8, hip: .82, fF: .30, fB: -.26, hF: [.38, -.44], w: 40, grip: .48, hB: [-.46, .06] },
   reel: { lean: -36, head: -14, hip: .70, fF: [.40, .16], fB: -.30, hF: [-.34, -.42], w: 250, grip: .24, hB: [.44, -.30] },
