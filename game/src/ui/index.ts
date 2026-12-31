@@ -44,7 +44,7 @@ export function createUi(): Ui {
       const style = document.createElement('style'); style.textContent = css(pieces());
       subs = document.createElement('div'); subs.className = 'subs'; subs.setAttribute('aria-live', 'polite');
       host.append(subs); root.append(style, host);
-      screens = createScreens(host, actions);
+      screens = createScreens(host, actions, { teachAgain: () => hud.teachAgain() });
     },
     update(g, f, app, project) {
       if (!host || !screens) return;

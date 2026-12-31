@@ -22,11 +22,19 @@ export const CHARGE = tuning('sim.charge', {
   noJoshCap: .6,             // without a pip the charge stops climbing here: the glow must not lie
 });
 export const ROK = tuning('sim.rok', {
-  perfectTicks: 7,           // also the shortest time a tapped guard stays up
+  perfectTicks: 9,           // the player's; also the shortest time a tapped guard stays up
   spamTicks: 26, spamWindow: 3,   // a guard that caught nothing makes the next one, if soon, less exact
   rePress: 4,                // ticks into guardHit from which a new press counts as a new Rok
   attackerDum: 22, parriedTicks: 40, parryTicks: 14, parryCancel: 3, push: .3,
   hitstop: 8, slowmo: 20, blockHitstop: 2,
+});
+/* What is different when the rival (fighter 1) does it. His wind-ups are longer than the player's so that they can be
+   read: each number multiplies `startup` in the `sim.move.<id>` group of the same name, rounded to a whole tick.
+   Keep a Vaar long enough that his cancel point plus the next start-up outlasts the player's hit stun, or his string
+   cannot be blocked after the first hit. */
+export const RIVAL = tuning('sim.rival', {
+  light1: 2.4, light2: 2.4, light3: 2.4, heavy: 1.45, heavyCharged: 1.3, roar: 2.5, finisher: 1,   // 2.4 lets a player who needs a third of a second still raise his guard in time
+  perfectTicks: 7,
 });
 export const DODGE = tuning('sim.dodge', {
   travelFrom: 0, travelTo: 16,

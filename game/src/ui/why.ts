@@ -25,6 +25,9 @@ export function why(stats: DuelStats, won: boolean, lang: Lang): string {
     if (beat >= 3 || (beat && beat * 2 >= hits)) return say('winBeat', beat, null);
     return hits > 1 ? say('winHits', hits, null) : t(lang, 'winAny');
   }
+  /* A man who barely raised his guard does not need to know which mistake was the commonest. */
+  const taken = stats.hitsLanded[1], stopped = stats.hitsBlocked[0] + stats.perfectRoks[0] + stats.perfectDodges[0];
+  if (taken >= 3 && stopped * 5 < taken) return t(lang, 'whyNoRok', { b: lang === 'en' ? (stopped ? count(lang, stopped).toLowerCase() : 'none') : count(lang, stopped), m: lang === 'en' ? count(lang, taken + stopped).toLowerCase() : count(lang, taken + stopped) });
   const during = top(stats.playerHitDuring), by = top(stats.playerHitBy);
   if (!during) return t(lang, 'whyNone') + ' ' + t(lang, by ? READ[by[0]] : 'doAny');
   const cure = CURE[during[0]] ?? (by ? READ[by[0]] : 'doAny');

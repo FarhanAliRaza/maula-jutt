@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { DuelStats } from '../core/contracts';
+import type { DuelStats, FighterState, FrameInfo, GameEvent } from '../core/contracts';
+import { Coach, LEARNT, type HintId } from './coach';
 import { sliderRange } from './lab';
 import { MenuNav, Repeater } from './menu';
 import { LANGS, STRINGS, t, tokens, type Entry } from './strings';
@@ -49,5 +50,51 @@ describe('strings', () => {
 describe('sliderRange', () => {
   it('can always show the default exactly', () => {
     for (const d of [100, 6, 1.5, .35, .33, 22, 1, 0, -2, .005, 150, 1.3]) { const r = sliderRange(d); expect(r.min).toBeLessThanOrEqual(d); expect(r.max).toBeGreaterThanOrEqual(d); expect(Math.abs(d / r.step - Math.round(d / r.step)), String(d)).toBeLessThan(1e-4); expect(r.max / r.step).toBeLessThan(5000); }
+  });
+});
+
+describe('Coach', () => {
+  const rig = (saved: string | null = null) => {
+    const store = { v: saved, load() { return this.v; }, save(s: string | null) { this.v = s; } }, coach = new Coach(store);
+    const F = (id: 0 | 1) => ({ id, action: 'idle', stage: 'none', dum: 100, dumMax: 100, josh: 0, guarding: false, tell: null }) as unknown as FighterState;
+    const me = F(0), him = F(1), state = { phase: 'fight', hitstop: 0, fighters: [me, him] } as any;
+    const run = (sec: number, ...events: GameEvent[]) => { let out = coach.update({ state, events, dt: 1 / 60, paused: false } as unknown as FrameInfo); for (let i = 1; i < sec * 60; i++) out = coach.update({ state, events: [], dt: 1 / 60, paused: false } as unknown as FrameInfo); return out?.id ?? null; };
+    return { store, coach, me, him, state, run };
+  };
+  const hit = (tier: 1 | 2) => ({ type: 'hit', tier, attacker: 1, target: 0 }) as GameEvent, rok = { type: 'perfectRok', fighter: 0 } as GameEvent, dodge = { type: 'dodge', fighter: 0 } as GameEvent;
+
+  it('teaches Rok after two clean hits with no guard, for three seconds', () => {
+    const r = rig(); expect(r.run(.5, hit(2))).toBe(null); expect(r.run(.5, hit(2))).toBe('rok'); expect(r.run(2.3)).toBe('rok'); expect(r.run(.5)).toBe(null);
+  });
+  it('says nothing of the kind to a man who has just guarded', () => {
+    const r = rig(); r.run(.1, { type: 'guardUp', fighter: 0 }); r.run(.5, hit(2)); expect(r.run(.5, hit(2))).toBe(null);
+  });
+  it('teaches the tap after three blocks, and not after a perfect Rok', () => {
+    const r = rig(); r.run(.1, hit(1)); r.run(.1, hit(1)); expect(r.run(.2, hit(1))).toBe('tap');
+    const q = rig(); q.run(.1, rok); for (let i = 0; i < 4; i++) expect(q.run(.2, hit(1))).toBe(null);
+  });
+  it('cuts in for the glowing blade, and retires it after two clean escapes', () => {
+    const r = rig(); r.me.dum = 20; expect(r.run(.5)).toBe('breath');
+    for (let i = 0; i < LEARNT.glow; i++) { r.him.action = 'heavyCharge'; r.him.tell = 'unblockable'; expect(r.run(.2)).toBe('glow'); r.run(.1, dodge); r.him.action = 'heavy'; r.run(.2); r.him.tell = null; r.him.stage = 'recovery'; r.run(.1); r.him.action = 'idle'; r.run(5); }
+    expect(r.coach.retired('glow')).toBe(true); r.him.tell = 'unblockable'; expect(r.run(.2)).not.toBe('glow');
+  });
+  it('does not count a dodge that was caught', () => {
+    const r = rig(); r.him.tell = 'unblockable'; r.run(.1, dodge); r.him.action = 'heavy'; r.run(.1, hit(2)); r.him.tell = null; r.him.stage = 'recovery'; r.run(.1); expect(r.store.v).toBe(null);
+  });
+  it('is silent in a freeze, beside a broken man, and outside the fight', () => {
+    const r = rig(); r.me.josh = 1; expect(r.run(1.2)).toBe('bharak'); r.state.hitstop = 5; expect(r.run(.1)).toBe(null); r.state.hitstop = 0; expect(r.run(.1)).toBe('bharak');
+    r.him.action = 'broken'; expect(r.run(.1)).toBe(null); r.him.action = 'idle'; r.state.phase = 'tasveer'; expect(r.run(.1)).toBe(null);
+  });
+  it('remembers between sessions and can be made to forget', () => {
+    const all = JSON.stringify(LEARNT), r = rig(all); r.me.josh = 1; r.me.dum = 10; expect(r.run(1.5)).toBe(null);
+    r.coach.forget(); expect(r.store.v).toBe(null); expect(r.run(.5)).toBe('breath'); expect((Object.keys(LEARNT) as HintId[]).some(k => r.coach.retired(k))).toBe(false);
+    expect(() => rig('not json')).not.toThrow();
+  });
+});
+describe('why, for a man who never guarded', () => {
+  it('says so and names the key', () => {
+    const s = stats({ hitsLanded: [2, 9], hitsBlocked: [1, 5], playerHitDuring: { idle: 5 } });
+    expect(why(s, false, 'en')).toBe('You stopped one of his ten blows. Hold {rok} when he swings: Rok stops his cuts.');
+    expect(why({ ...s, hitsBlocked: [2, 0] }, false, 'en')).toContain('stood still');
   });
 });

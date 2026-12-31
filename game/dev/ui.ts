@@ -1,4 +1,4 @@
-/* The interface over a still picture. ?screen= any Screen, ?hud= one of SITUATIONS, ?lang= ?device= ?lab ?stats=win|loss|none */
+/* The interface over a still picture. ?screen= any Screen, ?hud= one of SITUATIONS, ?lang= ?device= ?lab ?stats=win|loss|noblock|none */
 import type { ActionId, AppActions, AppState, DuelState, FighterState, FrameInfo, GameEvent, Lang, Screen, Vec2 } from '../src/core/contracts';
 import { arenaDef } from '../src/core/arenas';
 import { loadArt } from '../src/core/art';
@@ -9,6 +9,7 @@ import { createInput } from '../src/input';
 import { createUi } from '../src/ui';
 
 const Q = new URLSearchParams(location.search), arena = arenaDef('field_dusk');
+localStorage.removeItem('lalkara.hints.v1');
 if (!Q.has('lesson')) localStorage.setItem('lalkara.moves.v1', '1'); else localStorage.removeItem('lalkara.moves.v1');
 tuning('sim.dum', { max: 100, rivalMax: 130, regenPerSec: 6, regenDelay: 90 }); tuning('sim.josh', { hit: .34, perfect: 1 }); tuning('render.shake', { decay: 1.6, max: 9, tilt: .035 });
 
@@ -21,6 +22,7 @@ const state: DuelState = {
 };
 const [me, him] = state.fighters; let evs: GameEvent[] = [];
 const act = (f: FighterState, a: ActionId, stage: FighterState['stage'] = 'none') => { f.action = a; f.stage = stage; };
+const blow = (tier: 1 | 2): GameEvent => ({ type: 'hit', tier, attacker: 1, target: 0, move: 'light1', weapon: 'gandasa', x: 0, y: 1, onBeat: false, dum: 5, heavy: false, hitstop: 2 });
 const SITUATIONS: Record<string, (t: number) => void> = {
   fresh() {},
   trade(t) { if (t === 20) { me.dum = 71; me.josh = 1.4; him.dum = 88; evs.push({ type: 'josh', fighter: 0, pips: 1, gained: true }, { type: 'hit', tier: 2, attacker: 0, target: 1, move: 'light1', weapon: 'gandasa', x: 0, y: 1, onBeat: true, dum: 18, heavy: false, hitstop: 5 }); } },
@@ -32,6 +34,11 @@ const SITUATIONS: Record<string, (t: number) => void> = {
   hold() { state.phase = 'roar'; state.opener.breath = 1; },
   flinch(t) { state.phase = 'roar'; state.opener.breath = 1; if (t % 30 === 20) evs.push({ type: 'opener', step: 'flinch' }); },
   release(t) { state.phase = t < 30 ? 'roar' : 'clash'; if (t === 30) { state.opener.result = 'perfect'; evs.push({ type: 'opener', step: 'release', result: 'perfect' }, { type: 'roar', fighter: 0, x: 0, opener: true }); } },
+  c_rok(t) { if (t === 5 || t === 30) evs.push(blow(2)); },
+  c_tap(t) { if (t === 5 || t === 20 || t === 35) evs.push(blow(1)); },
+  c_glow(t) { me.x = -.9; if (t === 20) { act(him, 'heavyCharge', 'startup'); him.charge = 1; him.tell = 'unblockable'; } },
+  c_breath() { me.dum = 24; },
+  c_bharak() { me.josh = 1; },
   bharak(t) { me.josh = 1; if (t % 150 === 20) evs.push({ type: 'roar', fighter: 1, x: 1, opener: false }); },
 };
 const settings = { ...DEFAULT_SETTINGS, lang: (Q.get('lang') ?? 'en') as Lang, feelLab: Q.has('lab') };
@@ -43,7 +50,7 @@ const actions: AppActions = {
   photo(on) { calls.push('photo:' + on); goto(on ? 'photo' : 'paused'); }, toTitle() { calls.push('toTitle'); goto('title'); },
   setSettings(p) { calls.push('set:' + JSON.stringify(p)); Object.assign(settings, p); },
 };
-const result = Q.get('stats') ?? 'loss'; state.winner = result === 'win' ? 0 : 1; if (result === 'none') { state.stats.playerHitDuring = {}; state.stats.playerHitBy = {}; }
+const result = Q.get('stats') ?? 'loss'; state.winner = result === 'win' ? 0 : 1; if (result === 'noblock') { state.stats.hitsLanded = [2, 9]; state.stats.hitsBlocked = [1, 3]; state.stats.perfectDodges = [0, 0]; } if (result === 'none') { state.stats.playerHitDuring = {}; state.stats.playerHitBy = {}; }
 
 const stage = createStage(document.getElementById('game')!); stage.direct(true);
 const input = createInput(window), ui = createUi(); ui.mount(stage.ui, actions);

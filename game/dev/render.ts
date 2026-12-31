@@ -64,6 +64,10 @@ const SCENES: Record<string, Scene> = {
   settle: { gap: 1.6, key: 10, end: 170, step(s, t, ev) { if (t === 1) { act(s.fighters[0], 'victory', 'none', 80); act(s.fighters[1], 'down', 'none', 60); } if (t === 10) { s.phase = 'settle'; s.phaseTick = 0; s.winner = 0; ev.push({ type: 'phase', phase: 'settle', from: 'tasveer' }); } } },
 };
 
+/* The rival's blocked and clean blows on the player, with the longer wind-ups he really has. */
+SCENES.block = { gap: 1.4, key: 40, end: 90, step(s, t, ev) { const p = s.fighters[0]; if (t === 5) { act(p, 'guard'); p.guarding = true; } atk('light1', 1, 18, 22, hit(1, false, false, 1))(s, t, ev); } };
+SCENES.blockheavy = { gap: 1.4, key: 50, end: 90, step(s, t, ev) { const p = s.fighters[0]; if (t === 5) { act(p, 'guard'); p.guarding = true; } atk('heavy', 1, 10, 40, hit(1, true, false, 1))(s, t, ev); } };
+SCENES.taken = { gap: 1.4, key: 40, end: 90, step: atk('light1', 1, 18, 22, hit(2, false, false, 1)) };
 const name = Q.get('fx') || 'idle', scene = SCENES[name], STEP = 1 / 60; let s = mk(Number(Q.get('gap')) || scene.gap), t = 0, T = 0;
 if (scene.phase) s.phase = scene.phase;
 const events: GameEvent[] = [];
@@ -79,10 +83,19 @@ function frame(dt: number) {
   stage.begin(); renderer.draw(stage.sceneCtx, f); if (pass.ok && !Q.has('nopost')) pass.present(stage.scene, renderer.post());
 }
 document.getElementById('menu')!.innerHTML = Q.has('at') || Q.has('bench') || Q.has('clean') ? '' : Object.keys(SCENES).map(k => `<a href="?fx=${k}&play&arena=${arena.id}">${k}</a>`).join('');
-if (Q.has('at') || Q.has('bench')) document.getElementById('menu')!.remove();
+if (Q.has('at') || Q.has('bench') || Q.has('scrub')) document.getElementById('menu')!.remove();
 await renderer.load(arena);
 Object.assign(window as any, { __r: renderer, __s: () => s });
-if (Q.has('at')) {
+/** Wind the rival up to `k` of a start-up of the usual length (as the sim counts it) and draw. k > 1 is the contact tick. */
+(window as any).__scrub = (kind: string, k: number, gap = 1.5, who: 0 | 1 = 1) => {
+  s = mk(gap); const n = kind === 'heavy' || kind === 'finisher' ? 40 : kind === 'light' ? 22 : kind === 'roar' ? 16 : 24, f = s.fighters[who], foe = s.fighters[who ? 0 : 1];
+  if (kind === 'finisher') act(foe, 'broken', 'none', 150);
+  events.length = 0; for (let i = 0; i < 30; i++) { s.tick++; hop(f); hop(foe); frame(STEP); }
+  f.action = kind === 'light' ? 'light1' : kind === 'unblockable' ? 'heavy' : kind as ActionId; f.stage = 'startup'; f.tell = kind as FighterState['tell']; f.actionTick = -1;
+  const upto = Math.max(0, Math.round(k * n) - 1);
+  for (let i = 0; i <= upto; i++) { s.tick++; hop(foe); f.actionTick = i; f.stageT = (i + 1) / n; if (i >= n) { f.stage = 'active'; f.stageT = .33; f.tell = null; } frame(STEP); }
+};
+if (Q.has('scrub')) { (window as any).__ready = true; } else if (Q.has('at')) {
   // counted in real ticks after the key moment, so hit stop is part of it
   const at = Number(Q.get('at')); let after = -1; if (at < 0) { while (t < scene.key + at) { tick(); frame(STEP); } }
   else while (after < at) { tick(); if (t >= scene.key) after++; frame(STEP); }

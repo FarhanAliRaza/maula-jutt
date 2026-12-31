@@ -76,10 +76,13 @@ export const css = (art: { stroke: string; panel: string; paper: string }) => `
 .lk .board h2{margin:0 0 calc(var(--u)*10);transform:rotate(-1.4deg)}
 .lk .board.wide{left:50%;transform:translate(-50%,-50%);width:calc(var(--u)*430);padding:calc(var(--u)*17) calc(var(--u)*34) calc(var(--u)*16)}
 .lk .board.wide h2{font-size:calc(var(--u)*25*var(--k));margin-bottom:calc(var(--u)*4)}
-.lk .board.wide .row{min-height:calc(var(--u)*22.5)}
+.lk .board.wide .row{min-height:calc(var(--u)*21.5)}
 .lk .board .row.sub{margin-top:calc(var(--u)*4)}
 .lk .veil>.hints{left:0;right:0;justify-content:center;bottom:calc(var(--u)*6);text-shadow:0 0 calc(var(--u)*3) ${C.ink}}
-.lk .verbs{display:grid;grid-template-columns:auto auto 1fr;gap:calc(var(--u)*4.5) calc(var(--u)*11);align-items:center;margin:0 calc(var(--u)*8) calc(var(--u)*5);font-size:calc(var(--u)*12*var(--k));line-height:1.2}
+.lk .board.tall{width:calc(var(--u)*590);padding:calc(var(--u)*17) calc(var(--u)*40) calc(var(--u)*16)}
+.lk .slide .g{background:#2a1a10;color:#f0e6d2;box-shadow:0 .16em 0 #7a5a3a;margin:0 .15em}
+.lk .slide .g.round,.lk .slide .g.wide{box-shadow:none}
+.lk .verbs{display:grid;grid-template-columns:auto auto 1fr;gap:calc(var(--u)*4) calc(var(--u)*11);align-items:center;margin:0 calc(var(--u)*8) calc(var(--u)*5);font-size:calc(var(--u)*12*var(--k));line-height:1.2}
 .lk .arab .verbs{line-height:1.75;row-gap:0}
 .lk .verbs .g{justify-self:start}
 .lk .verbs b{font:400 1.2em/1.2 var(--disp);color:${C.sarson};white-space:nowrap}

@@ -1,6 +1,6 @@
-import type { AppState, FighterId, FrameInfo, GameEvent, Lang, OpenerResult, Vec2 } from '../core/contracts';
-import { arenaDef } from '../core/arenas';
+import type { AppState, FighterId, FrameInfo, GameEvent, Lang, Vec2 } from '../core/contracts';
 import { approach, clamp, easeOut, rng, TAU } from '../core/math';
+import { Coach, type HintId } from './coach';
 import { glyph } from './glyphs';
 import { C, NASTA } from './paint';
 import { isRtl, t, tokens, type StringKey } from './strings';
@@ -14,33 +14,40 @@ const MONO = "'IBM Plex Mono',ui-monospace,monospace";
 /* Nastaliq sits small and low for its point size, so each script gets its own scale. */
 const SIZE: Record<Lang, number> = { en: 1, 'pa-Arab': .86, 'pa-Guru': .94 };
 
-const TOP = 15, EDGE = 18, PX_PER_DUM = 2;       // 100 Dum is 200 px: Shamsher's longer breath is a longer line
+const TOP = 15, EDGE = 18, LONGEST = 260;        // px of the longer breath. The other is drawn to the same scale, so a bigger man has a longer line
 const FADE = { hold: 2.2, half: .35, rest: .32 };   // seconds a meter stays up after it changed, how fast it fades, and to what
 const LESSON = ['vaar', 'heavy', 'rok', 'dodge', 'roar'] as const;
 const LESSON_NAME: Record<typeof LESSON[number], StringKey> = { vaar: 'vaar', heavy: 'heavy', rok: 'rok', dodge: 'dodge', roar: 'bharak' };
-const LEARNT_KEY = 'lalkara.moves.v1';
+const LEARNT_KEY = 'lalkara.moves.v1', HINTS_KEY = 'lalkara.hints.v1';
+const HINT: Record<HintId, StringKey> = { rok: 'cRok', tap: 'cTap', glow: 'cGlow', breath: 'cBreath', bharak: 'cBharak' };
+const TAAL_X = 320;                              // Shamsher's breath line is the longer, and still ends well short of here
 
 class Meter { shown = 1; lag = 1; stir = 0; alpha = 0; jolt = 0; }
 
-export interface Hud { /** True while prompts hold the bottom line, so subtitles sit above them. */ busy(): boolean; draw(g: G, f: FrameInfo, app: AppState, project: Project): void; }
+export interface Hud { /** True while prompts hold the bottom line, so subtitles sit above them. */ busy(): boolean; /** Forget what the player has learnt, so every hint may show again. */ teachAgain(): void; draw(g: G, f: FrameInfo, app: AppState, project: Project): void; }
 
 export function createHud(): Hud {
   const dum: [Meter, Meter] = [new Meter(), new Meter()];
   let joshSeen = 0, joshAlpha = 0, joshStir = 0, clock = 0, lastTick = -1;
   let pop: { pip: number; at: number; gained: boolean } | null = null, taalAt = -9;
-  let verdict: { r: OpenerResult; at: number } | null = null, flinchAt = -9, usedRoarFree = false;
+  let flinchAt = -9, usedRoarFree = false;
   let promptAlpha = 0, lessonAlpha = 0, fightTime = 0;
   let learnt = false; try { learnt = !!localStorage.getItem(LEARNT_KEY); } catch { /* private mode: teach again */ }
   const done = new Set<string>(); const doneAt: Record<string, number> = {};
   /* Broken shards keep one fixed scatter, so they look like a thing that broke and not like noise. */
   const shards = (() => { const r = rng(7); return Array.from({ length: 9 }, () => [r() * 2 - 1, r() * 2 - 1, .5 + r() * .5]); })();
 
+  const coach = new Coach({
+    load: () => { try { return localStorage.getItem(HINTS_KEY); } catch { return null; } },
+    save: s => { try { if (s === null) localStorage.removeItem(HINTS_KEY); else localStorage.setItem(HINTS_KEY, s); } catch { /* it will teach again next time */ } },
+  });
+
   const finishLesson = () => { if (learnt) return; learnt = true; try { localStorage.setItem(LEARNT_KEY, '1'); } catch { /* fine */ } };
 
   function onEvent(e: GameEvent) {
     if (e.type === 'josh' && e.fighter === 0) { pop = { pip: e.gained ? e.pips - 1 : e.pips, at: clock, gained: e.gained }; joshStir = clock; }
     else if (e.type === 'hit') { dum[e.target].jolt = clock; dum[e.target].stir = clock; if (e.onBeat && e.attacker === 0) taalAt = clock; }
-    else if (e.type === 'opener') { if (e.step === 'flinch') flinchAt = clock; if (e.step === 'release') verdict = { r: e.result ?? null, at: clock }; }
+    else if (e.type === 'opener') { if (e.step === 'flinch') flinchAt = clock; }
     else if (e.type === 'dumRecover' && e.fighter === 0 && e.how === 'roar') usedRoarFree = true;
     else if (e.type === 'duelEnd') finishLesson();
   }
@@ -63,12 +70,16 @@ export function createHud(): Hud {
   }
   const keyWidth = (g: G, name: string, px: number, app: AppState) => { g.font = `500 ${px}px ${MONO}`; return Math.max(px * 1.55, g.measureText(glyph(app.device, name).label).width + px * .9); };
 
+  function measure(g: G, s: string, px: number, lang: Lang, app: AppState) {
+    const parts = tokens(s), gap = px * .45, tf = `700 ${px * SIZE[lang]}px ${BODY[lang]}`;
+    const ws = parts.map(p => { if ('glyph' in p) return keyWidth(g, p.glyph, px * .86, app); g.font = tf; g.direction = isRtl(lang) ? 'rtl' : 'ltr'; return g.measureText(p.text).width; });
+    const gaps = parts.map((_, i) => { const n = parts[i + 1]; return !n ? 0 : 'text' in n && /^[!.:،۔।]/.test(n.text) ? 2 : gap; });
+    return { parts, ws, gaps, total: ws.reduce((a, b) => a + b, 0) + gaps.reduce((a, b) => a + b, 0) };
+  }
+  const promptWidth = (g: G, s: string, px: number, lang: Lang, app: AppState) => measure(g, s, px, lang, app).total;
   /** A line of words and key glyphs, centred on cx. Reads right to left in Shahmukhi. */
   function prompt(g: G, s: string, cx: number, y: number, px: number, lang: Lang, app: AppState, down = 0, col = C.bone) {
-    const parts = tokens(s), gap = px * .45, tf = `700 ${px * SIZE[lang]}px ${BODY[lang]}`;
-    const ws = parts.map(p => { if ('glyph' in p) return keyWidth(g, p.glyph, px * .86, app); g.font = tf; return g.measureText(p.text).width; });
-    const gaps = parts.map((p, i) => (i === parts.length - 1 ? 0 : 'text' in parts[i + 1] && /^[!.،۔।]/.test((parts[i + 1] as { text: string }).text) ? 2 : gap));
-    const total = ws.reduce((a, b) => a + b, 0) + gaps.reduce((a, b) => a + b, 0), rtl = isRtl(lang);
+    const { parts, ws, gaps, total } = measure(g, s, px, lang, app), rtl = isRtl(lang);
     let x = clamp(cx - total / 2, 6, 634 - total);
     const order = parts.map((_, i) => (rtl ? parts.length - 1 - i : i));
     for (const i of order) { const p = parts[i]; if ('glyph' in p) key(g, p.glyph, x, y, px * .86, app, down); else text(g, p.text, x, y, px, lang, { col, align: 'left' }); x += ws[i] + (rtl ? gaps[i - 1] ?? 0 : gaps[i]); }
@@ -89,7 +100,7 @@ export function createHud(): Hud {
 
   function drawDum(g: G, id: FighterId, f: FrameInfo, app: AppState) {
     const s = f.state.fighters[id], m = dum[id], lang = app.settings.lang, dir = id === 0 ? 1 : -1, x = id === 0 ? EDGE : 640 - EDGE;
-    const full = Math.min(270, s.dumMax * PX_PER_DUM), k = clamp(s.dum / s.dumMax, 0, 1), broken = s.action === 'broken', low = k < .3 && !broken;
+    const full = LONGEST * s.dumMax / Math.max(f.state.fighters[0].dumMax, f.state.fighters[1].dumMax), k = clamp(s.dum / s.dumMax, 0, 1), broken = s.action === 'broken', low = k < .3 && !broken;
     const j = Math.max(0, 1 - (clock - m.jolt) / .18), y = TOP + (f.settings.shake ? Math.sin(clock * 90) * 1.4 * j * Math.min(1, f.settings.shake) : 0);
     g.save(); g.globalAlpha = m.alpha;
     g.fillStyle = broken ? 'rgba(14,10,8,.42)' : 'rgba(14,10,8,.72)'; breath(g, x - dir * 2.5, y, full + 5, full + 5, 6.2, dir, 0);
@@ -134,17 +145,32 @@ export function createHud(): Hud {
     g.restore();
   }
 
-  /** The beat, shown where it is made: over the drummer. A ring closes on a drumhead and fills it inside the window. */
-  function drawTaal(g: G, f: FrameInfo, app: AppState, project: Project) {
-    const b = f.state.beat, p = project(arenaDef(f.state.arena).drummerX, 2.35);
-    const x = clamp(p[0], 20, 620), y = clamp(p[1], 56, 300), stop = b.drummer === 'stop', hit = 1 - (clock - taalAt) / .7;
-    g.save(); g.globalAlpha = stop ? .4 : hit > 0 ? 1 : .85;
-    g.fillStyle = 'rgba(14,10,8,.72)'; g.beginPath(); g.arc(x, y, 12.5, 0, TAU); g.fill();
-    if (stop) { g.strokeStyle = C.bone; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x - 4, y); g.lineTo(x + 4, y); g.stroke(); g.restore(); return; }
-    if (b.onBeat) { g.fillStyle = C.sarson; g.beginPath(); g.arc(x, y, 5, 0, TAU); g.fill(); g.strokeStyle = C.sarson; g.lineWidth = 1.4; for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + TAU / 8; g.beginPath(); g.moveTo(x + Math.cos(a) * 7, y + Math.sin(a) * 7); g.lineTo(x + Math.cos(a) * 10.5, y + Math.sin(a) * 10.5); g.stroke(); } }
-    else { g.strokeStyle = C.bone; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, 3.4, 0, TAU); g.stroke(); const r = 13 - 8 * b.phase; g.globalAlpha *= .25 + .75 * b.phase; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); }
-    if (hit > 0) { g.globalAlpha = Math.min(1, hit * 2); text(g, t(app.settings.lang, 'taal'), Math.max(x, 24), y - 14 - 8 * (1 - hit), 12, app.settings.lang, { disp: true, align: 'center', col: C.sarson, edge: 3.4 }); }
+  /** The beat, between the two breaths where the eye already goes. A ring closes on a drumhead and fills it in the window. */
+  function drawTaal(g: G, f: FrameInfo, app: AppState) {
+    const b = f.state.beat, x = TAAL_X, y = 21, stop = b.drummer === 'stop', hit = 1 - (clock - taalAt) / .7;
+    g.save(); g.globalAlpha = stop ? .55 : 1;
+    g.fillStyle = 'rgba(14,10,8,.78)'; g.beginPath(); g.arc(x, y, 17, 0, TAU); g.fill();
+    if (stop) { g.strokeStyle = C.bone; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 7, y); g.lineTo(x + 7, y); g.stroke(); g.restore(); return; }
+    if (b.onBeat) {
+      g.fillStyle = g.strokeStyle = C.sarson; g.beginPath(); g.arc(x, y, 9.5, 0, TAU); g.fill();
+      g.lineWidth = 2.2; g.lineCap = 'round'; for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + TAU / 16; g.beginPath(); g.moveTo(x + Math.cos(a) * 12, y + Math.sin(a) * 12); g.lineTo(x + Math.cos(a) * 15.5, y + Math.sin(a) * 15.5); g.stroke(); }
+      g.fillStyle = C.ink; g.beginPath(); g.arc(x, y, 3, 0, TAU); g.fill();
+    } else {
+      g.strokeStyle = C.bone; g.lineWidth = 1.6; g.beginPath(); g.arc(x, y, 6.5, 0, TAU); g.stroke();
+      g.lineWidth = 2; g.globalAlpha *= .3 + .7 * b.phase; g.beginPath(); g.arc(x, y, 16 - 9.5 * b.phase, 0, TAU); g.stroke();
+    }
+    if (hit > 0) { g.globalAlpha = Math.min(1, hit * 2); text(g, t(app.settings.lang, 'taal'), x, y + 33 - 4 * hit, 14, app.settings.lang, { disp: true, align: 'center', col: C.sarson, edge: 4 }); }
     g.restore();
+  }
+
+  /** The coach's line, on a strip of ink under the meters: clear of both men, and of the subtitles below. */
+  function drawCoach(g: G, id: HintId, alpha: number, app: AppState) {
+    const lang = app.settings.lang, y = 73, px = isRtl(lang) ? 15 : 14, s = t(lang, HINT[id]);
+    const w = promptWidth(g, s, px, lang, app), top = y - (isRtl(lang) ? 20 : 16), h = isRtl(lang) ? 32 : 25;
+    g.save(); g.globalAlpha = alpha; g.translate(0, (1 - alpha) * -4);
+    g.fillStyle = 'rgba(14,10,8,.84)'; g.beginPath(); g.moveTo(320 - w / 2 - 16, top + 1.5); g.lineTo(320 + w / 2 + 13, top); g.lineTo(320 + w / 2 + 17, top + h - 2); g.lineTo(320 - w / 2 - 12, top + h); g.closePath(); g.fill();
+    g.strokeStyle = id === 'glow' ? '#ff4a32' : C.sarson; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(320 - w / 2 - 10, top + h - .6); g.quadraticCurveTo(320, top + h + 1.6, 320 + w / 2 + 14, top + h - 2); g.stroke();
+    prompt(g, s, 320, y, px, lang, app); g.restore();
   }
 
   function drawFightPrompts(g: G, f: FrameInfo, app: AppState, project: Project) {
@@ -189,10 +215,11 @@ export function createHud(): Hud {
 
   return {
     busy: () => promptAlpha > .1 || lessonAlpha > .1,
+    teachAgain() { coach.forget(); learnt = false; fightTime = 0; done.clear(); try { localStorage.removeItem(LEARNT_KEY); } catch { /* fine */ } },
     draw(g, f, app, project) {
       const s = f.state;
       if (s.tick < lastTick) {                                   // a new duel
-        verdict = null; pop = null; flinchAt = taalAt = -9; usedRoarFree = false; fightTime = 0;
+        coach.newDuel(); pop = null; flinchAt = taalAt = -9; usedRoarFree = false; fightTime = 0;
         for (const id of [0, 1] as const) { const m = dum[id]; m.shown = m.lag = s.fighters[id].dum / s.fighters[id].dumMax; m.stir = clock; }
       }
       lastTick = s.tick;
@@ -216,8 +243,9 @@ export function createHud(): Hud {
 
       if (dum[0].alpha > .01) { drawDum(g, 0, f, app); drawDum(g, 1, f, app); }
       if (joshAlpha > .01) drawJosh(g, f);
-      if (fight) { drawTaal(g, f, app, project); drawFightPrompts(g, f, app, project); }
+      if (fight) { drawTaal(g, f, app); drawFightPrompts(g, f, app, project); }
       drawOpener(g, f, app);
+      const hint = coach.update(f); if (hint) drawCoach(g, hint.id, hint.alpha, app);
 
       if (!learnt) {
         if (fight) {

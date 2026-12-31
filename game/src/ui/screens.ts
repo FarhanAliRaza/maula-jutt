@@ -11,7 +11,7 @@ import { why } from './why';
 type Sub = 'main' | 'options' | 'controls';
 interface Row {
   kind: RowKind; label: string; run?: () => void; gapBefore?: boolean;
-  value?: () => string;                                         // choice: the word shown
+  value?: () => string;                                         // choice: the word shown. action: a word that answers the press
   num?: () => number; range?: [number, number, number, number]; // range: min, max, step, default
   change?: (dir: -1 | 1) => void; set?: (v: number) => void;
 }
@@ -23,10 +23,10 @@ const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;
 /* Ticks a new screen ignores input for. The interval card waits longest: the last blows are still being pressed. */
 const LOCK: Partial<Record<Screen, number>> = { result: 40, censor: 12, title: 8, paused: 4, photo: 4 };
 
-export function createScreens(root: HTMLElement, act: AppActions) {
+export function createScreens(root: HTMLElement, act: AppActions, hud: { teachAgain(): void }) {
   const nav = new MenuNav(), across = new Repeater(), down = new Repeater(), vertical = createVertical(window);
   let key = '', sub: Sub = 'main', screen: Screen = 'boot', el: HTMLElement | null = null, rows: Row[] = [], rowEls: HTMLElement[] = [], syncs: (() => void)[] = [];
-  let lock = 0, photoFrom: Screen = 'duel', queued: (() => void) | null = null, app: AppState | null = null, resultLine: { won: boolean; state: DuelState } | null = null;
+  let taught = false, lock = 0, photoFrom: Screen = 'duel', queued: (() => void) | null = null, app: AppState | null = null, resultLine: { won: boolean; state: DuelState } | null = null;
 
   /* The interface has no line to the sound module, so it says what happened and lets the app decide. */
   const sound = (s: Sound) => window.dispatchEvent(new CustomEvent('lalkara:ui', { detail: s }));
@@ -35,7 +35,7 @@ export function createScreens(root: HTMLElement, act: AppActions) {
   const withGlyphs = (s: string) => tokens(s).map(p => ('glyph' in p ? cap(p.glyph) : `<span>${esc(p.text)}</span>`)).join('');
 
   const tally = () => { const l = app!.settings.lang, n = (v: number) => (isRtl(l) ? count(l, v) : String(v)); return esc(L('tally', { w: n(app!.wins), l: n(app!.losses) })); };
-  const go = (to: Sub) => { sub = to; };
+  const go = (to: Sub) => { sub = to; taught = false; };
   const toPhoto = () => { photoFrom = app!.screen; act.photo(true); };
   const leavePhoto = () => { if (photoFrom === 'duel') queued = () => act.resume(); else act.photo(false); };
   const set = (patch: Partial<Settings>) => { act.setSettings(patch); syncs.forEach(s => s()); };
@@ -55,6 +55,7 @@ export function createScreens(root: HTMLElement, act: AppActions) {
       flag('optSubtitles', 'subtitles'),
       { kind: 'choice', label: L('optLang'), value: () => LANG_NAMES[s.lang], change: d => pick('lang', LANGS, d) },
       { kind: 'choice', label: L('optArena'), value: () => L(s.arena === 'field_dawn' ? 'dawn' : 'dusk'), change: () => set({ arena: s.arena === 'field_dawn' ? 'field_dusk' : 'field_dawn' }) },
+      { kind: 'action', label: L('optHints'), value: () => (taught ? L('done') : ''), run: () => { hud.teachAgain(); taught = true; syncs.forEach(s => s()); } },
       { kind: 'action', label: L('back'), run: () => go('main'), gapBefore: true },
     ];
   }
@@ -87,7 +88,10 @@ export function createScreens(root: HTMLElement, act: AppActions) {
         const at = (e: PointerEvent) => { const b = track.getBoundingClientRect(); r.set!(lo + (hi - lo) * clamp((e.clientX - b.left) / b.width, 0, 1)); };
         track.addEventListener('pointerdown', e => { track.setPointerCapture(e.pointerId); choose(i); at(e); });
         track.addEventListener('pointermove', e => { if (track.hasPointerCapture(e.pointerId)) at(e); });
-      } else li.setAttribute('role', 'menuitem');
+      } else {
+        li.setAttribute('role', 'menuitem');
+        if (r.value) { const v = document.createElement('span'); v.className = 'val'; v.setAttribute('role', 'status'); li.append(v); syncs.push(() => { v.textContent = r.value!(); }); }
+      }
       li.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && nav.index !== i && !e.buttons) choose(i); });
       li.addEventListener('focus', () => { if (nav.index !== i) choose(i); });
       li.addEventListener('click', e => {
@@ -119,7 +123,7 @@ export function createScreens(root: HTMLElement, act: AppActions) {
     return d;
   }
   function board(host: HTMLElement) {
-    const b = document.createElement('div'), h = document.createElement('h2'); b.className = 'board' + (sub === 'main' ? '' : ' wide');
+    const b = document.createElement('div'), h = document.createElement('h2'); b.className = 'board' + (sub === 'main' ? '' : ' wide' + (sub === 'controls' ? ' tall' : ''));
     h.textContent = L(sub === 'main' ? 'paused' : sub); b.append(h); if (sub === 'controls') b.append(verbsEl()); b.append(listEl()); host.append(b);
     host.insertAdjacentHTML('beforeend', hints());
   }
@@ -170,7 +174,7 @@ export function createScreens(root: HTMLElement, act: AppActions) {
       cls('result'); const { won, state } = resultLine, st = state.stats, sec = Math.round(st.ticks / TICK_HZ), n = (v: number) => String(v);
       const cells: [string, StringKey][] = [[`${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`, 'stTime'], [n(st.hitsLanded[0]), 'stLanded'], [n(st.hitsLanded[1]), 'stTaken'], [n(st.perfectRoks[0] + st.perfectDodges[0]), 'stPerfect'], [n(st.onBeatHits[0]), 'stBeat']];
       const s = document.createElement('div'); s.className = 'slide';
-      s.innerHTML = `<div class="int">${esc(L('interval'))}</div><h2>${esc(L(won ? 'won' : 'lost'))}</h2><p class="why">${esc(why(st, won, lang))}</p><div class="stats">${cells.map(([v, k]) => `<div><b>${v}</b>${esc(L(k))}</div>`).join('')}</div><div class="tally">${tally()}</div>`;
+      s.innerHTML = `<div class="int">${esc(L('interval'))}</div><h2>${esc(L(won ? 'won' : 'lost'))}</h2><p class="why">${tokens(why(st, won, lang)).map(p => ('glyph' in p ? cap(p.glyph) : esc(p.text))).join(' ')}</p><div class="stats">${cells.map(([v, k]) => `<div><b>${v}</b>${esc(L(k))}</div>`).join('')}</div><div class="tally">${tally()}</div>`;
       s.append(listEl()); d.append(s);
     } else return;
     root.prepend(d); el = d; mark();

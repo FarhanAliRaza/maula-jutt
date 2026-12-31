@@ -1,5 +1,6 @@
-import type { ActionId, MoveDef, MoveId, TellKind } from '../core/contracts';
+import type { ActionId, FighterId, MoveDef, MoveId, TellKind } from '../core/contracts';
 import { tuning, type TuningGroup } from '../core/tuning';
+import { RIVAL } from './tune';
 
 /* The gandasa as rows of data. A row reads its numbers through getters, so a slider in the feel lab changes the move
    on the very next swing. Ids match the ActionId that plays the move, except `heavyCharged`, which is played by `heavy`. */
@@ -49,3 +50,21 @@ export const MOVES = {
 } satisfies Record<string, MoveRow>;
 
 export type GandasaMove = keyof typeof MOVES;
+type MoveTable = Readonly<Record<GandasaMove, MoveRow>>;
+
+/** The same row with a longer wind-up. Everything else still reads the base row, live. */
+const slower = (id: GandasaMove, times: () => number): MoveRow => Object.defineProperties({}, {
+  ...Object.getOwnPropertyDescriptors(MOVES[id]),
+  startup: { enumerable: true, get: () => Math.max(1, Math.round(MOVES[id].startup * times())) },
+}) as MoveRow;
+
+/** The rows as the rival plays them: the base table with the wind-ups of `sim.rival`. */
+export const RIVAL_MOVES: MoveTable = {
+  ...MOVES,
+  light1: slower('light1', () => RIVAL.light1), light2: slower('light2', () => RIVAL.light2), light3: slower('light3', () => RIVAL.light3),
+  heavy: slower('heavy', () => RIVAL.heavy), heavyCharged: slower('heavyCharged', () => RIVAL.heavyCharged),
+  roar: slower('roar', () => RIVAL.roar), finisher: slower('finisher', () => RIVAL.finisher),
+};
+
+/** The effective frame data of one fighter. */
+export const movesFor = (id: FighterId): MoveTable => (id === 1 ? RIVAL_MOVES : MOVES);

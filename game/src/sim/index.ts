@@ -3,6 +3,8 @@ import { MOVES } from './moves';
 import { Duel } from './duel';
 
 export { setHitstopScale } from './duel';
+/** Effective frame data per fighter: `movesFor(1)` has the rival's longer wind-ups. `Sim.moves` stays the base table. */
+export { movesFor, RIVAL_MOVES } from './moves';
 
 /** The duel: a fixed 60 Hz state machine. No DOM, no clock, no Math.random. */
 export function createSim(): Sim {
