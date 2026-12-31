@@ -47,8 +47,8 @@ interface LevelNumbers extends TuningGroup {
 export const LEVELS: Readonly<Record<Difficulty, LevelNumbers>> = {
   // 2.4 lets a player who needs a third of a second still raise his guard in time.
   easy: level('easy', { light1: 2.4, light2: 2.4, light3: 2.4, heavy: 1.45, heavyCharged: 1.3, roar: 2.5, finisher: 1, cancelLate: 0, playerPerfectTicks: 9, rivalPerfectTicks: 7, playerDum: 220, rivalDum: 510, rivalDamage: 1, blockCost: 1, perfectRokDum: 22 }),
-  normal: level('normal', { light1: 1.75, light2: 1.75, light3: 1.75, heavy: 1.3, heavyCharged: 1.15, roar: 2, finisher: 1, cancelLate: 1, playerPerfectTicks: 7, rivalPerfectTicks: 7, playerDum: 220, rivalDum: 510, rivalDamage: 1.1, blockCost: 1.3, perfectRokDum: 22 }),
-  hard: level('hard', { light1: 1.4, light2: 1.4, light3: 1.4, heavy: 1.15, heavyCharged: 1.05, roar: 1.6, finisher: 1, cancelLate: 1, playerPerfectTicks: 5, rivalPerfectTicks: 8, playerDum: 220, rivalDum: 510, rivalDamage: 1.25, blockCost: 1.6, perfectRokDum: 16 }),
+  normal: level('normal', { light1: 1.75, light2: 1.75, light3: 1.75, heavy: 1.3, heavyCharged: 1.15, roar: 2, finisher: 1, cancelLate: 1, playerPerfectTicks: 7, rivalPerfectTicks: 7, playerDum: 230, rivalDum: 590, rivalDamage: 1.1, blockCost: 1.3, perfectRokDum: 14 }),
+  hard: level('hard', { light1: 1.4, light2: 1.4, light3: 1.4, heavy: 1.15, heavyCharged: 1.05, roar: 1.6, finisher: 1, cancelLate: 1, playerPerfectTicks: 5, rivalPerfectTicks: 8, playerDum: 220, rivalDum: 510, rivalDamage: 1.25, blockCost: 1.6, perfectRokDum: 14 }),
 };
 export const DODGE = tuning('sim.dodge', {
   travelFrom: 0, travelTo: 16,

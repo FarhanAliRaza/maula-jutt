@@ -1,4 +1,4 @@
-import type { GameEvent, InputFrame } from '../../core/contracts';
+import type { Difficulty, GameEvent, InputFrame } from '../../core/contracts';
 import { resetTuning, tuning } from '../../core/tuning';
 import { createSim } from '../../sim';
 import { Shamsher } from '../shamsher';
@@ -8,7 +8,10 @@ import { createPlayer, type PlayerName } from './players';
 
 /** Changes to the sim's numbers under trial. They live here, not in src/sim, until the planner adopts them. When this is empty
     the lab plays by the sim's own rules. */
-export const PROPOSED: Record<string, Record<string, number>> = { 'sim.dum': { rival: 510, regenPerSec: 5 } };
+export const PROPOSED: Record<string, Record<string, number>> = {
+  'sim.difficulty.normal': { rivalDum: 590, playerDum: 230, perfectRokDum: 14 },
+  'sim.difficulty.hard': { perfectRokDum: 14 },
+};
 export function applyProposed(on = true, set = PROPOSED) {
   for (const [group, values] of Object.entries(set)) { resetTuning(group); if (on) Object.assign(tuning(group, {}), values); }
 }
@@ -17,9 +20,9 @@ export interface DuelResult { won: boolean | null; fight: number; total: number;
 
 export const LIMIT = 60 * 60 * 6;
 
-export function playDuel(name: PlayerName, seed: number): DuelResult {
+export function playDuel(name: PlayerName, seed: number, difficulty: Difficulty = 'normal'): DuelResult {
   const sim = createSim(), brain = new Shamsher(), player = createPlayer(name, seed * 7919 + 13);
-  sim.reset({ arena: 'field_dusk', seed, rival: 'shamsher' }); brain.reset(seed);
+  sim.reset({ arena: 'field_dusk', seed, rival: 'shamsher', difficulty }); brain.reset(seed);
   const hurt: Record<string, number> = {}, strings: Record<string, number> = {};
   let playing: string | null = null;
   while (sim.state.phase !== 'over' && sim.state.phase !== 'tasveer' && sim.state.tick < LIMIT) {
@@ -38,8 +41,8 @@ const quantile = (v: number[], q: number) => v.slice().sort((a, b) => a - b)[Mat
 
 export interface Row { player: PlayerName; duels: number; win: number; median: number; wonIn: number; p90: number; max: number; unfinished: number; killers: string; hits: string; roks: string; strings: string }
 
-export function table(name: PlayerName, duels: number, from = 1): Row {
-  const all = Array.from({ length: duels }, (_, i) => playDuel(name, from + i)), hurt: Record<string, number> = {}, strings: Record<string, number> = {};
+export function table(name: PlayerName, duels: number, from = 1, difficulty: Difficulty = 'normal'): Row {
+  const all = Array.from({ length: duels }, (_, i) => playDuel(name, from + i, difficulty)), hurt: Record<string, number> = {}, strings: Record<string, number> = {};
   for (const d of all) { if (d.won === false) for (const k in d.hurt) hurt[k] = (hurt[k] ?? 0) + d.hurt[k]!; for (const k in d.strings) strings[k] = (strings[k] ?? 0) + d.strings[k]!; }
   const sum = Object.values(hurt).reduce((a, b) => a + b, 0) || 1, mean = (f: (d: DuelResult) => number) => (all.reduce((a, d) => a + f(d), 0) / duels).toFixed(1);
   const fights = all.map(d => d.fight);

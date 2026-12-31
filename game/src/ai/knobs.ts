@@ -1,7 +1,9 @@
+import type { Difficulty } from '../core/contracts';
 import { tuning } from '../core/tuning';
 
-/* Everything about Shamsher that can be tuned by feel. Times are ticks, chances are 0..1, distances are metres. */
-export const K = tuning('ai.shamsher', {
+/* Everything about Shamsher that can be tuned by feel, one group per level. Times are ticks, chances are 0..1, distances are
+   metres. These are the numbers of the easy level; the others say only what they do differently. */
+const EASY = {
   // reading the other man
   reactMin: 16, reactMax: 22,      // he answers what he saw this long after it happened, never sooner
   guardLight: .55,                 // having seen a Vaar, he covers for the rest of the string
@@ -30,6 +32,7 @@ export const K = tuning('ai.shamsher', {
   // his strings
   wPair: 2.4, wVaarHeavy: 1, wHeavy: 2.5, wCoil: 2.2,     // how often each comes, before habits are counted
   vaarFrom: 1.8,                   // the distance he starts a Vaar from
+  punishEarly: 0,                  // answers a guard that is up too soon with a heavy, or a full charge if he has the Josh
   holdOff: 30,                     // how long he waits in front of a guard that is already up
   lateThird: .5, tripleBlocked: .6,   // the third Vaar held back a moment; and tried against a guard
   heavyHold: 16,                   // he coils this long before letting a heavy go, so it can be read
@@ -50,4 +53,22 @@ export const K = tuning('ai.shamsher', {
   // breath and mercy
   lowDum: .3, backOffTicks: 160, backOffEvery: 600,
   mercy: 45,                       // the beat he leaves a broken man before walking in
-});
+};
+
+/** The game as it is meant: he presses, mixes his strings and does not leave a man alone behind his guard. */
+const NORMAL: typeof EASY = { ...EASY,
+  stalkMin: 20, stalkMax: 45, restMin: 17, restMax: 33, restGuard: .5, punishEarly: .7, holdOff: 10,
+  guardLight: .7, guardHeavy: .85, punish: .85, chargeExtra: 6,
+  wCoil: 3, wVaarHeavy: 1.6, lateThird: .6,
+};
+
+/** Hardly a gap. He still never hides a wind-up, and still sees only what has had time to reach him. */
+const HARD: typeof EASY = { ...NORMAL,
+  stalkMin: 5, stalkMax: 25, restMin: 10, restMax: 22, restGuard: .8, punishEarly: .95, holdOff: 0,
+  guardLight: .85, guardHeavy: .95, wakeGuard: .8, punish: 1, dodge: .8,
+};
+
+export type Knobs = typeof EASY;
+export const KNOBS: Readonly<Record<Difficulty, Knobs>> = {
+  easy: tuning('ai.shamsher.easy', EASY), normal: tuning('ai.shamsher.normal', NORMAL), hard: tuning('ai.shamsher.hard', HARD),
+};
