@@ -8,21 +8,23 @@ import { createCamera, picX, picY, projectWorld, viewX, viewY, type View } from 
 import { createTrail, type Trail } from './trail';
 import { createPool, K, type Particle } from './particles';
 import { cropFront, drawAmbient, drawBack, drawBirds, drawFront, drawTorches, TONES } from './backdrop';
-import { BONE, drawCharge, drawClosing, drawContact, drawGlyph, drawRays, drawSmear, drawSplat, INK, RED } from './effects';
+import { BONE, drawCharge, drawClosing, drawContact, drawGlint, drawGlyph, drawRays, drawShaft, drawSmear, drawSplat, GLINT, INK, RED } from './effects';
+import { crossing, landing } from './contact';
 import { dust, glow } from './sprites';
 export { createPostPass } from './post';
 
 const FX = tuning('render.fx', {
   impactPositive: 4, impactNegative: 3, impactGap: 45,     // ticks of black-on-white, of white-on-black, and the least time between two
   smearLife: 9, smearWhiff: .5, trailTicks: 90, ghostTicks: 46, dust: 1, sparks: 1, paint: 1, ambient: 1, front: 1,
+  glint: 30, ringReach: 1.5, blockSparks: 22, blockFlash: 7,   // px, metres in front of the rival a blow is expected at most, count, ticks
 });
 const POST = tuning('render.post', { bloom: .42, vignette: .42, grain: .3, flash3: .3, flash4: .55, drainHold: .82, reducedPulse: .95 });
 const DEG_PER_STEP = 7, MAX_STEPS = 18;
 
-interface Side { joints: RigJoints; has: boolean; trail: Trail; clock: number; prev: Pose | null; prevX: number; prevY: number; prevFacing: number; power: number; edge: string; tellAge: number; act: string; ghostPose: Pose | null; ghostX: number; ghostFacing: 1 | -1; ghost: number }
+interface Side { joints: RigJoints; has: boolean; trail: Trail; clock: number; prev: Pose | null; prevX: number; prevY: number; prevFacing: number; power: number; edge: string; now: RigJoints | null; wasPose: Pose | null; wasX: number; wasFacing: number; wind: string; windFrom: number; windTick: number; tellAge: number; glint: number; block: number; ghostPose: Pose | null; ghostX: number; ghostFacing: 1 | -1; ghost: number }
 const zero = (): Vec2 => [0, 0];
 const blankJoints = (): RigJoints => ({ head: zero(), chest: zero(), hip: zero(), handF: zero(), handB: zero(), footF: zero(), footB: zero(), tip: zero(), butt: zero() });
-const side = (): Side => ({ joints: blankJoints(), has: false, trail: createTrail(), clock: 0, prev: null, prevX: 0, prevY: 0, prevFacing: 0, power: 0, edge: BONE, tellAge: 0, act: '', ghostPose: null, ghostX: 0, ghostFacing: 1, ghost: 0 });
+const side = (): Side => ({ joints: blankJoints(), has: false, trail: createTrail(), clock: 0, prev: null, prevX: 0, prevY: 0, prevFacing: 0, power: 0, edge: BONE, now: null, wasPose: null, wasX: 0, wasFacing: 1, wind: '', windFrom: 0, windTick: 0, tellAge: 0, glint: 99, block: 99, ghostPose: null, ghostX: 0, ghostFacing: 1, ghost: 0 });
 const swinging = (a: string) => a === 'light1' || a === 'light2' || a === 'light3' || a === 'heavy' || a === 'finisher';
 
 export function createRenderer(deps: { rig: Rig }): Renderer {
@@ -37,6 +39,7 @@ export function createRenderer(deps: { rig: Rig }): Renderer {
   const post: PostState = { drain: 0, flash: 0, invert: 0, aberration: 0, vignette: 0, grain: 0, bloom: 0, time: 0 };
   // one description per figure, refilled every frame
   const fig = (): DrawFigure => ({ x: 0, ground: 0, scale: 1, facing: 1, pose: null as unknown as Pose, weapon: null, look: A.looks[0], mode: 'paint' });
+  const spot: Vec2 = [0, 0];
   const D = [fig(), fig(), fig()], probe = fig(), ghostFig = fig();
 
   const rnd = (a: number, b: number) => a + (b - a) * r();
@@ -76,15 +79,20 @@ export function createRenderer(deps: { rig: Rig }): Renderer {
     cam.event(e, A);
     switch (e.type) {
       case 'step': { const x = picX(A, e.x), f = s.fighters[e.fighter]; puffs(x, A.groundY + 1, 3, 4.6, -Math.sign(f.vx) * .5, 4, .22, 26); break; }
-      case 'dodge': { const x = picX(A, s.fighters[e.fighter].x), q = S[e.fighter]; puffs(x, A.groundY + 1, 8, 8, -e.dir * 1.7, 9, .35, 34); flakes(x, A.groundY, 6, 1.2); q.ghostPose = q.prev; q.ghostX = q.prevX; q.ghostFacing = q.prevFacing < 0 ? -1 : 1; break; }
+      case 'dodge': { const x = picX(A, s.fighters[e.fighter].x), q = S[e.fighter]; puffs(x, A.groundY + 1, 8, 8, -e.dir * 1.7, 9, .35, 34); flakes(x, A.groundY, 6, 1.2); q.ghostPose = q.wasPose; q.ghostX = q.wasX; q.ghostFacing = q.wasFacing < 0 ? -1 : 1; break; }
       case 'whoosh': S[e.fighter].power = e.heavy ? .8 : FX.smearWhiff; S[e.fighter].edge = e.fighter ? '#0f8f8a' : '#e0341c'; break;
       case 'hit': {
-        const x = picX(A, e.x), y = picY(A, e.y), dir = s.fighters[e.attacker].facing, a = dir > 0 ? 0 : Math.PI;
+        const at = S[e.attacker].now, df = S[e.target].now, dir = s.fighters[e.attacker].facing, a = dir > 0 ? 0 : Math.PI;
+        spot[0] = picX(A, e.x); spot[1] = picY(A, e.y); if (at && df) { if (e.tier === 1) crossing(at, df, spot); else landing(at, df, .45 * A.pxPerM, spot); }
+        const x = spot[0], y = spot[1];
         if (e.tier === 1) {
-          puffs(x, y, 5, 7, dir * .7, 5, .4, 26); sparks(x, y, 4, a + Math.PI, 2.4, '#c8861a'); strike(x, y, 12, 5, T.dustDark);
-          puffs(picX(A, s.fighters[e.target].x), A.groundY + 1, 4, 6, dir * 1.1, 5, .2, 30);
-          const c = picX(A, s.fighters[e.target].x), R = .62 * A.pxPerM;             // the guard shows itself where it was struck
-          for (let i = -2; i <= 2; i++) { const b = a + Math.PI + i * .32, p = pool.emit(K.Shard, c + Math.cos(b) * R, y + Math.sin(b) * R, 0, 0, 11, 4, BONE); p.grow = R; p.rot = b; p.squash = .155; p.edge = '#8a5a2a'; }
+          // wood and steel, no blood: sparks off both sides of the shaft, a shaft that rings white, and heels driven back
+          const big = e.heavy ? 1.5 : 1, foot = picX(A, s.fighters[e.target].x); S[e.target].block = 0;
+          const sh = df?.tip && df.butt ? Math.atan2(df.tip[1] - df.butt[1], df.tip[0] - df.butt[0]) : -Math.PI / 2;
+          sparks(x, y, FX.blockSparks * big * .5, sh, 5.4 * big, '#d8901a'); sparks(x, y, FX.blockSparks * big * .5, sh + Math.PI, 5.4 * big, '#d8901a');
+          strike(x, y, 19 * big, 6, '#a8741c'); if (!reduced) flare(x, y, 34 * big, '#ffd890', 8); split = Math.max(split, .2 * big);
+          puffs(foot - dir * 4, A.groundY + 1, 8 * big, 9.5 * big, dir * 3.4, 6, .5, 38); puffs(foot + dir * 14, A.groundY + 2, 6 * big, 7.5, dir * 5, 6, .3, 34); flakes(foot, A.groundY, 5, 1.3);
+          S[e.attacker].power = 0;                               // the swing stops dead: no smear sails on through the man who stopped it
         } else {
           S[e.attacker].power = 1; if (e.onBeat) S[e.attacker].edge = '#ffab00';
           sparks(x, y, e.heavy ? 30 : 18, a - .25, e.heavy ? 8 : 6, '#ff6a1c'); paint(x, y, e.heavy ? 26 : 12, a - .45, e.heavy ? 6.5 : 4.6);
@@ -96,7 +104,8 @@ export function createRenderer(deps: { rig: Rig }): Renderer {
         break;
       }
       case 'perfectRok': {
-        const x = picX(A, e.x), y = picY(A, e.y); bigMoment(x, y); split = 1; flash = Math.max(flash, POST.flash3);
+        const at = S[e.attacker].now, df = S[e.fighter].now; spot[0] = picX(A, e.x); spot[1] = picY(A, e.y); if (at && df) crossing(at, df, spot);
+        const x = spot[0], y = spot[1]; bigMoment(x, y); split = 1; flash = Math.max(flash, POST.flash3);
         sparks(x, y, 34, -Math.PI / 2, 8.5, '#ff7a1c'); strike(x, y, 36, 11, '#f0a51f'); flare(x, y, 95, '#ffc060', 22);
         ring(x, y, 8, 95, 26, BONE, '#f0a51f', 2, 1); closeIn(x, y, 20);
         for (let i = 0; i < 7; i++) { const b = r() * TAU, p = pool.emit(K.Star, x + Math.cos(b) * rnd(12, 40), y + Math.sin(b) * rnd(12, 40), 0, -.12, rnd(20, 40), rnd(5, 11), BONE); p.edge = '#f0a51f'; p.age = -rnd(4, 14); }
@@ -108,7 +117,8 @@ export function createRenderer(deps: { rig: Rig }): Renderer {
       case 'dumBreak': {
         const f = s.fighters[e.fighter], x = picX(A, f.x), y = picY(A, 1.0), d = s.fighters[e.by].facing > 0 ? 0 : Math.PI;
         shatter(x, y, .95 * A.pxPerM, 17, 9, 4.2, INK); ring(x, A.groundY, 14, 190, 40, BONE, '', 2, .16, 8);
-        paint(picX(A, e.x), picY(A, e.y), 30, d - .5, 7); sparks(picX(A, e.x), picY(A, e.y), 16, d - .3, 8, '#c8501a'); strike(picX(A, e.x), picY(A, e.y), 46, 9, INK);
+        spot[0] = picX(A, e.x); spot[1] = picY(A, e.y); const at = S[e.by].now, df = S[e.fighter].now; if (at && df) landing(at, df, .45 * A.pxPerM, spot);
+        paint(spot[0], spot[1], 30, d - .5, 7); sparks(spot[0], spot[1], 16, d - .3, 8, '#c8501a'); strike(spot[0], spot[1], 46, 9, INK);
         puffs(x, A.groundY + 1, 16, 12, 0, 30, .6, 60); flakes(x, A.groundY, 22, 2.6); closeIn(x, y, 34); drain = 1; drainFull = 70; split = 1; if (reduced) pulse = 1; else flash = Math.max(flash, POST.flash4);
         break;
       }
@@ -129,12 +139,12 @@ export function createRenderer(deps: { rig: Rig }): Renderer {
     const w = s.fighters[s.winner ?? 0], l = s.fighters[w.id === 0 ? 1 : 0]; cam.snap(1.32, (w.x + l.x) / 2, A); drain = .75; drainFull = 0;
     pool.clear(); impact = -1; lines = 0; contact = -1; puffs(picX(A, l.x), A.groundY + 2, 14, 13, 0, 42, .22, 130); flakes(picX(A, l.x), A.groundY, 20, 1.6);
   }
-  function reset() { cam.reset(); pool.clear(); for (const q of S) { q.trail.clear(); q.prev = null; q.ghost = 0; q.power = 0; q.has = false; q.clock = 0; } drain = flash = split = pulse = lines = drainFull = 0; impact = contact = -1; sinceImpact = 1e9; }
+  function reset() { cam.reset(); pool.clear(); for (const q of S) { q.trail.clear(); q.prev = null; q.ghost = 0; q.power = 0; q.has = false; q.clock = 0; q.now = null; q.wind = ''; q.glint = q.block = 99; } drain = flash = split = pulse = lines = drainFull = 0; impact = contact = -1; sinceImpact = 1e9; }
 
   const place = (d: DrawFigure, f: FighterState, pose: Pose) => { d.x = picX(A, f.x); d.ground = picY(A, f.y); d.scale = A.pxPerM; d.facing = f.facing; d.pose = pose; d.weapon = f.weapon; d.look = A.looks[f.id]; d.time = clock; };
   function sample(d: DrawFigure, q: Side, tick: number, at: number) {
-    const J = rig.solve(d); if (!J.tip) return;
-    const b = J.butt ?? J.handF; q.trail.push(J.tip[0], J.tip[1], lerp(J.tip[0], b[0], .36), lerp(J.tip[1], b[1], .36), tick, at);
+    const J = rig.solve(d); if (!J.tip) return J;
+    const b = J.butt ?? J.handF; q.trail.push(J.tip[0], J.tip[1], lerp(J.tip[0], b[0], .36), lerp(J.tip[1], b[1], .36), tick, at); return J;
   }
   /** Add this frame to the tip's trail. A swing covers its arc in two or three ticks, so the poses between are solved too. */
   function follow(f: FighterState, q: Side, pose: Pose, tick: number, ticks: number, frozen: boolean) {
@@ -145,7 +155,7 @@ export function createRenderer(deps: { rig: Rig }): Renderer {
       const steps = Math.min(MAX_STEPS, Math.ceil(Math.abs((pose.w ?? 0) - (q.prev.w ?? 0)) / DEG_PER_STEP));
       for (let i = 1; i < steps; i++) { const u = i / steps; probe.pose = rig.blend(q.prev, pose, u); probe.x = lerp(q.prevX, picX(A, f.x), u); probe.ground = lerp(q.prevY, picY(A, f.y), u); sample(probe, q, tick - ticks * (1 - u), from + ticks * u); }
     }
-    place(probe, f, pose); if (ticks > 0 || !q.trail.size) sample(probe, q, tick, q.clock);
+    place(probe, f, pose); if (ticks > 0 || !q.now) q.now = sample(probe, q, tick, q.clock); q.wasPose = q.prev; q.wasX = q.prevX; q.wasFacing = q.prevFacing;
     q.prev = pose; q.prevX = picX(A, f.x); q.prevY = picY(A, f.y); q.prevFacing = f.facing;
   }
   const keepPoint = (v: View, o: Vec2, p: Vec2) => { o[0] = viewX(v, p[0], p[1]); o[1] = viewY(v, p[0], p[1]); };
@@ -179,16 +189,18 @@ export function createRenderer(deps: { rig: Rig }): Renderer {
     lines = Math.max(0, lines - st); pool.step(st, A.groundY + 6); drainFull = Math.max(0, drainFull - st);
     const down = s.fighters[0].action === 'broken' || s.fighters[1].action === 'broken' || s.fighters[0].action === 'executed' || s.fighters[1].action === 'executed';
     if (dt > 0) { drain = drainFull > 0 ? 1 : approach(drain, s.phase === 'fight' && down ? POST.drainHold : 0, dt, s.phase === 'settle' ? .5 : .22); flash = approach(flash, 0, dt, .05); split = approach(split, 0, dt, .09); pulse = approach(pulse, 0, dt, .16); }
-    let told = false; for (const e of f.events) { if (e.type === 'phase' && e.phase === 'settle') told = true; onEvent(e, s); }
-    if (returned && !told) settle(s);
-    cam.update(s, A, dt, f.settings.shake);
-    const v = cam.view, frozen = s.hitstop > 0, held = frozen && wasFrozen; wasFrozen = frozen;     // on the first tick of a freeze the blade has still just moved
+    const frozen = s.hitstop > 0, held = frozen && wasFrozen; wasFrozen = frozen;     // on the first tick of a freeze the blade has still just moved
 
     for (let i = 0; i < 2; i++) {
       const ft = s.fighters[i], q = S[i], pose = rig.poseFor(ft, clock); follow(ft, q, pose, s.tick, ticks, held); place(D[i], ft, pose);
-      if (q.act !== ft.action) { q.act = ft.action; q.tellAge = 0; } else q.tellAge += st;
+      q.tellAge += st; q.glint += st; q.block += st; windUp(ft, q);
       q.ghost = Math.max(0, q.ghost - st);
     }
+    // the poses come first, so that what an event throws starts from where the steel is on this very tick
+    let told = false; for (const e of f.events) { if (e.type === 'phase' && e.phase === 'settle') told = true; onEvent(e, s); }
+    if (returned && !told) settle(s);
+    cam.update(s, A, dt, f.settings.shake);
+    const v = cam.view;
     // whoever is attacking is drawn on top; the fallen lie at the back
     const p = s.fighters[0], e = s.fighters[1]; let order: 0 | 1 = swinging(p.action) || p.action === 'heavyCharge' ? 0 : swinging(e.action) || e.action === 'heavyCharge' ? 1 : 0;
     if (p.action === 'down' || p.action === 'executed') order = 1; else if (e.action === 'down' || e.action === 'executed') order = 0;
@@ -217,14 +229,16 @@ export function createRenderer(deps: { rig: Rig }): Renderer {
       }
       if (!swinging(ft.action) && !frozen) q.power = 0;
     }
+    for (let i = 0; i < 2; i++) { const q = S[i], J = q.now; if (q.block < FX.blockFlash && J?.tip && J.butt) drawShaft(g, J.butt[0], J.butt[1], J.tip[0], J.tip[1], q.block / FX.blockFlash, reduced); }
     pool.draw(g, true);
-    if (contact >= 0) { const u = contact / contactLife; g.save(); g.globalAlpha = Math.min(1, (1 - u) * 2.5); drawContact(g, contactX, contactY, contactR * (.75 + .5 * Math.sqrt(u)), seed * 13 + (contact > 3 ? 1 : 0), '#ffffff', contactEdge); g.restore(); }
+    for (let i = 0; i < 2; i++) { const q = S[i], J = q.now; if (q.glint < GLINT && J?.tip) { const b = J.butt ?? J.handF; drawGlint(g, lerp(J.tip[0], b[0], .1), lerp(J.tip[1], b[1], .1), q.glint, FX.glint * (i ? 1 : .35), reduced); } }
+    if (contact >= 0) { const u = contact / contactLife; g.save(); g.globalAlpha = Math.min(1, (1 - u) * 2.5); drawContact(g, contactX, contactY, contactR * (.75 + .5 * Math.sqrt(u)), seed * 13 + (contact > 3 ? 1 : 0), reduced ? '#d9c9aa' : '#ffffff', contactEdge); g.restore(); }
     g.restore();
 
     if (front && FX.front > 0) drawFront(g, front, v, clock);
     if (FX.ambient > 0) drawAmbient(g, A, T, cam.state.x, cam.state.zoom, clock);
     if (lines > 0) { const u = lines / linesLife, x = viewX(v, linesX, linesY), y = viewY(v, linesX, linesY); g.save(); g.globalAlpha = Math.min(.85, u * 1.3); drawRays(g, x, y, 40 + Math.floor(lines / 3), INK, 46, 215 + 120 * (1 - u), .8); g.restore(); }
-    for (let i = 0; i < 2; i++) tell(g, s.fighters[i], S[i]);
+    for (let i = 0; i < 2; i++) tell(g, s, s.fighters[i], S[i]);
     finish(f, s);
   }
 
@@ -236,10 +250,26 @@ export function createRenderer(deps: { rig: Rig }): Renderer {
     for (let i = 0; i < 2; i++) { const R = 17 + i * 7 + u * 13; g.globalAlpha = (1 - u) * (i ? .5 : .85); g.lineWidth = 1.5 - u; g.beginPath(); g.arc(x + 9, y, R, -40 * DEG, 40 * DEG); g.stroke(); } g.globalAlpha = 1;
   }
 
-  function tell(g: CanvasRenderingContext2D, f: FighterState, q: Side) {
-    const charging = f.action === 'heavyCharge'; if (!f.tell || !(f.stage === 'startup' || charging) || !q.has) return;
-    const small = f.id === 0, z = cam.state.zoom, x = clamp(q.joints.head[0] - f.facing * 4, 24, W - 24), y = Math.max(40, q.joints.head[1] - (small ? 30 : 38) * z), left = charging ? 1 - f.charge : 1 - f.stageT;
-    drawClosing(g, x, y, clamp(left, 0, 1), small); drawGlyph(g, x, y, f.tell, clock, q.tellAge, f.facing, small);
+  /** Notice the tick a wind-up begins. A tapped heavy passes through heavyCharge first and is still one wind-up. */
+  function windUp(f: FighterState, q: Side) {
+    const on = f.tell && (f.stage === 'startup' || f.action === 'heavyCharge') ? f.action : '';
+    if (on && (on !== q.wind || f.actionTick < q.windTick)) {
+      const released = on === 'heavy' && q.wind === 'heavyCharge'; q.windFrom = Math.min(.95, f.stageT);
+      if (!released || q.glint > 20) { q.glint = 0; if (!released) q.tellAge = 0; }
+    }
+    q.wind = on; q.windTick = f.actionTick;
+  }
+  function tell(g: CanvasRenderingContext2D, s: DuelState, f: FighterState, q: Side) {
+    if (!q.wind || !f.tell || !q.has) return;
+    const mine = f.id === 0, z = cam.state.zoom, x = clamp(q.joints.head[0] - f.facing * 4, 32, W - 32), y = Math.max(mine ? 40 : 66, q.joints.head[1] - (mine ? 30 : 46) * z);
+    if (!mine) {       // the player knows when he pressed the button; the ring is for reading the other man
+      const foe = s.fighters[1 - f.id], v = cam.view, gap = Math.abs(foe.x - f.x), shout = f.tell === 'roar';
+      const wx = picX(A, f.x + f.facing * (shout ? .15 : Math.min(FX.ringReach, Math.max(.3, gap - .22)))), wy = picY(A, shout ? 1.55 : f.tell === 'finisher' ? .95 : 1.2);
+      // a held charge has no landing tick yet: the ring stays wide and only breathes until he lets go
+      const left = f.action === 'heavyCharge' ? .97 + .05 * Math.sin(clock * 9) : clamp((1 - f.stageT) / (1 - q.windFrom), 0, 1);
+      drawClosing(g, viewX(v, wx, wy), viewY(v, wx, wy), f.tell, left, z, clock);
+    }
+    drawGlyph(g, x, y, f.tell, clock, q.tellAge, f.facing, mine);
   }
 
   function finish(f: FrameInfo, s: DuelState) {

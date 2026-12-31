@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { CameraState, DuelState, FighterState } from '../core/contracts';
+import type { CameraState, DuelState, FighterState, RigJoints } from '../core/contracts';
 import { ARENAS } from '../core/arenas';
 import { createCamera, projectWorld, seesPastEdge, setView, type View } from './camera';
+import { crossing, landing } from './contact';
 import { createPool, K } from './particles';
 import { createTrail } from './trail';
 
@@ -50,5 +51,14 @@ describe('particles', () => {
     const p = createPool(8); for (let i = 0; i < 50; i++) p.emit(K.Spark, 0, 0, 1, 0, 10, 1, ''); expect(p.count()).toBe(8); p.step(11, 100); expect(p.count()).toBe(0);
     const s = p.emit(K.Shard, 0, 0, 1, 0, 30, 1, ''); s.age = -5; p.step(3, 100); expect(s.x).toBe(0); p.step(4, 100); expect(s.x).toBeCloseTo(2);
     const d = p.emit(K.Paint, 0, 98, 0, 3, 200, 1, ''); d.grav = .2; for (let i = 0; i < 10; i++) p.step(1, 100); expect(d.landed).toBe(true); expect(d.on).toBe(true);
+  });
+});
+
+describe('contact', () => {
+  const J = (o: Partial<RigJoints>) => ({ chest: [0, 0], handF: [0, 0], tip: null, butt: null, ...o }) as RigJoints;
+  it('finds where two shafts cross, on the defender\'s', () => { const p = crossing(J({ butt: [0, 0], tip: [10, 0] }), J({ butt: [6, 12], tip: [6, -12] }), [0, 0]); expect(p[0]).toBeCloseTo(6); expect(p[1]).toBeCloseTo(0); });
+  it('puts a clean hit on the blade when it touches him and on his chest when it does not', () => {
+    const near = landing(J({ butt: [0, 0], tip: [20, 0] }), J({ chest: [15, 4] }), 10, [0, 0]); expect(near).toEqual([15, 0]);
+    expect(landing(J({ butt: [0, 0], tip: [20, 0] }), J({ chest: [60, 4] }), 10, [0, 0])).toEqual([60, 4]);
   });
 });

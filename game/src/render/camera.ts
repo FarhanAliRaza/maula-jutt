@@ -15,7 +15,7 @@ export const CAM = tuning('render.camera', {
 });
 export const SHAKE = tuning('render.shake', {
   maxPx: 15, maxTilt: 3.2, decay: 1.7, speed: 1,
-  tier1: .16, tier2: .3, heavy: .48, tier3: .55, tier4: .95, roar: .6, kick4: 5,
+  tier1: .26, tier2: .3, heavy: .48, tier3: .55, tier4: .95, roar: .6, kick4: 5,
 });
 
 const CX = LOGICAL_W / 2, CY = LOGICAL_H / 2;

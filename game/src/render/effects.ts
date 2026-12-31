@@ -87,11 +87,14 @@ export function drawCharge(g: CanvasRenderingContext2D, bx: number, by: number, 
      unblockable  a guard ring cut through by a cross
      roar         waves opening from a mouth
      finisher     an eight-bladed sun
-   A thin circle closes on it and touches when the blow can land. */
+   It sits on a dark plate so it stands out from sky, crop and crowd alike. */
 const COL: Record<TellKind, string> = { light: BONE, heavy: '#ffc93c', unblockable: '#ff4a32', roar: '#ff8a3c', finisher: '#ffffff' };
 export function drawGlyph(g: CanvasRenderingContext2D, x: number, y: number, kind: TellKind, t: number, age: number, facing: number, small: boolean) {
-  const pop = clamp(age / 7, 0, 1), s = Math.max(.01, easeOutBack(pop, 2.4)) * (small ? .62 : 1) * (kind === 'light' ? 1.25 : 1);
-  g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha = small ? .75 : 1; g.lineCap = 'round'; g.lineJoin = 'round';
+  const pop = clamp((age + 1) / 6, 0, 1), s = Math.max(.01, easeOutBack(pop, 2.4)) * (small ? .62 : 1.45);
+  g.save(); g.translate(x, y); g.scale(s, s);
+  if (!small) { g.globalAlpha = .82; g.fillStyle = INK; g.beginPath(); g.arc(0, 0, 18.5, 0, TAU); g.fill(); g.globalAlpha = 1; g.strokeStyle = COL[kind]; g.lineWidth = 1; g.stroke(); }
+  if (kind === 'light') g.scale(1.3, 1.3);
+  g.globalAlpha = small ? .75 : 1; g.lineCap = 'round'; g.lineJoin = 'round';
   const col = COL[kind], stroke = (w: number) => { g.strokeStyle = INK; g.lineWidth = w + 3.2; g.stroke(); g.strokeStyle = col; g.lineWidth = w; g.stroke(); }, fill = () => { g.strokeStyle = INK; g.lineWidth = 3.4; g.stroke(); g.fillStyle = col; g.fill(); };
   switch (kind) {
     case 'light': g.beginPath(); g.moveTo(-6 * facing, -7); g.quadraticCurveTo(5 * facing, -5, 6 * facing, 7); g.quadraticCurveTo(1 * facing, -1, -6 * facing, -7); g.closePath(); fill(); break;
@@ -102,7 +105,50 @@ export function drawGlyph(g: CanvasRenderingContext2D, x: number, y: number, kin
   }
   g.restore();
 }
-export function drawClosing(g: CanvasRenderingContext2D, x: number, y: number, left: number, small: boolean) {
-  const k = small ? .62 : 1, R = (15 + 20 * left) * k; g.save(); g.globalAlpha = (1 - left * .75) * (small ? .5 : .95);
-  g.beginPath(); g.arc(x, y, R, 0, TAU); g.strokeStyle = INK; g.lineWidth = 2.6; g.stroke(); g.strokeStyle = BONE; g.lineWidth = 1.1; g.stroke(); g.restore();
+
+/* The timing cue: a ring around the place where the blow will land. left runs 1..0 over the start-up, so the ring is a
+   bead on the last tick before contact and gone on contact. Its outline says what the blow is:
+     light        one thin ring
+     heavy        a thick ring with four notches biting inward
+     unblockable  a broken ring of six pieces, spiked outward, turning, with a cross where the others have a dot
+     roar         a rippling ring
+     finisher     eight blades closing in */
+const RING: Record<TellKind, number> = { light: 50, heavy: 60, unblockable: 60, roar: 58, finisher: 66 };
+export function drawClosing(g: CanvasRenderingContext2D, x: number, y: number, kind: TellKind, left: number, zoom: number, t: number) {
+  const R = (3 + RING[kind] * left) * zoom, near = 1 - left, col = COL[kind], small = Math.min(1, R / 20);
+  g.save(); g.lineCap = kind === 'unblockable' ? 'butt' : 'round'; g.lineJoin = 'round'; g.globalAlpha = .8 + .2 * Math.min(1, near * 2);
+  const line = (w: number) => { g.strokeStyle = INK; g.lineWidth = w + 2.6; g.stroke(); g.strokeStyle = col; g.lineWidth = w; g.stroke(); };
+  const solid = () => { g.strokeStyle = INK; g.lineWidth = 2.4; g.stroke(); g.fillStyle = col; g.fill(); };
+  switch (kind) {
+    case 'light': g.beginPath(); g.arc(x, y, R, 0, TAU); line(1.6 + .8 * near); break;
+    case 'heavy': {
+      g.beginPath(); g.arc(x, y, R, 0, TAU); line(3.6 + 1.2 * near); g.beginPath();
+      for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + TAU / 8, h = 5 / Math.max(6, R), d = R - 13 * small; g.moveTo(x + Math.cos(a - h) * R, y + Math.sin(a - h) * R); g.lineTo(x + Math.cos(a + h) * R, y + Math.sin(a + h) * R); g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); g.closePath(); }
+      solid(); break;
+    }
+    case 'unblockable': {
+      const turn = t * 1.1, n = 6; g.beginPath(); for (let i = 0; i < n; i++) { const a = turn + i * TAU / n; g.moveTo(x + Math.cos(a - .36) * R, y + Math.sin(a - .36) * R); g.arc(x, y, R, a - .36, a + .36); } line(3 + near);
+      g.beginPath(); for (let i = 0; i < n; i++) { const a = turn + i * TAU / n, d = R + 15 * (.35 + .65 * small); g.moveTo(x + Math.cos(a - .2) * R, y + Math.sin(a - .2) * R); g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); g.lineTo(x + Math.cos(a + .2) * R, y + Math.sin(a + .2) * R); g.closePath(); } solid(); break;
+    }
+    case 'roar': g.beginPath(); for (let i = 0; i <= 72; i++) { const a = i * TAU / 72, d = R * (1 + .07 * Math.sin(a * 9 + t * 9)); g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } line(2.4 + near); break;
+    case 'finisher': g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + left * 1.2, d = R + 15 * (.4 + .6 * small), h = .16; g.moveTo(x + Math.cos(a) * R * .82, y + Math.sin(a) * R * .82); g.lineTo(x + Math.cos(a - h) * d, y + Math.sin(a - h) * d); g.lineTo(x + Math.cos(a + h) * d, y + Math.sin(a + h) * d); g.closePath(); } solid(); break;
+  }
+  if (kind === 'unblockable') { const c = 5; g.beginPath(); g.moveTo(x - c, y - c); g.lineTo(x + c, y + c); g.moveTo(x + c, y - c); g.lineTo(x - c, y + c); line(2.4); }
+  else { g.beginPath(); g.arc(x, y, 2.4, 0, TAU); solid(); }
+  g.restore();
+}
+
+/** Light catching the blade as it starts to move. age in ticks. dark: no white, a grey star cut out in ink. */
+export const GLINT = 8;
+export function drawGlint(g: CanvasRenderingContext2D, x: number, y: number, age: number, big: number, dark: boolean) {
+  const s = big * (age < 1 ? .8 : 1 - Math.pow((age - 1) / (GLINT - 1), 2)); if (s <= .5) return;
+  g.save(); const rot = .12 + age * .03;
+  if (!dark) { const R = s * 1.5, im = glow('#fff0c0'); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .8; g.drawImage(im, x - R, y - R, R * 2, R * 2); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+  star(g, x, y, s * 1.3, rot, INK); star(g, x, y, s, rot, dark ? '#9c8f86' : '#ffffff'); g.restore();
+}
+
+/** The struck shaft of a man who blocked: it rings white from the point of contact outward. u runs 0..1. */
+export function drawShaft(g: CanvasRenderingContext2D, ax: number, ay: number, bx: number, by: number, u: number, dark: boolean) {
+  const k = 1 - u; g.save(); g.lineCap = 'round'; g.globalAlpha = Math.min(1, k * 2); g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by);
+  g.strokeStyle = INK; g.lineWidth = 3.4 + 4.6 * k; g.stroke(); g.strokeStyle = dark ? '#c9b490' : BONE; g.lineWidth = 1.2 + 3.6 * k; g.stroke(); g.restore();
 }
