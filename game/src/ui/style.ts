@@ -66,6 +66,12 @@ export const css = (art: { stroke: string; panel: string; paper: string }) => `
 .lk .title .menu{position:absolute;inset-inline-end:calc(var(--u)*34);right:calc(var(--u)*34);left:auto;top:calc(var(--u)*206);width:calc(var(--u)*226)}
 .lk .title .menu .row{font:400 calc(var(--u)*19*var(--k))/1.2 var(--disp);min-height:calc(var(--u)*29);text-shadow:0 0 calc(var(--u)*3) ${C.ink},0 calc(var(--u)*1.4) 0 ${C.ink}}
 .lk .title .menu .row::after{content:'';position:absolute;inset:0 calc(var(--u)*2);background:rgba(14,10,8,.62);clip-path:polygon(0 8%,99% 0,100% 92%,1% 100%);z-index:-2}
+.lk .note{font-size:calc(var(--u)*10.5*var(--k));font-weight:500;line-height:1.25;color:${C.dust};padding:0 calc(var(--u)*18) calc(var(--u)*3)}
+.lk .arab .note{line-height:1.8}
+.lk .title .menu .note{color:${C.bone};background:rgba(14,10,8,.62);margin:0 calc(var(--u)*2) calc(var(--u)*2);padding-block:calc(var(--u)*1.5) calc(var(--u)*2.5)}
+.lk .title .menu .val{font:500 calc(var(--u)*13*var(--k))/1.2 var(--body);gap:0;margin-inline-end:calc(var(--u)*-12)}
+.lk .title .menu .val .word{min-width:calc(var(--u)*42)}
+.lk .title .menu .val .arr{padding:calc(var(--u)*5) calc(var(--u)*7)}
 .lk .title .hints{right:calc(var(--u)*40);bottom:calc(var(--u)*20);color:${C.bone};text-shadow:0 0 calc(var(--u)*3) ${C.ink},0 0 calc(var(--u)*2) ${C.ink}}
 .lk .title .tally{position:absolute;left:calc(var(--u)*22);bottom:calc(var(--u)*18);font-size:calc(var(--u)*12*var(--k));font-weight:700;text-shadow:0 0 calc(var(--u)*3) ${C.ink},0 0 calc(var(--u)*2) ${C.ink}}
 
@@ -77,6 +83,10 @@ export const css = (art: { stroke: string; panel: string; paper: string }) => `
 .lk .board.wide{left:50%;transform:translate(-50%,-50%);width:calc(var(--u)*430);padding:calc(var(--u)*17) calc(var(--u)*34) calc(var(--u)*16)}
 .lk .board.wide h2{font-size:calc(var(--u)*25*var(--k));margin-bottom:calc(var(--u)*4)}
 .lk .board.wide .row{min-height:calc(var(--u)*21.5)}
+.lk .board.long{padding:calc(var(--u)*13) calc(var(--u)*34) calc(var(--u)*12)}
+.lk .board.long .row{min-height:calc(var(--u)*19.8)}
+.lk .arab .board.long .row{line-height:1.6}
+.lk .arab .board.long h2{line-height:1.5}
 .lk .board .row.sub{margin-top:calc(var(--u)*4)}
 .lk .veil>.hints{left:0;right:0;justify-content:center;bottom:calc(var(--u)*6);text-shadow:0 0 calc(var(--u)*3) ${C.ink}}
 .lk .board.tall{width:calc(var(--u)*590);padding:calc(var(--u)*17) calc(var(--u)*40) calc(var(--u)*16)}
@@ -102,6 +112,8 @@ export const css = (art: { stroke: string; panel: string; paper: string }) => `
 .lk .stats div{padding:calc(var(--u)*4) calc(var(--u)*1);font-size:calc(var(--u)*9.6*var(--k));line-height:1.1;color:#5a3c22}
 .lk .arab .stats div{line-height:1.7}
 .lk .stats b{display:block;font:500 calc(var(--u)*15)/1.2 var(--mono);color:#2a1a10}
+.lk .slide .offer{margin:calc(var(--u)*-4) 0 calc(var(--u)*7);text-align:center;font-weight:700;color:#a3140f;font-size:calc(var(--u)*13*var(--k));line-height:1.3}
+.lk .arab .slide .offer,.lk .arab .slide .tally{line-height:1.8}
 .lk .slide .tally{text-align:center;font-weight:700;font-size:calc(var(--u)*12*var(--k));margin-bottom:calc(var(--u)*5)}
 .lk .slide .row{color:#2a1a10}
 .lk .slide .row.sel{color:#fff6de}
@@ -132,6 +144,7 @@ export const css = (art: { stroke: string; panel: string; paper: string }) => `
 .lk .lab summary::before{content:'+';width:1.2em;color:${C.dust}}
 .lk .lab details[open] summary::before{content:'-'}
 .lk .lab summary span{flex:1}
+.lk .lab summary.now{color:${C.sarson};box-shadow:inset .3em 0 0 ${C.sarson}}
 .lk .lab label{display:grid;grid-template-columns:1fr 5.4em 4em;gap:.5em;align-items:center;padding:.2em .7em;color:${C.dust}}
 .lk .lab label.mod{color:${C.sarson}}
 .lk .lab label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

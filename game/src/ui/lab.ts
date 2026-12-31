@@ -1,4 +1,4 @@
-import type { FrameInfo, Stage } from '../core/contracts';
+import type { Difficulty, FrameInfo, Stage } from '../core/contracts';
 import { resetTuning, tuningDefaults, tuningGroups } from '../core/tuning';
 
 /** Slider limits for a number we know nothing about but its default. */
@@ -14,6 +14,8 @@ export function sliderRange(def: number): { min: number; max: number; step: numb
   return def < 0 ? { min: -max, max: 0, step } : { min: 0, max, step };
 }
 const show = (v: number) => String(+v.toPrecision(4));
+const LEVEL = /^(sim\.difficulty|ai\.shamsher)\.(easy|normal|hard)$/;   // three groups with the same fields: the header has to say which
+const head = (m: RegExpExecArray) => (m[1] === 'ai.shamsher' ? 'his brain: ' : 'difficulty: ') + m[2];
 const TONE: Record<Stage, string> = { none: '#3b2f26', startup: '#f0b51f', active: '#d3261c', recovery: '#1b8a86' };
 const HISTORY = 120;
 
@@ -22,16 +24,24 @@ export function createLab(): Lab {
   const el = document.createElement('div'); el.className = 'lab'; el.dir = 'ltr';
   el.innerHTML = '<div class="read"><div class="txt"></div><canvas width="120" height="9"></canvas></div><div class="bar"><button data-a="all">reset all</button><button data-a="copy">copy changes</button></div><div class="body"></div>';
   const txt = el.querySelector<HTMLElement>('.txt')!, cv = el.querySelector('canvas')!, g = cv.getContext('2d')!, body = el.querySelector<HTMLElement>('.body')!;
-  let built = ''; let syncs: (() => void)[] = []; let lastTick = -1, lastMove = '';
+  let built = ''; let syncs: (() => void)[] = []; let lastTick = -1, lastMove = '', level: Difficulty | null = null;
   const history: [string, string][] = [];
 
+  /** Show the level being fought, fold the other two away. Runs when the level changes, so a group opened by hand stays open. */
+  function mark(open: boolean) {
+    for (const box of body.querySelectorAll<HTMLDetailsElement>('details')) {
+      const m = LEVEL.exec(box.dataset.g!); if (!m) continue;
+      const now = m[2] === level, sum = box.querySelector('summary')!; sum.classList.toggle('now', now);
+      sum.querySelector('span')!.textContent = `${head(m)}${now ? ' (this duel)' : ''}`; if (open) box.open = now;
+    }
+  }
   function build() {
     const open = new Set([...body.querySelectorAll('details[open]')].map(d => (d as HTMLElement).dataset.g));
     body.innerHTML = ''; syncs = [];
     for (const [name, group] of tuningGroups()) {
       const defs = tuningDefaults(name) ?? group, box = document.createElement('details'); box.dataset.g = name; box.open = open.has(name);
       const sum = document.createElement('summary'), title = document.createElement('span'), reset = document.createElement('button');
-      title.textContent = name; reset.textContent = 'reset'; sum.append(title, reset); box.append(sum); body.append(box);
+      title.textContent = LEVEL.test(name) ? head(LEVEL.exec(name)!) : name; title.title = name; reset.textContent = 'reset'; sum.append(title, reset); box.append(sum); body.append(box);
       reset.addEventListener('click', e => { e.preventDefault(); resetTuning(name); syncs.forEach(s => s()); reset.blur(); });
       for (const key of Object.keys(defs)) {
         const lab = document.createElement('label'), n = document.createElement('span'), input = document.createElement('input'), out = document.createElement('output');
@@ -57,7 +67,8 @@ export function createLab(): Lab {
     update(f) {
       /* Modules register their numbers whenever they load, so rebuild when the set of groups changes. */
       const sig = [...tuningGroups()].map(([k, v]) => k + Object.keys(v).length).join();
-      if (sig !== built) { built = sig; build(); }
+      const is = f.state.difficulty ?? 'normal', fresh = is !== level || !/difficulty/.test(built); level = is;
+      if (sig !== built) { built = sig; build(); mark(fresh); } else if (fresh) mark(true);
       const s = f.state, p = s.fighters[0], q = s.fighters[1];
       if (s.tick !== lastTick) {
         if (s.tick < lastTick) history.length = 0;

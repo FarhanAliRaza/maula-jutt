@@ -18,7 +18,7 @@ const TOP = 15, EDGE = 18, LONGEST = 260;        // px of the longer breath. The
 const FADE = { hold: 2.2, half: .35, rest: .32 };   // seconds a meter stays up after it changed, how fast it fades, and to what
 const LESSON = ['vaar', 'heavy', 'rok', 'dodge', 'roar'] as const;
 const LESSON_NAME: Record<typeof LESSON[number], StringKey> = { vaar: 'vaar', heavy: 'heavy', rok: 'rok', dodge: 'dodge', roar: 'bharak' };
-const LEARNT_KEY = 'lalkara.moves.v1', HINTS_KEY = 'lalkara.hints.v1';
+const LEARNT_KEY = 'lalkara.moves.v1', HINTS_KEY = 'lalkara.hints.v1', ASKED_KEY = 'lalkara.hints.asked.v1';
 const HINT: Record<HintId, StringKey> = { rok: 'cRok', tap: 'cTap', glow: 'cGlow', breath: 'cBreath', bharak: 'cBharak' };
 const TAAL_X = 320;                              // Shamsher's breath line is the longer, and still ends well short of here
 
@@ -41,6 +41,9 @@ export function createHud(): Hud {
     load: () => { try { return localStorage.getItem(HINTS_KEY); } catch { return null; } },
     save: s => { try { if (s === null) localStorage.removeItem(HINTS_KEY); else localStorage.setItem(HINTS_KEY, s); } catch { /* it will teach again next time */ } },
   });
+
+  /* At the hardest level nobody talks to you, unless you have asked for the hints yourself. */
+  let asked = false; try { asked = !!localStorage.getItem(ASKED_KEY); } catch { /* fine */ }
 
   const finishLesson = () => { if (learnt) return; learnt = true; try { localStorage.setItem(LEARNT_KEY, '1'); } catch { /* fine */ } };
 
@@ -215,7 +218,7 @@ export function createHud(): Hud {
 
   return {
     busy: () => promptAlpha > .1 || lessonAlpha > .1,
-    teachAgain() { coach.forget(); learnt = false; fightTime = 0; done.clear(); try { localStorage.removeItem(LEARNT_KEY); } catch { /* fine */ } },
+    teachAgain() { coach.forget(); learnt = false; asked = true; fightTime = 0; done.clear(); try { localStorage.removeItem(LEARNT_KEY); localStorage.setItem(ASKED_KEY, '1'); } catch { /* fine */ } },
     draw(g, f, app, project) {
       const s = f.state;
       if (s.tick < lastTick) {                                   // a new duel
@@ -245,7 +248,7 @@ export function createHud(): Hud {
       if (joshAlpha > .01) drawJosh(g, f);
       if (fight) { drawTaal(g, f, app); drawFightPrompts(g, f, app, project); }
       drawOpener(g, f, app);
-      const hint = coach.update(f); if (hint) drawCoach(g, hint.id, hint.alpha, app);
+      const hint = coach.update(f); if (hint && (s.difficulty !== 'hard' || asked)) drawCoach(g, hint.id, hint.alpha, app);
 
       if (!learnt) {
         if (fight) {

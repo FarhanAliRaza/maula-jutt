@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { DuelStats, FighterState, FrameInfo, GameEvent } from '../core/contracts';
 import { Coach, LEARNT, type HintId } from './coach';
 import { sliderRange } from './lab';
+import { Streak } from './level';
 import { MenuNav, Repeater } from './menu';
 import { LANGS, STRINGS, t, tokens, type Entry } from './strings';
 import { why } from './why';
@@ -96,5 +97,21 @@ describe('why, for a man who never guarded', () => {
     const s = stats({ hitsLanded: [2, 9], hitsBlocked: [1, 5], playerHitDuring: { idle: 5 } });
     expect(why(s, false, 'en')).toBe('You stopped one of his ten blows. Hold {rok} when he swings: Rok stops his cuts.');
     expect(why({ ...s, hitsBlocked: [2, 0] }, false, 'en')).toContain('stood still');
+  });
+});
+
+describe('level', () => {
+  it('a dial turns with left and right and still acts on select', () => {
+    const n = new MenuNav(); n.reset(['dial', 'action']);
+    expect(n.step({ ...none, move: 1 })).toEqual({ type: 'adjust', dir: 1 }); expect(n.step({ ...none, select: true })).toEqual({ type: 'select' }); n.step({ ...none, vert: 1 }); expect(n.index).toBe(1);
+    expect(n.step({ ...none, move: 1 })).toBe(null); expect(n.index).toBe(1);
+  });
+  it('invites a winner up and nobody past the top', () => {
+    const s = new Streak(); expect(s.record(true, 'easy')?.to).toBe('normal'); expect(s.record(true, 'normal')?.to).toBe('hard'); expect(s.record(true, 'hard')).toBe(null);
+  });
+  it('offers an easier level after three straight losses at one level', () => {
+    const s = new Streak(); s.record(false, 'normal'); s.record(false, 'normal'); expect(s.record(false, 'normal')).toEqual({ to: 'easy', key: 'tryDown' }); expect(s.record(false, 'normal')?.to).toBe('easy');
+    expect(s.record(false, 'hard')).toBe(null); expect(s.record(false, 'hard')).toBe(null); expect(s.record(false, 'hard')?.to).toBe('normal');
+    s.record(true, 'hard'); expect(s.record(false, 'hard')).toBe(null); for (let i = 0; i < 4; i++) expect(s.record(false, 'easy')).toBe(null);
   });
 });

@@ -1,7 +1,8 @@
-import type { AppActions, AppState, DuelState, InputFrame, Lang, Screen, Settings } from '../core/contracts';
+import type { AppActions, AppState, Difficulty, DuelState, InputFrame, Lang, Screen, Settings } from '../core/contracts';
 import { Btn, TICK_HZ } from '../core/contracts';
 import { clamp } from '../core/math';
 import { glyph } from './glyphs';
+import { LEVEL_NAME, LEVEL_NOTE, LEVELS, Streak } from './level';
 import { MenuNav, Repeater, type RowKind } from './menu';
 import { createVertical } from './nav';
 import { DISPLAY, NASTA, posterWear, signLetters, titlePoster } from './paint';
@@ -11,8 +12,9 @@ import { why } from './why';
 type Sub = 'main' | 'options' | 'controls';
 interface Row {
   kind: RowKind; label: string; run?: () => void; gapBefore?: boolean;
-  value?: () => string;                                         // choice: the word shown. action: a word that answers the press
+  value?: () => string;                                         // choice, dial: the word shown. action: a word that answers the press
   num?: () => number; range?: [number, number, number, number]; // range: min, max, step, default
+  note?: () => string;                                          // a small line under the row
   change?: (dir: -1 | 1) => void; set?: (v: number) => void;
 }
 type Sound = 'move' | 'select' | 'back' | 'reel' | 'card';
@@ -26,7 +28,8 @@ const LOCK: Partial<Record<Screen, number>> = { result: 40, censor: 12, title: 8
 export function createScreens(root: HTMLElement, act: AppActions, hud: { teachAgain(): void }) {
   const nav = new MenuNav(), across = new Repeater(), down = new Repeater(), vertical = createVertical(window);
   let key = '', sub: Sub = 'main', screen: Screen = 'boot', el: HTMLElement | null = null, rows: Row[] = [], rowEls: HTMLElement[] = [], syncs: (() => void)[] = [];
-  let taught = false, lock = 0, photoFrom: Screen = 'duel', queued: (() => void) | null = null, app: AppState | null = null, resultLine: { won: boolean; state: DuelState } | null = null;
+  let taught = false, lock = 0, photoFrom: Screen = 'duel', queued: (() => void) | null = null, app: AppState | null = null, resultLine: { won: boolean; state: DuelState; played: Difficulty; offer: ReturnType<Streak['record']> } | null = null;
+  const streak = new Streak();
 
   /* The interface has no line to the sound module, so it says what happened and lets the app decide. */
   const sound = (s: Sound) => window.dispatchEvent(new CustomEvent('lalkara:ui', { detail: s }));
@@ -40,6 +43,10 @@ export function createScreens(root: HTMLElement, act: AppActions, hud: { teachAg
   const leavePhoto = () => { if (photoFrom === 'duel') queued = () => act.resume(); else act.photo(false); };
   const set = (patch: Partial<Settings>) => { act.setSettings(patch); syncs.forEach(s => s()); };
 
+  const pick = <K extends 'lang' | 'arena' | 'difficulty'>(k: K, list: Settings[K][], d: number) => { const n = list.length; set({ [k]: list[(Math.max(0, list.indexOf(app!.settings[k])) + d + n) % n] } as Partial<Settings>); };
+  const level = (d: Difficulty) => L(LEVEL_NAME[d]);
+  const levelRow = (): Pick<Row, 'value' | 'note' | 'change'> => ({ value: () => level(app!.settings.difficulty), change: d => pick('difficulty', LEVELS, d), note: () => L(LEVEL_NOTE[app!.settings.difficulty]) + (screen === 'paused' ? ' ' + L('nextDuel') : '') });
+
   /* ---- the lists ---- */
   function optionRows(): Row[] {
     const s = app!.settings;
@@ -48,8 +55,8 @@ export function createScreens(root: HTMLElement, act: AppActions, hud: { teachAg
       const put = (v: number) => set({ [k]: clamp(Math.round(v * 20) / 20, 0, max) });
       return { kind: 'range', label: L(label), num: () => s[k], range: [0, max, .05, def], change: d => put(s[k] + d * .05), set: put };
     };
-    const pick = <K extends 'lang' | 'arena'>(k: K, list: Settings[K][], d: number) => set({ [k]: list[(Math.max(0, list.indexOf(s[k])) + d + list.length) % list.length] } as Partial<Settings>);
     return [
+      { kind: 'choice', label: L('optRival'), ...levelRow() },
       flag('optFlashes', 'reduceFlashes'), slide('optHitstop', 'hitstop', 1.5, 1), slide('optShake', 'shake', 1.5, 1),
       slide('optMaster', 'master', 1, .9), slide('optMusic', 'music', 1, .8), slide('optSfx', 'sfx', 1, 1),
       flag('optSubtitles', 'subtitles'),
@@ -63,9 +70,14 @@ export function createScreens(root: HTMLElement, act: AppActions, hud: { teachAg
     const A = (k: StringKey, run: () => void, gapBefore = false): Row => ({ kind: 'action', label: L(k), run, gapBefore });
     if (sub === 'options') return optionRows();
     if (sub === 'controls') return [A('back', () => go('main'))];
-    if (screen === 'title') return [A('start', () => act.startDuel()), A('options', () => go('options')), A('controls', () => go('controls'))];
+    if (screen === 'title') return [{ kind: 'dial', label: L('start'), run: () => act.startDuel(), ...levelRow() }, A('options', () => go('options')), A('controls', () => go('controls'))];
     if (screen === 'paused') return [A('resume', () => { queued = () => act.resume(); }), A('options', () => go('options')), A('controls', () => go('controls')), A('photo', toPhoto), A('restart', () => act.startDuel(), true), A('toTitle', () => act.toTitle())];
-    if (screen === 'result') return [A('rematch', () => act.startDuel()), A('toTitle', () => act.toTitle())];
+    if (screen === 'result') {
+      const o = resultLine?.offer;
+      return [{ ...A('rematch', () => act.startDuel()), value: () => level(app!.settings.difficulty) },
+        ...(o ? [{ kind: 'action' as const, label: L('rematchAs', { level: level(o.to) }), run: () => { act.setSettings({ difficulty: o.to }); act.startDuel(); } }] : []),
+        A('toTitle', () => act.toTitle())];
+    }
     return [];
   }
 
@@ -75,7 +87,7 @@ export function createScreens(root: HTMLElement, act: AppActions, hud: { teachAg
     rows.forEach((r, i) => {
       const li = document.createElement('div'); li.className = 'row' + (r.gapBefore ? ' sub' : ''); li.tabIndex = 0;
       const mark = document.createElement('i'), label = document.createElement('span'); mark.className = 'mark'; label.textContent = r.label; li.append(mark, label);
-      if (r.kind === 'choice') {
+      if (r.kind === 'choice' || r.kind === 'dial') {
         li.setAttribute('role', 'menuitem');
         const v = document.createElement('span'); v.className = 'val'; v.innerHTML = '<span class="arr" data-d="-1">‹</span><span class="word"></span><span class="arr" data-d="1">›</span>'; li.append(v);
         const w = v.querySelector('.word')!; syncs.push(() => { w.textContent = r.value!(); li.setAttribute('aria-label', r.label + ': ' + r.value!()); });
@@ -96,10 +108,12 @@ export function createScreens(root: HTMLElement, act: AppActions, hud: { teachAg
       li.addEventListener('focus', () => { if (nav.index !== i) choose(i); });
       li.addEventListener('click', e => {
         e.stopPropagation(); if (lock > 0) return; choose(i);
-        if (r.kind === 'action') activate(r);
-        else if (r.kind === 'choice') { r.change!((e.target as HTMLElement).dataset.d === '-1' ? -1 : 1); sound('select'); }
+        const arrow = (e.target as HTMLElement).dataset.d;
+        if (r.kind === 'action' || (r.kind === 'dial' && !arrow)) activate(r);
+        else if (r.kind !== 'range') { r.change!(arrow === '-1' ? -1 : 1); sound('select'); }
       });
       ul.append(li); rowEls.push(li);
+      if (r.note) { const n = document.createElement('div'); n.className = 'note'; n.setAttribute('role', 'status'); ul.append(n); syncs.push(() => { n.textContent = r.note!(); }); }
     });
     syncs.forEach(s => s());
     return ul;
@@ -123,7 +137,7 @@ export function createScreens(root: HTMLElement, act: AppActions, hud: { teachAg
     return d;
   }
   function board(host: HTMLElement) {
-    const b = document.createElement('div'), h = document.createElement('h2'); b.className = 'board' + (sub === 'main' ? '' : ' wide' + (sub === 'controls' ? ' tall' : ''));
+    const b = document.createElement('div'), h = document.createElement('h2'); b.className = 'board' + (sub === 'main' ? '' : ' wide' + (sub === 'controls' ? ' tall' : sub === 'options' ? ' long' : ''));
     h.textContent = L(sub === 'main' ? 'paused' : sub); b.append(h); if (sub === 'controls') b.append(verbsEl()); b.append(listEl()); host.append(b);
     host.insertAdjacentHTML('beforeend', hints());
   }
@@ -174,7 +188,7 @@ export function createScreens(root: HTMLElement, act: AppActions, hud: { teachAg
       cls('result'); const { won, state } = resultLine, st = state.stats, sec = Math.round(st.ticks / TICK_HZ), n = (v: number) => String(v);
       const cells: [string, StringKey][] = [[`${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`, 'stTime'], [n(st.hitsLanded[0]), 'stLanded'], [n(st.hitsLanded[1]), 'stTaken'], [n(st.perfectRoks[0] + st.perfectDodges[0]), 'stPerfect'], [n(st.onBeatHits[0]), 'stBeat']];
       const s = document.createElement('div'); s.className = 'slide';
-      s.innerHTML = `<div class="int">${esc(L('interval'))}</div><h2>${esc(L(won ? 'won' : 'lost'))}</h2><p class="why">${tokens(why(st, won, lang)).map(p => ('glyph' in p ? cap(p.glyph) : esc(p.text))).join(' ')}</p><div class="stats">${cells.map(([v, k]) => `<div><b>${v}</b>${esc(L(k))}</div>`).join('')}</div><div class="tally">${tally()}</div>`;
+      s.innerHTML = `<div class="int">${esc(L('interval'))}</div><h2>${esc(L(won ? 'won' : 'lost'))}</h2><p class="why">${tokens(why(st, won, lang)).map(p => ('glyph' in p ? cap(p.glyph) : esc(p.text))).join(' ')}</p>${resultLine.offer ? `<p class="offer">${esc(L(resultLine.offer.key, { level: level(resultLine.offer.to) }))}</p>` : ''}<div class="stats">${cells.map(([v, k]) => `<div><b>${v}</b>${esc(L(k))}</div>`).join('')}</div><div class="tally">${esc(L('optRival'))}: ${esc(level(resultLine.played))} · ${tally()}</div>`;
       s.append(listEl()); d.append(s);
     } else return;
     root.prepend(d); el = d; mark();
@@ -187,7 +201,11 @@ export function createScreens(root: HTMLElement, act: AppActions, hud: { teachAg
       if (queued) { const q = queued; queued = null; q(); }       // after the tick, so the press that left a menu is not also a blow
       if (a.screen !== screen) {
         screen = a.screen; sub = 'main'; lock = LOCK[screen] ?? 0; across.block(); down.block();
-        if (screen === 'result') { resultLine = { won: state.winner === 0, state }; sound('card'); }
+        if (screen === 'result') { 
+          const won = state.winner === 0, played = state.difficulty ?? 'normal', offer = streak.record(won, played);
+          /* If he has already changed the level in the options, there is nothing left to suggest. */
+          resultLine = { won, state, played, offer: offer && offer.to !== a.settings.difficulty ? offer : null }; sound('card');
+        }
         nav.reset([], 0);
       }
       const now = [screen, sub, a.settings.lang, a.device, screen === 'title' ? root.clientWidth : ''].join('/');
@@ -213,7 +231,7 @@ export function createScreens(root: HTMLElement, act: AppActions, hud: { teachAg
       if (!e) return;
       const r = rows[nav.index];
       if (e.type === 'move') { sound('move'); mark(); }
-      else if (e.type === 'adjust') { r.change!(isRtl(a.settings.lang) && r.kind === 'choice' ? (-e.dir as -1 | 1) : e.dir); sound('move'); }
+      else if (e.type === 'adjust') { r.change!(isRtl(a.settings.lang) && r.kind !== 'range' ? (-e.dir as -1 | 1) : e.dir); sound('move'); }
       else if (e.type === 'cycle') { r.change!(1); sound('select'); }
       else if (e.type === 'grab' || e.type === 'drop') { sound('select'); mark(); }
       else if (e.type === 'select') activate(r);
