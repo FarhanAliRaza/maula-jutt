@@ -49,7 +49,7 @@ const body = (): Body => ({
 const fighter = (id: FighterId, x: number, dumMax: number): FighterState => ({
   id, x, y: 0, vx: 0, facing: id === 0 ? 1 : -1, weapon: 'gandasa', action: 'idle', actionTick: 0, stage: 'none', stageT: 0,
   moveId: null, combo: 0, charge: 0, dum: dumMax, dumMax, josh: JOSH.start, invulnerable: false, guarding: false,
-  perfectWindow: false, hitTick: -1, tell: null,
+  perfectWindow: false, hitTick: -1, tell: null, rebound: false,
 });
 
 const other = (id: FighterId): FighterId => (id === 0 ? 1 : 0);
@@ -287,7 +287,7 @@ export class Duel {
   private begin(f: FighterState, action: ActionId) {
     const d = this.bodies[f.id];
     if (f.action === 'guard') { d.lastGuard = this.state.tick; }
-    f.action = action; f.actionTick = 0; f.moveId = null; f.combo = 0; f.charge = 0; f.tell = null;
+    f.action = action; f.actionTick = 0; f.moveId = null; f.combo = 0; f.charge = 0; f.tell = null; f.rebound = false;
     f.invulnerable = false; f.guarding = false; f.perfectWindow = false;
     d.move = null; d.spent = d.connected = d.whooshed = false; d.stepPerTick = 0; d.length = 0; d.guardEnd = -1; d.escaping = false; d.dodgePerfect = false;
     if (action !== 'walk') d.speed = 0;
@@ -600,6 +600,7 @@ export class Duel {
     const room = dir > 0 ? this.bounds[1] - foe.x : foe.x - this.bounds[0];
     e.slide = dir * Math.min(push, room);
     if (push > room) d.slide = -dir * (push - room);
+    if (tier === 1) f.rebound = true;          // for the picture only: the blade bounces off
     if (tier === 1) { this.stun(foe, 'guardHit', m.blockStun); foe.guarding = true; }
     else if (roar) this.stun(foe, 'stagger', m.hitStun);
     else if (broke) this.stun(foe, 'stagger', m.blockStun);

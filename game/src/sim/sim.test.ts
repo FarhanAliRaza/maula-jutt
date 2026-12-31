@@ -283,6 +283,21 @@ describe('hits', () => {
     expect(a.dum).toBe(L.playerDum - ROK.attackerDum); expect(b.josh).toBe(JOSH.perfectRok); expect(k.sim.state.hitstop).toBe(ROK.hitstop); expect(k.sim.state.slowmo).toBe(ROK.slowmo);
     expect(at(last - 1).of('perfectRok').length).toBe(0); expect(at(last - 1).of('hit')[0].tier).toBe(1); expect(at(OFF).of('perfectRok').length).toBe(1);
   });
+  it('a blocked blade rebounds from contact to the end of the action; a clean, parried or guard-breaking one never does', () => {
+    const watch = (k: ReturnType<typeof duel>, guard: number, press = 0) => {
+      const f = k.sim.state.fighters[0], seen: string[] = []; expect(f.rebound).toBe(false); k.step(Light, guard);
+      for (let i = 0; i < 60; i++) { if (f.rebound) seen.push(f.action + ' ' + f.actionTick); k.step(k.of('hit').length === 1 ? press : 0, guard); }
+      expect(f.rebound).toBe(false); return new Set(seen);
+    };
+    const ticks = (id: 'light1' | 'light2', to: number) => Array.from({ length: to - MOVES[id].startup }, (_, i) => `${id} ${MOVES[id].startup + i}`);
+    const held = () => { const k = duel(1.4); k.run(20, 0, Guard); return k; };
+    expect([...watch(held(), Guard)]).toEqual(ticks('light1', length(V1)));
+    expect(watch(duel(1.4), 0).size).toBe(0);
+    // The cancel clears it, and the second Vaar earns its own.
+    expect([...watch(held(), Guard, Light)]).toEqual([...ticks('light1', V1.startup + V1.active + V1.cancelFrom), ...ticks('light2', length(MOVES.light2))]);
+    const parried = vaarAt(OFF, t => (t >= OFF - 2 ? Guard : 0)); expect(parried.sim.state.fighters.map(f => f.rebound)).toEqual([false, false]);
+    const broke = duel(1.6); broke.sim.state.fighters[0].josh = CHARGED.joshCost; broke.run(CHARGE.fullTicks + 5, Heavy, Guard); broke.until(() => broke.of('guardBreak').length > 0, 0, Guard); expect(broke.sim.state.fighters[0].rebound).toBe(false);
+  });
   it('a perfect Rok leaves time for a heavy', () => {
     const k = vaarAt(OFF, t => (t >= OFF - 2 ? Guard : 0));
     for (let i = 0; i < 120; i++) k.step(0, i === 5 ? Heavy : 0);
