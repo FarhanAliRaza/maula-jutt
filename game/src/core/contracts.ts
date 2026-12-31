@@ -189,13 +189,19 @@ export interface DuelState {
   tasveer: TasveerState | null;
   winner: FighterId | null;
   stats: DuelStats;
+  difficulty?: Difficulty;   // copied from the config by the sim; the rival's brain reads it here. Absent means 'normal'.
   arena: ArenaId;
 }
+
+/** How hard the rival is. It changes how long his wind-ups are, how exact the player must be and how he fights: never whether he
+    can be read. 'easy' is for learning the verbs, 'normal' is the game as meant, 'hard' is for someone who has beaten it. */
+export type Difficulty = 'easy' | 'normal' | 'hard';
 
 export interface DuelConfig {
   arena: ArenaId;
   seed: number;
   rival: RivalId;
+  difficulty?: Difficulty;   // default 'normal'
   skipOpener?: boolean;      // feel lab and tests
   dummy?: boolean;           // feel lab: the rival only stands, guards on a timer and recovers
   tasveerSeen?: Partial<Record<WeaponId, number>>;
@@ -417,6 +423,7 @@ export type Lang = 'en' | 'pa-Arab' | 'pa-Guru';
 
 export interface Settings {
   reduceFlashes: boolean;    // impact frames become a dark vignette, no white flashes
+  difficulty: Difficulty;
   hitstop: number;           // 0..1.5 multiplier
   shake: number;             // 0..1.5 multiplier
   master: number;            // 0..1

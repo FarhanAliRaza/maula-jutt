@@ -1,4 +1,4 @@
-import { Btn, TICK_HZ, type AppActions, type AppState, type ArenaId, type DuelConfig, type DuelState, type FrameInfo, type GameEvent, type InputFrame, type PostState, type WeaponId } from './core/contracts';
+import { Btn, TICK_HZ, type AppActions, type AppState, type ArenaId, type Difficulty, type DuelConfig, type DuelState, type FrameInfo, type GameEvent, type InputFrame, type PostState, type WeaponId } from './core/contracts';
 import { arenaDef, ARENAS } from './core/arenas';
 import { loadSettings, saveSettings } from './core/settings';
 import { createStage } from './core/stage';
@@ -18,6 +18,7 @@ const Q = new URLSearchParams(location.search);
 const settings = loadSettings();
 if (Q.get('arena') && Q.get('arena')! in ARENAS) settings.arena = Q.get('arena') as ArenaId;
 if (Q.has('lab')) settings.feelLab = true;
+if (Q.get('d') === 'easy' || Q.get('d') === 'normal' || Q.get('d') === 'hard') settings.difficulty = Q.get('d') as Difficulty;
 const app: AppState = { screen: 'boot', settings, wins: 0, losses: 0, device: 'keyboard' };
 
 const stage = createStage(document.getElementById('game')!);
@@ -51,7 +52,7 @@ const actions: AppActions = {
   startDuel(cfg) {
     if (starting) return; starting = true;
     const lab = Q.has('lab');
-    const full: DuelConfig = { arena: settings.arena, seed: Number(Q.get('seed')) || (Date.now() & 0xffff) + 1, rival: lab ? 'dummy' : 'shamsher', skipOpener: lab || Q.has('skip'), dummy: lab, tasveerSeen: { ...seen }, ...cfg };
+    const full: DuelConfig = { arena: settings.arena, difficulty: settings.difficulty, seed: Number(Q.get('seed')) || (Date.now() & 0xffff) + 1, rival: lab ? 'dummy' : 'shamsher', skipOpener: lab || Q.has('skip'), dummy: lab, tasveerSeen: { ...seen }, ...cfg };
     void audio.unlock();
     renderer.load(arenaDef(full.arena)).then(() => {
       cine = createCine({ rig, renderer, arena: arenaDef(full.arena) });        // the arena can change in options
