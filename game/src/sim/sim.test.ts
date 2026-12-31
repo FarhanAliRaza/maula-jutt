@@ -1,18 +1,20 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { Btn, type ActionId, type OpenerResult } from '../core/contracts';
+import { Btn, type ActionId, type Difficulty, type OpenerResult } from '../core/contracts';
 import { resetTuning } from '../core/tuning';
 import { rng } from '../core/math';
 import { MOVES, movesFor } from './moves';
 import { createSim, setHitstopScale } from './index';
 import { arenaDef } from '../core/arenas';
-import { BUFFER, CHARGE, DODGE, DRUM, DUM, DUMMY, FINISH, JOSH, MOVE, OPENER, RIVAL, ROK, TAAL, TASVEER } from './tune';
+import { BUFFER, CHARGE, DODGE, DRUM, DUM, DUMMY, FINISH, JOSH, LEVELS, MOVE, OPENER, ROK, TAAL, TASVEER } from './tune';
 import { duel, stateHash } from './testkit';
 
 const { Light, Heavy, Guard, Dodge, Roar } = Btn;
 /* Numbers that belong to the balance are read from the tables, so a rebalance does not break these tests. A literal here
    is either a rule (a pip, zero, half speed) or stage direction (how long to wait, where to stand). */
 const V1 = MOVES.light1, HEAVY = MOVES.heavy, CHARGED = MOVES.heavyCharged;
-const HIS = movesFor(1);
+/** The tests run on the default level unless they say otherwise. */
+const L = LEVELS.normal, HIS = movesFor(1, 'normal');
+const EVERY = ['easy', 'normal', 'hard'] as const;
 const length = (m: { startup: number; active: number; recovery: number }) => m.startup + m.active + m.recovery;
 /** A tick far from any beat, late enough to throw a Vaar that lands on it. */
 const OFF = TAAL.ticksPerBeat * 1.5;
@@ -40,16 +42,14 @@ describe('determinism', () => {
         if (r() < .12) a = all[Math.floor(r() * 6)]; if (r() < .12) b = all[Math.floor(r() * 6)];
         k.step([a, (Math.floor(r() * 3) - 1) as 0], [b, (Math.floor(r() * 3) - 1) as 0]);
         const s = k.sim.state, [lo, hi] = arenaDef(s.arena).bounds;
-        for (const f of s.fighters) {
-          expect(f.x).toBeGreaterThanOrEqual(lo); expect(f.x).toBeLessThanOrEqual(hi);
-          expect(f.stageT).toBeGreaterThanOrEqual(0); expect(f.stageT).toBeLessThanOrEqual(1);
-          expect(f.dum).toBeGreaterThanOrEqual(0); expect(f.josh).toBeLessThanOrEqual(JOSH.max);
-          if (f.dum === 0 && s.phase === 'fight') expect(['broken', 'executed']).toContain(f.action);
-        }
+        // `expect` is only called on trouble: a hundred thousand calls take longer than the duels.
+        const bad = s.fighters.filter(f => !(f.x >= lo && f.x <= hi && f.stageT >= 0 && f.stageT <= 1 && f.dum >= 0 && f.josh <= JOSH.max)
+          || (f.dum === 0 && s.phase === 'fight' && f.action !== 'broken' && f.action !== 'executed'));
+        if (bad.length) expect(bad).toEqual([]);
         // Only a dodge may put them inside each other, and they part within a few ticks of it.
         if (s.fighters.some(f => f.action === 'dodge') || s.hitstop || s.slowmo) inside = 0;
         else inside = Math.abs(s.fighters[1].x - s.fighters[0].x) < MOVE.minGap - .001 ? inside + 1 : 0;
-        expect(inside).toBeLessThanOrEqual(Math.ceil(MOVE.minGap / MOVE.partPerTick));
+        const most = Math.ceil(MOVE.minGap / MOVE.partPerTick); if (inside > most) expect(inside).toBeLessThanOrEqual(most);
       }
     }
   });
@@ -153,12 +153,18 @@ describe('buffer and cancels', () => {
 });
 
 describe('the rival can be read', () => {
-  it('his wind-ups are the base ones times sim.rival, and the base table is untouched', () => {
-    for (const id of ['light1', 'light2', 'light3', 'heavy', 'heavyCharged', 'roar', 'finisher'] as const) {
-      expect(HIS[id].startup).toBe(Math.round(MOVES[id].startup * RIVAL[id])); expect(length(HIS[id]) - HIS[id].startup).toBe(length(MOVES[id]) - MOVES[id].startup);
+  it('his wind-ups are the base ones times his level, and the base table is untouched', () => {
+    for (const level of EVERY) for (const id of ['light1', 'light2', 'light3', 'heavy', 'heavyCharged', 'roar', 'finisher'] as const) {
+      const his = movesFor(1, level)[id];
+      expect(his.startup).toBe(Math.round(MOVES[id].startup * LEVELS[level][id])); expect(length(his) - his.startup).toBe(length(MOVES[id]) - MOVES[id].startup);
     }
-    expect(movesFor(0)).toBe(MOVES); expect(createSim().moves).toBe(MOVES);
-    RIVAL.light1 = 3; expect(HIS.light1.startup).toBe(MOVES.light1.startup * 3);
+    for (const level of EVERY) expect(movesFor(0, level)).toBe(MOVES);
+    expect(movesFor(1)).toBe(HIS); expect(createSim().moves).toBe(MOVES);
+    L.light1 = 3; expect(HIS.light1.startup).toBe(MOVES.light1.startup * 3); expect(movesFor(1, 'easy').light1.startup).not.toBe(MOVES.light1.startup * 3);
+  });
+  it('and that is what he swings in a duel of that level, each level faster than the last', () => {
+    const waits = EVERY.map(difficulty => { const k = duel(6, { difficulty }); k.step(0, Light); const n = k.until(s => s.fighters[1].stage === 'active'); expect(n).toBe(movesFor(1, difficulty).light1.startup); expect(k.of('tell')[0].ticks).toBe(n); return n; });
+    expect(waits[0]).toBeGreaterThan(waits[1]); expect(waits[1]).toBeGreaterThan(waits[2]); expect(waits[2]).toBeGreaterThan(V1.startup);
   });
   it('stage, stageT, tell and whoosh are exact on the longer Vaar', () => {
     const k = duel(6), f = k.sim.state.fighters[1], m = HIS.light1, count: Record<string, number> = {}, last: Record<string, number> = {};
@@ -173,23 +179,64 @@ describe('the rival can be read', () => {
     const late = HIS.heavy.startup - CHARGE.minRelease + 5; expect(wait(late, 0).total).toBe(late + CHARGE.minRelease);
     const full = CHARGE.fullTicks + 1, big = wait(full, 1); expect(big.id).toBe('heavyCharged'); expect(big.total).toBe(full + HIS.heavyCharged.startup); expect(big.tell[1]).toMatchObject({ kind: 'unblockable', ticks: HIS.heavyCharged.startup });
   });
-  it('the player has the wider Rok', () => {
-    const window = (id: 0 | 1) => { const k = duel(6), f = k.sim.state.fighters[id]; let n = 0; for (let i = 0; i < 40; i++) { k.step(id ? 0 : Guard, id ? Guard : 0); if (f.perfectWindow) n++; } return n; };
-    expect(window(0)).toBe(ROK.perfectTicks); expect(window(1)).toBe(RIVAL.perfectTicks);
+  it('perfect windows by level', () => {
+    const window = (id: 0 | 1, difficulty: Difficulty) => { const k = duel(6, { difficulty }), f = k.sim.state.fighters[id]; let n = 0; for (let i = 0; i < 40; i++) { k.step(id ? 0 : Guard, id ? Guard : 0); if (f.perfectWindow) n++; } return n; };
+    for (const level of EVERY) { expect(window(0, level)).toBe(LEVELS[level].playerPerfectTicks); expect(window(1, level)).toBe(LEVELS[level].rivalPerfectTicks); }
   });
-  /** The rival throws his whole string as fast as he can, starting `gap` metres away. */
-  const string = (hold: (hits: number) => boolean, gap = 1.4) => {
-    const k = duel(gap);
+  /** The rival throws his whole string as fast as he can. The player holds Rok when `hold` says so. */
+  const string = (difficulty: Difficulty, hold: (hits: number) => boolean) => {
+    const k = duel(1.4, { difficulty });
     for (let i = 0; i < 170; i++) k.step(hold(k.of('hit').length) ? Guard : 0, i % 4 < 2 ? Light : 0);
     return k.of('hit').slice(0, 3).map(h => [h.move, h.tier]);
   };
-  it('a player hit by the first or second Vaar who then holds Rok blocks the next', () => {
-    expect(string(n => n > 0)).toEqual([['light1', 2], ['light2', 1], ['light3', 1]]);
-    expect(string(n => n > 1)).toEqual([['light1', 2], ['light2', 2], ['light3', 1]]);
+  it('easy and normal: hit once and then holding Rok, the next Vaar is blocked', () => {
+    for (const level of ['easy', 'normal'] as const) {
+      expect(string(level, n => n > 0)).toEqual([['light1', 2], ['light2', 1], ['light3', 1]]);
+      expect(string(level, n => n > 1)).toEqual([['light1', 2], ['light2', 2], ['light3', 1]]);
+    }
   });
-  it('no link of his string is guaranteed, whichever active tick the blow landed on', () => {
-    for (const [a, b] of [['light1', 'light2'], ['light2', 'light3']] as const)
-      expect(HIS[a].cancelFrom + 1 + HIS[b].startup).toBeGreaterThan(HIS[a].hitStun);
+  it('hard: light1 brings light2 with it, but never light3', () => {
+    expect(string('hard', n => n > 0)).toEqual([['light1', 2], ['light2', 2], ['light3', 1]]);
+  });
+  /** One link, with the first blow landing on active tick `on`: does a held Rok stop the second? */
+  const link = (difficulty: Difficulty, first: 'light1' | 'light2', on: number) => {
+    const k = duel(6, { difficulty }), [a, b] = k.sim.state.fighters; let hits = 0;
+    for (let i = 0; i < 300 && hits < 2; i++) {
+      if (!hits && b.moveId === first && b.actionTick === movesFor(1, difficulty)[first].startup + on - 1) a.x = b.x - 1.4;
+      k.step(hits ? Guard : 0, i % 4 < 2 ? Light : 0); hits = k.of('hit').length;
+    }
+    const [one, two] = k.of('hit'); expect(one.move).toBe(first);
+    return two.tier === 1 ? 'blocked' : 'clean';
+  };
+  it('the rule holds whichever active tick the first blow landed on', () => {
+    for (const level of EVERY) for (const first of ['light1', 'light2'] as const) for (let on = 0; on < MOVES[first].active; on++)
+      expect([level, first, on, link(level, first, on)]).toEqual([level, first, on, level === 'hard' && first === 'light1' ? 'clean' : 'blocked']);
+  });
+  /** One of his blows, landing off the beat. */
+  const blow = (difficulty: Difficulty, press: number, ticks: number, id: 'light1' | 'heavyCharged' | 'roar', hold: number) => {
+    const k = duel(1.4, { difficulty }), b = k.sim.state.fighters[1]; b.josh = 3;
+    k.to(TAAL.ticksPerBeat * 2.5 - movesFor(1, difficulty)[id].startup - ticks); k.run(ticks, hold, press); k.until(() => k.of('hit').length > 0, hold);
+    const h = k.of('hit')[0]; expect(h).toMatchObject({ move: id, onBeat: false }); expect(k.sim.state.fighters[0].dum).toBeCloseTo(LEVELS[difficulty].playerDum - h.dum); return h.dum;
+  };
+  it('damage and block cost by level, for his blows only', () => {
+    for (const level of EVERY) {
+      const N = LEVELS[level];
+      expect(blow(level, Light, 1, 'light1', 0)).toBeCloseTo(V1.dum * N.rivalDamage);
+      expect(blow(level, Light, 1, 'light1', Guard)).toBeCloseTo(V1.dumBlocked * N.blockCost);
+      expect(blow(level, Roar, 1, 'roar', 0)).toBeCloseTo(MOVES.roar.dum * N.rivalDamage);
+      expect(blow(level, Heavy, CHARGE.fullTicks + 1, 'heavyCharged', Guard)).toBeCloseTo(CHARGED.dumBlocked * N.rivalDamage);
+      const k = duel(1.4, { difficulty: level }); k.to(OFF - V1.startup - 1); k.step(Light); k.run(V1.startup); expect(k.of('hit')[0].dum).toBe(V1.dum);
+    }
+  });
+  it('a perfect Rok takes what the level says', () => {
+    for (const level of EVERY) {
+      const k = duel(1.4, { difficulty: level }), b = k.sim.state.fighters[1], m = movesFor(1, level).light1;
+      k.step(0, Light); k.run(m.startup - 2); k.run(2, Guard); expect(k.of('perfectRok').length).toBe(1); expect(b.dum).toBe(LEVELS[level].rivalDum - LEVELS[level].perfectRokDum);
+    }
+  });
+  it('the level is in the state, and is normal when nobody asks', () => {
+    for (const level of EVERY) { const s = duel(3, { difficulty: level }).sim.state; expect(s.difficulty).toBe(level); expect(s.fighters.map(f => f.dumMax)).toEqual([LEVELS[level].playerDum, LEVELS[level].rivalDum]); }
+    expect(duel(3).sim.state.difficulty).toBe('normal');
   });
 });
 
@@ -216,7 +263,7 @@ describe('hits', () => {
   it('clean: Dum, some Josh, stun, stop', () => {
     const k = vaarAt(OFF), [a, b] = k.sim.state.fighters;
     expect(k.of('hit')[0]).toMatchObject({ at: OFF, tier: 2, dum: V1.dum, onBeat: false, hitstop: V1.hitstop });
-    expect(b.dum).toBe(DUM.rival - V1.dum); expect(b.action).toBe('hit'); expect(a.josh).toBeCloseTo(V1.joshGain); expect(k.sim.state.hitstop).toBe(V1.hitstop);
+    expect(b.dum).toBe(L.rivalDum - V1.dum); expect(b.action).toBe('hit'); expect(a.josh).toBeCloseTo(V1.joshGain); expect(k.sim.state.hitstop).toBe(V1.hitstop);
     const t = a.actionTick; k.run(V1.hitstop); expect(a.actionTick).toBe(t); k.step(); expect(a.actionTick).toBe(t + 1);
   });
   it('on the beat: the bonus, on either side of it, and not a tick further', () => {
@@ -226,14 +273,14 @@ describe('hits', () => {
   });
   it('blocked', () => {
     const k = vaarAt(OFF, Guard), b = k.sim.state.fighters[1];
-    expect(k.of('hit')[0]).toMatchObject({ tier: 1, dum: V1.dumBlocked, hitstop: ROK.blockHitstop }); expect(b.action).toBe('guardHit'); expect(b.dum).toBe(DUM.rival - V1.dumBlocked);
+    expect(k.of('hit')[0]).toMatchObject({ tier: 1, dum: V1.dumBlocked, hitstop: ROK.blockHitstop }); expect(b.action).toBe('guardHit'); expect(b.dum).toBe(L.rivalDum - V1.dumBlocked);
     expect(k.sim.state.stats.hitsBlocked).toEqual([0, 1]);
   });
   it('perfect Rok to the last tick of the window, a block on the next', () => {
     const at = (press: number) => vaarAt(OFF, t => (t >= press ? Guard : 0));
-    const last = OFF - RIVAL.perfectTicks + 1, k = at(last), [a, b] = k.sim.state.fighters;
+    const last = OFF - L.rivalPerfectTicks + 1, k = at(last), [a, b] = k.sim.state.fighters;
     expect(k.of('perfectRok').length).toBe(1); expect(a.action).toBe('parried'); expect(b.action).toBe('parry');
-    expect(a.dum).toBe(DUM.player - ROK.attackerDum); expect(b.josh).toBe(JOSH.perfectRok); expect(k.sim.state.hitstop).toBe(ROK.hitstop); expect(k.sim.state.slowmo).toBe(ROK.slowmo);
+    expect(a.dum).toBe(L.playerDum - ROK.attackerDum); expect(b.josh).toBe(JOSH.perfectRok); expect(k.sim.state.hitstop).toBe(ROK.hitstop); expect(k.sim.state.slowmo).toBe(ROK.slowmo);
     expect(at(last - 1).of('perfectRok').length).toBe(0); expect(at(last - 1).of('hit')[0].tier).toBe(1); expect(at(OFF).of('perfectRok').length).toBe(1);
   });
   it('a perfect Rok leaves time for a heavy', () => {
@@ -244,12 +291,12 @@ describe('hits', () => {
   it('mashing Rok shrinks the window', () => {
     const k = duel(6), f = k.sim.state.fighters[0]; let first = 0, later = 0;
     for (let i = 0; i < 70; i++) { k.step(i < 60 && i % 6 < 2 ? Guard : 0); if (f.perfectWindow) { if (k.of('guardUp').length === 1) first++; else later++; } }
-    expect(first).toBe(ROK.perfectTicks); expect(later).toBe(ROK.spamWindow * (k.of('guardUp').length - 1));
+    expect(first).toBe(L.playerPerfectTicks); expect(later).toBe(ROK.spamWindow * (k.of('guardUp').length - 1));
   });
   it('perfect dodge: a pip, slow motion, and an early way out', () => {
     const k = vaarAt(OFF, t => (t === OFF - MOVES.dodge.startup - 2 ? Dodge : 0)), [a, b] = k.sim.state.fighters;
-    expect(k.of('perfectDodge').length).toBe(1); expect(b.josh).toBe(JOSH.perfectDodge); expect(b.dum).toBe(DUM.rival); expect(k.sim.state.slowmo).toBe(DODGE.slowmo);
-    k.run(40); expect(k.of('hit').length).toBe(0); expect(a.dum).toBe(DUM.player);
+    expect(k.of('perfectDodge').length).toBe(1); expect(b.josh).toBe(JOSH.perfectDodge); expect(b.dum).toBe(L.rivalDum); expect(k.sim.state.slowmo).toBe(DODGE.slowmo);
+    k.run(40); expect(k.of('hit').length).toBe(0); expect(a.dum).toBe(L.playerDum);
   });
   it('slow motion advances fighters every other tick', () => {
     const k = vaarAt(OFF, t => (t === OFF - MOVES.dodge.startup - 2 ? Dodge : 0)), a = k.sim.state.fighters[0]; k.run(DODGE.hitstop); const t = a.actionTick; k.run(DODGE.slowmo); expect(a.actionTick - t).toBe(DODGE.slowmo / 2);
@@ -275,7 +322,7 @@ describe('hits', () => {
   it('the hit-stop setting scales the freeze but not the event', () => {
     setHitstopScale(0); const k = vaarAt(OFF); expect(k.sim.state.hitstop).toBe(0); expect(k.of('hit')[0].hitstop).toBe(V1.hitstop);
   });
-  it('tuning changes the very next swing', () => { RIVAL.perfectTicks = 1; expect(vaarAt(OFF, t => (t >= OFF - 2 ? Guard : 0)).of('perfectRok').length).toBe(0); });
+  it('tuning changes the very next swing', () => { L.rivalPerfectTicks = 1; expect(vaarAt(OFF, t => (t >= OFF - 2 ? Guard : 0)).of('perfectRok').length).toBe(0); });
 });
 
 /** The rival at his last breath, hit by one Vaar. */
@@ -337,9 +384,9 @@ describe('the opener', () => {
     const k = open(after), s = k.sim.state; expect(s.opener.result).toBe(result);
     k.until(() => s.phase === 'fight');
     const [a, b] = s.fighters;
-    if (result === 'perfect') { expect(b.dum).toBeCloseTo(DUM.rival * OPENER.perfectRivalDum); expect(b.action).toBe('stagger'); expect(a.dum).toBe(DUM.player); }
-    else if (result === 'good') { expect(b.dum).toBe(DUM.rival); expect(a.dum).toBe(DUM.player); expect(b.action).toBe('idle'); }
-    else { expect(a.dum).toBeCloseTo(DUM.player * OPENER.missPlayerDum); expect(a.action).toBe('hit'); expect(b.dum).toBe(DUM.rival); }
+    if (result === 'perfect') { expect(b.dum).toBeCloseTo(L.rivalDum * OPENER.perfectRivalDum); expect(b.action).toBe('stagger'); expect(a.dum).toBe(L.playerDum); }
+    else if (result === 'good') { expect(b.dum).toBe(L.rivalDum); expect(a.dum).toBe(L.playerDum); expect(b.action).toBe('idle'); }
+    else { expect(a.dum).toBeCloseTo(L.playerDum * OPENER.missPlayerDum); expect(a.action).toBe('hit'); expect(b.dum).toBe(L.rivalDum); }
     k.step(); expect(k.of('phase').map(e => e.phase)).toEqual(['stare', 'roar', 'clash', 'fight']);
     return k;
   };
@@ -377,5 +424,5 @@ describe('drummer, dummy, stats', () => {
     k.run(4, 0, Light); k.run(HIS.light1.startup, Heavy); expect(st.playerHitDuring).toEqual({ attackStartup: 1 }); expect(st.playerHitBy).toEqual({ light: 1 }); expect(st.hitsLanded).toEqual([0, 1]);
     k.run(80); k.sim.state.fighters[1].x = k.sim.state.fighters[0].x + 1.4; k.step(0, Light); k.run(HIS.light1.startup); expect(st.playerHitDuring).toEqual({ attackStartup: 1, idle: 1 });
   });
-  it('a sim can be reset', () => { const s = createSim(); s.reset({ arena: 'akhara', seed: 3, rival: 'dummy' }); expect(s.state.phase).toBe('walk'); expect(s.state.fighters[1].dumMax).toBe(DUM.rival); expect(s.state.arena).toBe('akhara'); });
+  it('a sim can be reset', () => { const s = createSim(); s.reset({ arena: 'akhara', seed: 3, rival: 'dummy' }); expect(s.state.phase).toBe('walk'); expect(s.state.fighters[1].dumMax).toBe(L.rivalDum); expect(s.state.arena).toBe('akhara'); });
 });

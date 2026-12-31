@@ -95,6 +95,7 @@ export interface FighterState {
   guarding: boolean;         // a hit from the front will be blocked
   perfectWindow: boolean;    // a hit landing now would be a perfect Rok
   hitTick: number;           // tick on which this fighter was last struck (clean or blocked). -1 if never.
+  rebound?: boolean;         // this attack was stopped by a raised guard: true from the contact tick until the action ends, so the blade can bounce off
   tell: TellKind | null;     // set during the start-up of an attack: what the opponent should read
 }
 

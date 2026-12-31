@@ -1,6 +1,6 @@
-import type { ActionId, FighterId, MoveDef, MoveId, TellKind } from '../core/contracts';
+import type { ActionId, Difficulty, FighterId, MoveDef, MoveId, TellKind } from '../core/contracts';
 import { tuning, type TuningGroup } from '../core/tuning';
-import { RIVAL } from './tune';
+import { LEVELS } from './tune';
 
 /* The gandasa as rows of data. A row reads its numbers through getters, so a slider in the feel lab changes the move
    on the very next swing. Ids match the ActionId that plays the move, except `heavyCharged`, which is played by `heavy`. */
@@ -52,19 +52,22 @@ export const MOVES = {
 export type GandasaMove = keyof typeof MOVES;
 type MoveTable = Readonly<Record<GandasaMove, MoveRow>>;
 
-/** The same row with a longer wind-up. Everything else still reads the base row, live. */
-const slower = (id: GandasaMove, times: () => number): MoveRow => Object.defineProperties({}, {
-  ...Object.getOwnPropertyDescriptors(MOVES[id]),
-  startup: { enumerable: true, get: () => Math.max(1, Math.round(MOVES[id].startup * times())) },
-}) as MoveRow;
+const WOUND = ['light1', 'light2', 'light3', 'heavy', 'heavyCharged', 'roar', 'finisher'] as const;
 
-/** The rows as the rival plays them: the base table with the wind-ups of `sim.rival`. */
-export const RIVAL_MOVES: MoveTable = {
-  ...MOVES,
-  light1: slower('light1', () => RIVAL.light1), light2: slower('light2', () => RIVAL.light2), light3: slower('light3', () => RIVAL.light3),
-  heavy: slower('heavy', () => RIVAL.heavy), heavyCharged: slower('heavyCharged', () => RIVAL.heavyCharged),
-  roar: slower('roar', () => RIVAL.roar), finisher: slower('finisher', () => RIVAL.finisher),
-};
+/** The table as the rival plays it on one level: longer wind-ups and a later cancel. Everything else reads the base row, live. */
+function rivalTable(level: Difficulty): MoveTable {
+  const L = LEVELS[level], table: Record<GandasaMove, MoveRow> = { ...MOVES };
+  for (const id of WOUND) {
+    const base: MoveRow = MOVES[id];
+    table[id] = Object.defineProperties({}, {
+      ...Object.getOwnPropertyDescriptors(base),
+      startup: { enumerable: true, get: () => Math.max(1, Math.round(base.startup * L[id])) },
+      cancelFrom: { enumerable: true, get: () => (base.cancelFrom < 0 ? base.cancelFrom : base.cancelFrom + L.cancelLate) },
+    }) as MoveRow;
+  }
+  return table;
+}
+export const RIVAL_MOVES: Readonly<Record<Difficulty, MoveTable>> = { easy: rivalTable('easy'), normal: rivalTable('normal'), hard: rivalTable('hard') };
 
-/** The effective frame data of one fighter. */
-export const movesFor = (id: FighterId): MoveTable => (id === 1 ? RIVAL_MOVES : MOVES);
+/** The effective frame data of one fighter on a level. The player's is the base table on all of them. */
+export const movesFor = (id: FighterId, difficulty: Difficulty = 'normal'): MoveTable => (id === 1 ? RIVAL_MOVES[difficulty] : MOVES);

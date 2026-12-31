@@ -1,12 +1,12 @@
 import {
   Btn, NO_INPUT, TICK_HZ,
-  type ActionId, type DrummerState, type DuelConfig, type DuelPhase, type DuelState, type Facing, type FighterId, type FighterState,
+  type ActionId, type Difficulty, type DrummerState, type DuelConfig, type DuelPhase, type DuelState, type Facing, type FighterId, type FighterState,
   type GameEvent, type InputFrame, type OpenerResult, type Stage, type TasveerState,
 } from '../core/contracts';
 import { arenaDef } from '../core/arenas';
 import { clamp, easeInOut, lerp, rng } from '../core/math';
 import { MOVES, movesFor, type GandasaMove, type MoveRow } from './moves';
-import { BUFFER, CHARGE, DODGE, DRUM, DUM, DUMMY, FINISH, JOSH, MOVE, OPENER, RIVAL, ROK, TAAL, TASVEER } from './tune';
+import { BUFFER, CHARGE, DODGE, DRUM, DUM, DUMMY, FINISH, JOSH, LEVELS, MOVE, OPENER, ROK, TAAL, TASVEER } from './tune';
 
 let hitstopScale = 1;
 /** The player's hit-stop setting (0..1.5). Events keep carrying the unscaled number. */
@@ -58,6 +58,8 @@ const pips = (josh: number) => Math.floor(josh + 1e-9);
 export class Duel {
   readonly state: DuelState;
   private readonly bodies: [Body, Body] = [body(), body()];
+  private readonly difficulty: Difficulty;
+  private readonly level: (typeof LEVELS)[Difficulty];
   private readonly random: () => number;
   private readonly bounds: [number, number];
   private readonly dummyHome: number;
@@ -70,6 +72,7 @@ export class Duel {
 
   constructor(private readonly cfg: DuelConfig) {
     const arena = arenaDef(cfg.arena);
+    this.difficulty = cfg.difficulty ?? 'normal'; this.level = LEVELS[this.difficulty];
     this.random = rng(cfg.seed);
     this.bounds = arena.bounds;
     let [a, b] = arena.start;
@@ -77,12 +80,12 @@ export class Duel {
     this.dummyHome = b;
     this.state = {
       tick: 0, phase: cfg.skipOpener ? 'fight' : 'walk', phaseTick: 0,
-      fighters: [fighter(0, a, DUM.player), fighter(1, b, DUM.rival)],
+      fighters: [fighter(0, a, this.level.playerDum), fighter(1, b, this.level.rivalDum)],
       hitstop: 0, slowmo: 0,
       beat: { ticksPerBeat: Math.max(1, Math.round(TAAL.ticksPerBeat)), originTick: 0, index: 0, phase: 0, onBeat: true, drummer: cfg.skipOpener ? 'groove' : 'heartbeat' },
       opener: { breath: 0, flinchTick: -1, result: null }, tasveer: null, winner: null,
       stats: { ticks: 0, hitsLanded: [0, 0], hitsBlocked: [0, 0], perfectRoks: [0, 0], perfectDodges: [0, 0], onBeatHits: [0, 0], playerHitDuring: {}, playerHitBy: {} },
-      arena: cfg.arena,
+      difficulty: this.difficulty, arena: cfg.arena,
     };
   }
 
@@ -105,6 +108,8 @@ export class Duel {
     this.drummer();
     return this.events;
   }
+
+  private moves(id: FighterId) { return movesFor(id, this.difficulty); }
 
   private emit(e: GameEvent) { this.events.push(e); }
 
@@ -245,7 +250,7 @@ export class Duel {
     if (ab && am) this.land(a, b, ab, am);
     if (ba && bm) this.land(b, a, ba, bm);
     for (const f of s.fighters) { this.breathe(f); this.age(f); }
-    const killer = s.fighters.find(f => { const m = movesFor(f.id).finisher; return f.action === 'finisher' && f.actionTick >= m.startup + m.active; });
+    const killer = s.fighters.find(f => { const m = this.moves(f.id).finisher; return f.action === 'finisher' && f.actionTick >= m.startup + m.active; });
     if (killer) this.beginTasveer(killer);
   }
 
@@ -296,7 +301,7 @@ export class Duel {
 
   private startMove(f: FighterState, id: GandasaMove, credit = 0) {
     this.begin(f, MOVES[id].action);
-    const d = this.bodies[f.id], m = movesFor(f.id)[id];
+    const d = this.bodies[f.id], m = this.moves(f.id)[id];
     d.move = m; f.moveId = id; f.tell = m.tell; f.actionTick = credit;
     d.stepPerTick = m.advance / Math.max(1, m.startup - credit);
     d.calm = 0;
@@ -334,7 +339,7 @@ export class Duel {
         if (d.input.held & Btn.Heavy) {
           this.begin(f, 'heavyCharge'); f.moveId = 'heavy'; f.tell = 'heavy'; d.calm = 0;
           this.emit({ type: 'chargeStart', fighter: f.id });
-          this.emit({ type: 'tell', fighter: f.id, kind: 'heavy', ticks: movesFor(f.id).heavy.startup });
+          this.emit({ type: 'tell', fighter: f.id, kind: 'heavy', ticks: this.moves(f.id).heavy.startup });
         } else this.startMove(f, 'heavy');
         return true;
       case Btn.Guard: this.raiseGuard(f, true); return true;
@@ -349,7 +354,7 @@ export class Duel {
     const d = this.bodies[f.id], tick = this.state.tick;
     const spam = !d.guardCaught && tick - d.lastGuard <= ROK.spamTicks;
     this.begin(f, 'guard');
-    d.window = !pressed ? 0 : spam ? ROK.spamWindow : f.id === 1 ? RIVAL.perfectTicks : ROK.perfectTicks;
+    d.window = !pressed ? 0 : spam ? ROK.spamWindow : f.id === 1 ? this.level.rivalPerfectTicks : this.level.playerPerfectTicks;
     d.guardCaught = false; d.calm = 0;
     f.guarding = true; f.perfectWindow = d.window > 0;
     this.emit({ type: 'guardUp', fighter: f.id });
@@ -367,7 +372,7 @@ export class Duel {
 
   private finish(f: FighterState, foe: FighterState) {
     f.facing = foe.x >= f.x ? 1 : -1; foe.facing = -f.facing as Facing;
-    const m = movesFor(f.id).finisher;
+    const m = this.moves(f.id).finisher;
     this.startMove(f, 'finisher'); f.invulnerable = true;
     this.stun(foe, 'executed', m.startup + m.active); foe.invulnerable = true;
     this.emit({ type: 'finisherStart', fighter: f.id, target: foe.id, weapon: f.weapon });
@@ -435,7 +440,7 @@ export class Duel {
     if (f.charge >= 1) { this.startMove(f, 'heavyCharged'); f.charge = 1; return; }
     // The time spent holding counts toward the wind-up, so a tap lands on the table's tick however long the finger
     // stayed down; but a late release still shows a readable swing.
-    const held = f.actionTick, charge = f.charge, most = Math.max(1, movesFor(f.id).heavy.startup - CHARGE.minRelease);
+    const held = f.actionTick, charge = f.charge, most = Math.max(1, this.moves(f.id).heavy.startup - CHARGE.minRelease);
     this.startMove(f, 'heavy', clamp(held, 1, most));
     // `charge` stays up only when he had time to coil: the rig reads it as "already wound", which a tap is not.
     if (held >= most) f.charge = charge;
@@ -568,7 +573,7 @@ export class Duel {
       this.stun(foe, 'parry', ROK.parryTicks); e.guardCaught = true;
       this.bodies[f.id].slide = -f.facing * ROK.push;
       this.stun(f, 'parried', ROK.parriedTicks); d.calm = 0;
-      this.drain(f, foe, ROK.attackerDum, x, y);
+      this.drain(f, foe, f.id === 1 ? this.level.perfectRokDum : ROK.attackerDum, x, y);
       return;
     }
 
@@ -576,7 +581,8 @@ export class Duel {
     const tier = how === 'block' && !broke ? 1 : 2;
     const already = foe.action === 'broken';
     const base = how === 'block' ? m.dumBlocked : m.dum;
-    const dum = already ? 0 : base * (s.beat.onBeat ? TAAL.bonus : 1);
+    const weight = f.id === 0 ? 1 : tier === 1 ? this.level.blockCost : this.level.rivalDamage;
+    const dum = already ? 0 : base * weight * (s.beat.onBeat ? TAAL.bonus : 1);
     const stop = tier === 1 ? ROK.blockHitstop : m.hitstop;
     if (tier === 1) st.hitsBlocked[foe.id]++; else st.hitsLanded[f.id]++;
     if (s.beat.onBeat) st.onBeatHits[f.id]++;
@@ -689,7 +695,7 @@ export class Duel {
     for (const f of this.state.fighters) {
       const d = this.bodies[f.id], t = f.actionTick;
       // The man receiving the finisher shares its stages, so his body gives on the tick the blade arrives.
-      const m: MoveRow | null = f.action === 'executed' ? movesFor(other(f.id)).finisher : d.move;
+      const m: MoveRow | null = f.action === 'executed' ? this.moves(other(f.id)).finisher : d.move;
       let stage: Stage = 'none', k = 0;
       if (m) {
         // Counted to the end of the tick: 1 / n on a stage's first tick and exactly 1 on its last.
