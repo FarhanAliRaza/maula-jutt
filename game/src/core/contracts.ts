@@ -39,13 +39,16 @@ export interface InputFrame {
 }
 export const NO_INPUT: InputFrame = { move: 0, held: 0, pressed: 0, released: 0 };
 
+/** What the player last touched. Prompts show its glyphs; 'touch' also means the on-screen controls are up. */
+export type Device = 'keyboard' | 'gamepad' | 'touch';
+
 export interface InputSource {
   /** Called exactly once per simulation tick. Returns edges since the previous call. */
   sample(): InputFrame;
   /** Controller rumble, 0..1 for ms. Does nothing without a pad. */
   rumble(strength: number, ms: number): void;
   /** What the player last touched, so prompts can show the right glyphs. */
-  device(): 'keyboard' | 'gamepad';
+  device(): Device;
   dispose(): void;
 }
 
@@ -440,7 +443,7 @@ export interface AppState {
   screen: Screen;
   settings: Settings;
   wins: number; losses: number;
-  device: 'keyboard' | 'gamepad';
+  device: Device;
 }
 
 /** What the interface may ask the app to do. */

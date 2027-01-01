@@ -24,6 +24,8 @@ export const STRINGS = {
   certStamp: { en: 'Passed', ar: 'منظور', gu: 'ਮਨਜ਼ੂਰ' },
   anyKey: { en: 'Click or press any key to run the film', ar: 'فلم چلان لئی کوئی بٹن دباؤ', gu: 'ਫ਼ਿਲਮ ਚਲਾਉਣ ਲਈ ਕੋਈ ਬਟਨ ਦਬਾਓ', check: true },
 
+  anyTap: { en: 'Tap to run the film', ar: 'فلم چلان لئی ہتھ لاؤ', gu: 'ਫ਼ਿਲਮ ਚਲਾਉਣ ਲਈ ਹੱਥ ਲਾਓ', check: true },
+
   /* menus */
   start: { en: 'Start the duel', ar: 'مقابلہ شروع کرو', gu: 'ਮੁਕਾਬਲਾ ਸ਼ੁਰੂ ਕਰੋ' },
   options: { en: 'Options', ar: 'سیٹنگاں', gu: 'ਸੈਟਿੰਗਾਂ' },
@@ -35,6 +37,9 @@ export const STRINGS = {
   toTitle: { en: 'Back to the poster', ar: 'پوسٹر تے واپس', gu: 'ਪੋਸਟਰ ’ਤੇ ਵਾਪਸ', check: true },
   back: { en: 'Back', ar: 'واپس', gu: 'ਵਾਪਸ' },
   photoHint: { en: '{photo} returns to the duel', ar: '{photo} مقابلے ول واپس', gu: '{photo} ਮੁਕਾਬਲੇ ਵੱਲ ਵਾਪਸ', check: true },
+  photoTap: { en: 'Tap anywhere to go back', ar: 'واپس جان لئی کِتے وی ہتھ لاؤ', gu: 'ਵਾਪਸ ਜਾਣ ਲਈ ਕਿਤੇ ਵੀ ਹੱਥ ਲਾਓ', check: true },
+  pauseName: { en: 'Pause', ar: 'روک دیو', gu: 'ਰੋਕ ਦਿਓ', check: true },
+  fullscreen: { en: 'Full screen', ar: 'پوری سکرین', gu: 'ਪੂਰੀ ਸਕਰੀਨ', check: true },
   hintPick: { en: 'choose', ar: 'چُنو', gu: 'ਚੁਣੋ' },
   hintChange: { en: 'change', ar: 'بدلو', gu: 'ਬਦਲੋ' },
   hintOk: { en: 'select', ar: 'ٹھیک', gu: 'ਠੀਕ', check: true },

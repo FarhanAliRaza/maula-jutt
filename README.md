@@ -29,7 +29,7 @@ npm test           # unit tests for every module
 ```
 
 Keys: A/D move, J Vaar, K heavy (hold to charge), L Rok, Space dodge, F Bharak, Esc pause, P photo. A gamepad works
-too. `?lab` opens the feel lab: a training post and a slider for every tuning number.
+too, and on a phone or tablet on-screen controls appear at the first touch. `?lab` opens the feel lab: a training post and a slider for every tuning number.
 
 `game/ARCHITECTURE.md` describes how it is put together and how to check it.
 

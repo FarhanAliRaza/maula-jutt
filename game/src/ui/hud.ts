@@ -4,6 +4,7 @@ import { Coach, type HintId } from './coach';
 import { glyph } from './glyphs';
 import { C, NASTA } from './paint';
 import { isRtl, t, tokens, type StringKey } from './strings';
+import { art, drawMark } from './touch-art';
 
 type G = CanvasRenderingContext2D;
 type Project = (x: number, y: number) => Vec2;
@@ -31,6 +32,7 @@ export function createHud(): Hud {
   let joshSeen = 0, joshAlpha = 0, joshStir = 0, clock = 0, lastTick = -1;
   let pop: { pip: number; at: number; gained: boolean } | null = null, taalAt = -9;
   let flinchAt = -9, usedRoarFree = false;
+  let big = 1;                                                   // lettering grows on a phone held upright, where the whole picture is a hand wide
   let promptAlpha = 0, lessonAlpha = 0, fightTime = 0;
   let learnt = false; try { learnt = !!localStorage.getItem(LEARNT_KEY); } catch { /* private mode: teach again */ }
   const done = new Set<string>(); const doneAt: Record<string, number> = {};
@@ -63,7 +65,9 @@ export function createHud(): Hud {
     g.fillStyle = o.col ?? C.bone; g.fillText(s, x, y);
   }
   function key(g: G, name: string, x: number, y: number, px: number, app: AppState, down = 0): number {
-    const k = glyph(app.device, name); g.font = `500 ${px}px ${MONO}`; g.direction = 'ltr';
+    const k = glyph(app.device, name, app.settings.lang);
+    if (k.shape === 'touch') return touchKey(g, name, k.label, x, y, px, app, down);
+    g.font = `500 ${px}px ${MONO}`; g.direction = 'ltr';
     const h = px * 1.55, w = Math.max(h, g.measureText(k.label).width + px * .9), r = k.shape === 'round' ? h / 2 : k.shape === 'wide' ? h * .42 : px * .24, top = y - h * .72 + down * 1.2;
     g.fillStyle = C.ink; g.beginPath(); g.roundRect(x - 1.2, top - 1.2, w + 2.4, h + (k.shape === 'key' ? 3.8 : 2.4), r + 1); g.fill();
     if (k.shape === 'key') { g.fillStyle = '#8d7a5c'; g.beginPath(); g.roundRect(x, top + 1.4 * (1 - down), w, h, r); g.fill(); }
@@ -71,7 +75,23 @@ export function createHud(): Hud {
     g.fillStyle = C.ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(k.label, x + w / 2, top + h / 2 + px * .06);
     return w;
   }
-  const keyWidth = (g: G, name: string, px: number, app: AppState) => { g.font = `500 ${px}px ${MONO}`; return Math.max(px * 1.55, g.measureText(glyph(app.device, name).label).width + px * .9); };
+  /** The on-screen button, small: its colour, its mark and its name. */
+  function touchKey(g: G, name: string, label: string, x: number, y: number, px: number, app: AppState, down: number): number {
+    const a = art(name), w = keyWidth(g, name, px, app), h = px * 1.9, top = y - h * .68 + down * 1.2, lang = app.settings.lang; if (!a) return w;
+    g.beginPath(); g.moveTo(x + h * .3, top + 1); g.lineTo(x + w - h * .22, top - .5); g.quadraticCurveTo(x + w + 1, top + h * .3, x + w - h * .16, top + h); g.lineTo(x + h * .25, top + h - .8); g.quadraticCurveTo(x - 1.5, top + h * .55, x + h * .3, top + 1); g.closePath();
+    g.lineJoin = 'round'; g.strokeStyle = down ? C.sarson : C.ink; g.lineWidth = 3; g.stroke(); g.fillStyle = a.col; g.fill();
+    drawMark(g, name, x + px * .3, top + h * .1, h * .92);
+    if (label) { g.font = touchFont(px, lang); g.direction = isRtl(lang) ? 'rtl' : 'ltr'; g.fillStyle = a.ink; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(label, x + px * .3 + h * .98, y); }
+    return w;
+  }
+  const touchFont = (px: number, lang: Lang) => `700 ${px * 1.1 * SIZE[lang]}px ${BODY[lang]}`;
+  const keyWidth = (g: G, name: string, px: number, app: AppState) => {
+    const lang = app.settings.lang, k = glyph(app.device, name, lang);
+    if (k.shape === 'touch') { g.font = touchFont(px, lang); g.direction = isRtl(lang) ? 'rtl' : 'ltr'; return px * .6 + px * 1.9 * .98 + (k.label ? g.measureText(k.label).width + px * .35 : 0); }
+    g.font = `500 ${px}px ${MONO}`; return Math.max(px * 1.55, g.measureText(k.label).width + px * .9);
+  };
+  /** The size a line can have here: the asked size, larger on a small picture, smaller if it would run off it. */
+  const fitted = (g: G, s: string, px: number, lang: Lang, app: AppState) => { const want = px * big, w = promptWidth(g, s, want, lang, app); return w > 590 ? want * 590 / w : want; };
 
   function measure(g: G, s: string, px: number, lang: Lang, app: AppState) {
     const parts = tokens(s), gap = px * .45, tf = `700 ${px * SIZE[lang]}px ${BODY[lang]}`;
@@ -128,7 +148,7 @@ export function createHud(): Hud {
     g.fillStyle = C.ink; g.beginPath(); g.ellipse(x, y, 6.4, 7.6, dir * .4, 0, TAU); g.fill();
     g.fillStyle = id === 0 ? C.lal : C.mor; g.beginPath(); g.ellipse(x, y, 5, 6.2, dir * .4, 0, TAU); g.fill();
     g.strokeStyle = 'rgba(14,10,8,.55)'; g.lineWidth = 1; for (const o of [-2, 1.4]) { g.beginPath(); g.moveTo(x - 4.4, y + o + 1.4 * dir); g.quadraticCurveTo(x, y + o - 1.6, x + 4.4, y + o - 1.4 * dir); g.stroke(); }
-    text(g, t(lang, id === 0 ? 'hero' : 'rival'), id === 0 ? EDGE + 50 : 640 - EDGE + 4, TOP + (isRtl(lang) ? 21 : 18), isRtl(lang) ? 11 : 9.5, lang, { disp: true, align: id === 0 ? 'left' : 'right', edge: 2.6 });
+    text(g, t(lang, id === 0 ? 'hero' : 'rival'), id === 0 ? EDGE + 50 : 640 - EDGE + 4, TOP + (isRtl(lang) ? 21 : 18) + (big - 1) * 7, (isRtl(lang) ? 11 : 9.5) * big, lang, { disp: true, align: id === 0 ? 'left' : 'right', edge: 2.6 });
     g.restore();
   }
 
@@ -168,8 +188,8 @@ export function createHud(): Hud {
 
   /** The coach's line, on a strip of ink under the meters: clear of both men, and of the subtitles below. */
   function drawCoach(g: G, id: HintId, alpha: number, app: AppState) {
-    const lang = app.settings.lang, y = 73, px = isRtl(lang) ? 15 : 14, s = t(lang, HINT[id]);
-    const w = promptWidth(g, s, px, lang, app), top = y - (isRtl(lang) ? 20 : 16), h = isRtl(lang) ? 32 : 25;
+    const lang = app.settings.lang, s = t(lang, HINT[id]), px = fitted(g, s, isRtl(lang) ? 15 : 14, lang, app), k = px / (isRtl(lang) ? 15 : 14), y = 73 + (k - 1) * 16;
+    const w = promptWidth(g, s, px, lang, app), top = y - (isRtl(lang) ? 20 : 16) * k, h = (isRtl(lang) ? 32 : 25) * k;
     g.save(); g.globalAlpha = alpha; g.translate(0, (1 - alpha) * -4);
     g.fillStyle = 'rgba(14,10,8,.84)'; g.beginPath(); g.moveTo(320 - w / 2 - 16, top + 1.5); g.lineTo(320 + w / 2 + 13, top); g.lineTo(320 + w / 2 + 17, top + h - 2); g.lineTo(320 - w / 2 - 12, top + h); g.closePath(); g.fill();
     g.strokeStyle = id === 'glow' ? '#ff4a32' : C.sarson; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(320 - w / 2 - 10, top + h - .6); g.quadraticCurveTo(320, top + h + 1.6, 320 + w / 2 + 14, top + h - 2); g.stroke();
@@ -180,10 +200,10 @@ export function createHud(): Hud {
     const [me, him] = f.state.fighters, lang = app.settings.lang, bob = Math.sin(clock * 6) * 1.2;
     if (him.action === 'broken' && !['broken', 'hit', 'stagger', 'finisher'].includes(me.action)) {
       const p = project(him.x, 2.45), y = clamp(p[1], 66, 300) + bob, x = clamp(p[0], 60, 580);
-      const w = prompt(g, t(lang, 'pFinish'), x, y, 17, lang, app, me.action === 'heavyCharge' ? 1 : 0, '#ffd75a');
+      const w = prompt(g, t(lang, 'pFinish'), x, y, 17 * big, lang, app, me.action === 'heavyCharge' ? 1 : 0, '#ffd75a');
       g.strokeStyle = C.lal; g.lineWidth = 2.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - w / 2, y + 10); g.quadraticCurveTo(x, y + 13, x + w / 2 + 6, y + 8.5); g.stroke();
     }
-    if (me.action === 'broken' && me.josh >= 1 && !usedRoarFree) { const p = project(me.x, 2.45); prompt(g, t(lang, 'pBreakFree'), clamp(p[0], 80, 560), clamp(p[1], 66, 300) + bob, 15, lang, app, 0, '#ffd75a'); }
+    if (me.action === 'broken' && me.josh >= 1 && !usedRoarFree) { const p = project(me.x, 2.45); prompt(g, t(lang, 'pBreakFree'), clamp(p[0], 80, 560), clamp(p[1], 66, 300) + bob, 15 * big, lang, app, 0, '#ffd75a'); }
   }
 
   function drawOpener(g: G, f: FrameInfo, app: AppState) {
@@ -193,8 +213,8 @@ export function createHud(): Hud {
     promptAlpha = approach(promptAlpha, key ? 1 : 0, f.dt, .08);
     if (key && promptAlpha > .02) {
       g.save(); g.globalAlpha = promptAlpha;
-      if (key === 'pRelease') { g.translate(320, y); const a = Math.max(0, 1 - (clock - flinchAt) / .12); g.scale(1 + a * .35, 1 + a * .35); g.translate(-320, -y); prompt(g, t(lang, key), 320, y, 19, lang, app, 0, '#ffd75a'); }
-      else prompt(g, t(lang, key), 320, y, 13, lang, app, key === 'pWait' ? 1 : key === 'pBreath' ? +(Math.sin(clock * 5) > .3) : 0);
+      if (key === 'pRelease') { g.translate(320, y); const a = Math.max(0, 1 - (clock - flinchAt) / .12); g.scale(1 + a * .35, 1 + a * .35); g.translate(-320, -y); prompt(g, t(lang, key), 320, y, 19 * big, lang, app, 0, '#ffd75a'); }
+      else prompt(g, t(lang, key), 320, y, fitted(g, t(lang, key), 13, lang, app), lang, app, key === 'pWait' ? 1 : key === 'pBreath' ? +(Math.sin(clock * 5) > .3) : 0);
       g.restore();
     }
     // the outcome of the lalkara is lettered into the picture by the cinematics, so nothing is printed here
@@ -227,6 +247,7 @@ export function createHud(): Hud {
       }
       lastTick = s.tick;
       if (app.screen !== 'duel') return;                         // nothing over menus, and nothing at all in a photograph
+      big = app.device === 'touch' ? clamp(640 / (g.canvas.clientWidth || 640), 1, 1.5) : 1;
       const dt = f.paused ? 0 : f.dt; clock += dt;
       for (const e of f.events) onEvent(e);
       if (s.phase === 'tasveer') { dum[0].alpha = dum[1].alpha = joshAlpha = lessonAlpha = 0; return; }   // the painting has the screen to itself
@@ -258,7 +279,7 @@ export function createHud(): Hud {
           if (fightTime > 60 || (done.size === LESSON.length && clock - Math.max(...Object.values(doneAt)) > 1.5)) finishLesson();
         }
       }
-      drawLesson(g, app, learnt || !fight || s.fighters[1].action === 'broken', dt);
+      drawLesson(g, app, app.device === 'touch' || learnt || !fight || s.fighters[1].action === 'broken', dt);
     },
   };
 }

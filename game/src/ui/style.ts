@@ -150,5 +150,97 @@ export const css = (art: { stroke: string; panel: string; paper: string }) => `
 .lk .lab label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lk .lab label output{text-align:right;color:${C.bone}}
 .lk .lab input{width:100%;min-width:0;margin:0;accent-color:${C.sarson};height:1.2em}
-@media (prefers-reduced-motion:reduce){.lk .cert,.lk .censor .any{animation:none}}
+/* ---- touch. The layer covers the window, not the 16:9 picture: see index.ts. Rows are at least a thumb high. */
+.lk.touch{position:absolute;inset:0;z-index:2}
+.lk.touch>*{--u:min(calc(100cqw / 640),calc(100cqh / 360));--row:max(calc(var(--u)*24),min(44px,12cqh))}
+.lk.touch.tall>*{--u:min(calc(100cqw / 360),calc(100cqh / 560));--row:max(calc(var(--u)*24),46px)}
+.lk.touch .row{min-height:var(--row)!important;touch-action:manipulation}
+.lk.touch .row:active::before{opacity:1;transform:none}
+.lk.touch .scr{touch-action:none}
+.lk.touch .board,.lk.touch .slide,.lk.touch .cert{touch-action:pan-y}
+.lk.touch .val .arr{font-size:1.5em;min-width:max(36px,1.4em);height:var(--row);display:grid;place-items:center;padding:0 0 .22em!important;line-height:1;opacity:1;color:${C.sarson}}
+.lk.touch:not(.tall) .title .menu .row>span:nth-child(2),.lk.touch .board.main .row>span:nth-child(2){white-space:nowrap}
+.lk.touch .title .menu .row,.lk.touch .board.main .row{gap:calc(var(--u)*4)}
+.lk.touch .board.main .val{gap:0}
+.lk.touch .board.main .val .word{min-width:calc(var(--u)*34)}
+.lk.touch .slide .val .arr{color:inherit}
+.lk.touch .track{height:var(--row);touch-action:pan-y}
+.lk.touch .track::before{inset:calc(50% - var(--u)*1) 0}
+.lk.touch .track i{top:calc(50% - var(--u)*3)}
+.lk.touch .track s{top:calc(50% - var(--u)*4.5)}
+.lk.touch .track b{top:calc(50% - var(--u)*10);height:calc(var(--u)*20);width:calc(var(--u)*9);margin-left:calc(var(--u)*-4.5)}
+.lk .g.touch{gap:.15em;min-width:0;height:1.9em;padding:0 .5em 0 .25em;font:700 .95em/1 var(--body);border-radius:48% 52% 50% 50%/56% 48% 52% 44%;border-radius:.7em .9em .75em .95em;box-shadow:0 0 0 .13em ${C.ink}!important}
+.lk .g.touch svg{width:1.65em;height:1.65em;flex:none}
+.lk .arab .g.touch{line-height:1.7}
+.lk .verbs .g.touch{padding:0 .3em}
+
+.lk.touch .board,.lk.touch .board.wide{left:50%;top:50%;transform:translate(-50%,-50%);max-height:calc(100% - 12px);max-width:calc(100% - 16px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.lk.touch .board::-webkit-scrollbar,.lk.touch .slide::-webkit-scrollbar{display:none}
+.lk.touch .board.long,.lk.touch .board.tall{padding-bottom:0}
+.lk.touch .board.long .row.sub,.lk.touch .board.tall .row:last-child{position:sticky;bottom:0;margin-top:0;z-index:1;background:linear-gradient(transparent,${C.kohl} 30%);padding-block:10px 8px;box-sizing:content-box}
+.lk.touch .board.tall .list{display:contents}
+.lk.touch:not(.tall) .board.main{width:calc(var(--u)*470)}
+.lk.touch:not(.tall) .board.main .list{display:grid;grid-template-columns:1fr 1fr;column-gap:calc(var(--u)*14)}
+.lk.touch:not(.tall) .board.main .row.sub{margin-top:0}
+.lk.touch:not(.tall) .title .art{width:calc(var(--u)*640);height:calc(var(--u)*360);inset:50% auto auto 50%;transform:translate(-50%,-50%)}
+.lk.touch:not(.tall) .title .menu{left:calc(50% + var(--u)*52);right:auto;top:calc(50% + var(--u)*17);width:calc(var(--u)*250)}
+.lk.touch:not(.tall) .title .tally{left:calc(50% - var(--u)*298);bottom:calc(50% - var(--u)*162)}
+.lk.touch .title{background:${C.ink}}
+.lk.touch:not(.tall) .slide{width:calc(var(--u)*400);min-height:0;max-height:calc(100% - 8px);right:max(calc(50% - var(--u)*300),env(safe-area-inset-right))}
+.lk.touch:not(.tall) .slide .list{display:grid;grid-template-columns:1fr 1fr}
+.lk.touch .photo .tip{right:50%;transform:translateX(50%);bottom:calc(var(--u)*16 + env(safe-area-inset-bottom));white-space:nowrap}
+
+.lk.touch.tall .title{background:linear-gradient(#8f110d,#4a0d0a 45%,${C.ink})}
+.lk.touch.tall .title .art{width:100%;height:auto;inset:env(safe-area-inset-top) 0 auto;margin-top:0}
+.lk.touch.tall .title .menu{left:calc(var(--u)*18);right:calc(var(--u)*18);width:auto;top:calc(56.25cqw + var(--u)*26 + env(safe-area-inset-top))}
+.lk.touch.tall .title .menu .row{--row:max(calc(var(--u)*50),54px);font-size:calc(var(--u)*25*var(--k))}
+.lk.touch.tall .title .menu .val{font-size:calc(var(--u)*17*var(--k))}
+.lk.touch.tall .title .menu .note{font-size:calc(var(--u)*13*var(--k))}
+.lk.touch.tall .title .tally{left:0;right:0;text-align:center;bottom:calc(var(--u)*18 + env(safe-area-inset-bottom))}
+.lk.touch.tall .board,.lk.touch.tall .board.wide{width:calc(var(--u)*344);padding-inline:calc(var(--u)*16);max-height:calc(100% - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.lk.touch.tall .row{padding-inline:calc(var(--u)*16);font-size:calc(var(--u)*15*var(--k))}
+.lk.touch.tall .verbs{grid-template-columns:auto 1fr;gap:calc(var(--u)*2) calc(var(--u)*11);font-size:calc(var(--u)*13*var(--k))}
+.lk.touch.tall .verbs .g{grid-row:span 2;font-size:1.15em}
+.lk.touch.tall .verbs span:not(.g){margin-bottom:calc(var(--u)*6)}
+.lk.touch.tall .verbs .m,.lk.touch.tall .verbs .m+span{grid-column:1/-1}
+.lk.touch.tall .slide{left:50%;right:auto;width:calc(var(--u)*340);min-height:0;max-height:calc(100% - 24px);top:calc(50% + 14cqw);transform:translate(-50%,-50%) rotate(.6deg)}
+.lk.touch.tall .cert{width:calc(var(--u)*336);height:auto;padding:calc(var(--u)*34) calc(var(--u)*32) calc(var(--u)*34)}
+.lk.touch.tall .cert .big{font-size:calc(var(--u)*60*var(--k))}
+.lk.touch.tall .cert p{max-width:none;font-size:calc(var(--u)*13*var(--k))}
+.lk.touch.tall .stamp{position:relative;inset:auto;margin:calc(var(--u)*16) auto 0}
+.lk.touch.tall .censor .any{bottom:calc(var(--u)*34 + env(safe-area-inset-bottom));font-size:calc(var(--u)*16*var(--k))}
+.lk.touch .censor .any{color:${C.sarson}}
+.lk.touch .subs{z-index:1}
+.lk.touch.tall .subs{text-align:start}
+
+/* the controls themselves. Translucent over the picture, solid where they have the ground to themselves. */
+.lk-touch{position:absolute;inset:0;z-index:1;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--body:'Alegreya Sans',system-ui,sans-serif}
+.lk-touch[hidden]{display:none}
+.lk-touch.arab{--body:'Noto Nastaliq Urdu','Noto Naskh Arabic',serif}
+.lk-touch.guru{--body:'Baloo Paaji 2','Noto Sans Gurmukhi','Gurmukhi MN','Raavi',sans-serif}
+.lk-touch *{pointer-events:none}
+.lk-touch .safe{position:absolute;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.lk-touch .zone,.lk-touch .btn,.lk-touch .pad{position:absolute}
+.lk-touch .btn{opacity:.74;transition:transform .07s,opacity .07s}
+.lk-touch .btn svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lk-touch .btn span{position:absolute;left:-10%;right:-10%;bottom:9%;text-align:center;white-space:nowrap;font:700 max(12px,calc(var(--d)*.2))/1 var(--body);color:${C.bone};text-shadow:0 0 2px ${C.ink},0 0 3px ${C.ink},1px 1px 0 ${C.ink},-1px 1px 0 ${C.ink},1px -1px 0 ${C.ink},-1px -1px 0 ${C.ink}}
+.lk-touch.arab .btn span{font-size:max(10px,calc(var(--d)*.17));line-height:1.6;bottom:2%}
+.lk-touch .btn.on{opacity:1;transform:scale(.92);filter:brightness(1.18) drop-shadow(0 0 0 ${C.sarson}) drop-shadow(0 0 7px ${C.sarson})}
+.lk-touch .btn.off{opacity:.36;filter:saturate(.25)}
+.lk-touch .btn.cue,.lk-touch .pad.cue .r{animation:lk-cue .7s ease-in-out infinite alternate}
+@keyframes lk-cue{from{opacity:.85;transform:scale(1)}to{opacity:1;transform:scale(1.12);filter:brightness(1.15) drop-shadow(0 0 9px ${C.sarson})}}
+.lk-touch .pad{opacity:.8}
+.lk-touch .pad svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lk-touch .band{fill:${C.ink};fill-opacity:.62;stroke:${C.bone};stroke-opacity:.8;stroke-width:3;vector-effect:non-scaling-stroke}
+.lk-touch .dry{fill:none;stroke:${C.bone};stroke-opacity:.22;stroke-width:2;vector-effect:non-scaling-stroke}
+.lk-touch .pad b{position:absolute;top:28%;height:44%;width:13%;background:${C.sarson};opacity:.75}
+.lk-touch .pad .l{left:8%;clip-path:polygon(0 50%,100% 0,82% 50%,100% 100%)}
+.lk-touch .pad .r{right:8%;clip-path:polygon(100% 50%,0 0,18% 50%,0 100%)}
+.lk-touch .pad.gol .l,.lk-touch .pad.gor .r{opacity:1;background:#ffe27a;transform:scale(1.25)}
+.lk-touch .nub{position:absolute;top:50%;left:calc(50% + clamp(-1,var(--nub,0),1)*36%);width:30%;aspect-ratio:1;transform:translate(-50%,-50%);background:${C.lal};border:3px solid ${C.ink};box-shadow:inset 0 0 0 2px ${C.sarson};border-radius:52% 48% 46% 54%/50% 46% 54% 50%}
+.lk-touch .pad.gol,.lk-touch .pad.gor{opacity:1}
+.lk-touch.below{background:linear-gradient(transparent var(--foot),#4a1a10 var(--foot),#1d0d09 calc(var(--foot) + 45%),${C.ink})}
+.lk-touch.below .btn:not(.off),.lk-touch.below .pad{opacity:1}
+.lk-touch.below .band{fill:#2a1a10;fill-opacity:1}
+@media (prefers-reduced-motion:reduce){.lk .cert,.lk .censor .any,.lk-touch .cue,.lk-touch .cue .r{animation:none}}
 `;

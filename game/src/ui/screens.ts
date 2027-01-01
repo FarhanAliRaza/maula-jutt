@@ -7,6 +7,7 @@ import { MenuNav, Repeater, type RowKind } from './menu';
 import { createVertical } from './nav';
 import { DISPLAY, NASTA, posterWear, signLetters, titlePoster } from './paint';
 import { count, isRtl, LANG_NAMES, LANGS, STRINGS, t, tokens, type StringKey } from './strings';
+import { art, markSvg } from './touch-art';
 import { why } from './why';
 
 type Sub = 'main' | 'options' | 'controls';
@@ -30,11 +31,22 @@ export function createScreens(root: HTMLElement, act: AppActions, hud: { teachAg
   let key = '', sub: Sub = 'main', screen: Screen = 'boot', el: HTMLElement | null = null, rows: Row[] = [], rowEls: HTMLElement[] = [], syncs: (() => void)[] = [];
   let taught = false, lock = 0, photoFrom: Screen = 'duel', queued: (() => void) | null = null, app: AppState | null = null, resultLine: { won: boolean; state: DuelState; played: Difficulty; offer: ReturnType<Streak['record']> } | null = null;
   const streak = new Streak();
+  /* A click counts only if it also began on what is showing, once it was ready. Otherwise a thumb still hitting Vaar as
+     the interval card arrives, or the tap that ran the film, would press whatever appeared beneath it. */
+  let armed: HTMLElement | null = null;
+  const arm = () => { armed = lock <= 0 ? el : null; };
+  root.addEventListener('pointerdown', arm, true);
+  const meant = (e: MouseEvent) => e.detail === 0 || armed === el;        // detail 0: sent by a screen reader, not by a finger
+  const touching = () => app!.device === 'touch';
 
   /* The interface has no line to the sound module, so it says what happened and lets the app decide. */
   const sound = (s: Sound) => window.dispatchEvent(new CustomEvent('lalkara:ui', { detail: s }));
   const L = (k: StringKey, v?: Record<string, string | number>) => t(app!.settings.lang, k, v);
-  const cap = (name: string) => { const g = glyph(app!.device, name); return `<span class="g ${g.shape}">${esc(g.label)}</span>`; };
+  const cap = (name: string, named = true) => {
+    const g = glyph(app!.device, name, app!.settings.lang);
+    if (g.shape === 'touch') { const a = art(name); return a ? `<span class="g touch" style="background:${a.col};color:${a.ink}">${markSvg(name)}${named ? esc(g.label) : ''}</span>` : ''; }
+    return `<span class="g ${g.shape}">${esc(g.label)}</span>`;
+  };
   const withGlyphs = (s: string) => tokens(s).map(p => ('glyph' in p ? cap(p.glyph) : `<span>${esc(p.text)}</span>`)).join('');
 
   const tally = () => { const l = app!.settings.lang, n = (v: number) => (isRtl(l) ? count(l, v) : String(v)); return esc(L('tally', { w: n(app!.wins), l: n(app!.losses) })); };
@@ -46,6 +58,12 @@ export function createScreens(root: HTMLElement, act: AppActions, hud: { teachAg
   const pick = <K extends 'lang' | 'arena' | 'difficulty'>(k: K, list: Settings[K][], d: number) => { const n = list.length; set({ [k]: list[(Math.max(0, list.indexOf(app!.settings[k])) + d + n) % n] } as Partial<Settings>); };
   const level = (d: Difficulty) => L(LEVEL_NAME[d]);
   const levelRow = (): Pick<Row, 'value' | 'note' | 'change'> => ({ value: () => level(app!.settings.difficulty), change: d => pick('difficulty', LEVELS, d), note: () => L(LEVEL_NOTE[app!.settings.difficulty]) + (screen === 'paused' ? ' ' + L('nextDuel') : '') });
+
+  /* Full screen may only be asked for inside the tap itself, and a frame that holds the game may refuse it. */
+  const canFill = () => touching() && !!document.fullscreenEnabled && !!document.documentElement.requestFullscreen;
+  const fill = () => { try { void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' })).catch(() => {}); } catch { /* refused */ } };
+  const onFill = () => syncs.forEach(s => s());
+  document.addEventListener('fullscreenchange', onFill);
 
   /* ---- the lists ---- */
   function optionRows(): Row[] {
@@ -71,7 +89,7 @@ export function createScreens(root: HTMLElement, act: AppActions, hud: { teachAg
     if (sub === 'options') return optionRows();
     if (sub === 'controls') return [A('back', () => go('main'))];
     if (screen === 'title') return [{ kind: 'dial', label: L('start'), run: () => act.startDuel(), ...levelRow() }, A('options', () => go('options')), A('controls', () => go('controls'))];
-    if (screen === 'paused') return [A('resume', () => { queued = () => act.resume(); }), A('options', () => go('options')), A('controls', () => go('controls')), A('photo', toPhoto), A('restart', () => act.startDuel(), true), A('toTitle', () => act.toTitle())];
+    if (screen === 'paused') return [A('resume', () => { queued = () => act.resume(); }), A('options', () => go('options')), A('controls', () => go('controls')), A('photo', toPhoto), ...(canFill() ? [{ kind: 'choice' as const, label: L('fullscreen'), value: () => L(document.fullscreenElement ? 'on' : 'off'), change: fill }] : []), A('restart', () => act.startDuel(), true), A('toTitle', () => act.toTitle())];
     if (screen === 'result') {
       const o = resultLine?.offer;
       return [{ ...A('rematch', () => act.startDuel()), value: () => level(app!.settings.difficulty) },
@@ -98,8 +116,13 @@ export function createScreens(root: HTMLElement, act: AppActions, hud: { teachAg
         li.setAttribute('aria-label', r.label); li.setAttribute('aria-valuemin', String(lo * 100)); li.setAttribute('aria-valuemax', String(hi * 100));
         syncs.push(() => { const n = r.num!(), k = (n - lo) / (hi - lo) * 100 + '%'; fill.style.width = k; knob.style.left = k; out.textContent = Math.round(n * 100) + '%'; li.setAttribute('aria-valuenow', String(Math.round(n * 100))); });
         const at = (e: PointerEvent) => { const b = track.getBoundingClientRect(); r.set!(lo + (hi - lo) * clamp((e.clientX - b.left) / b.width, 0, 1)); };
-        track.addEventListener('pointerdown', e => { track.setPointerCapture(e.pointerId); choose(i); at(e); });
-        track.addEventListener('pointermove', e => { if (track.hasPointerCapture(e.pointerId)) at(e); });
+        /* A finger that lands on a slider may be about to scroll the list, so it sets nothing until it moves sideways or lifts.
+           If the list does scroll, the browser cancels the pointer and the slider never hears of it again. */
+        let from: number | null = null;
+        track.addEventListener('pointerdown', e => { track.setPointerCapture(e.pointerId); choose(i); from = e.pointerType === 'mouse' ? null : e.clientX; if (from === null) at(e); });
+        track.addEventListener('pointermove', e => { if (!track.hasPointerCapture(e.pointerId) || (from !== null && Math.abs(e.clientX - from) < 5)) return; from = null; at(e); });
+        track.addEventListener('pointerup', e => { if (from !== null) { from = null; at(e); } });
+        track.addEventListener('pointercancel', () => { from = null; });
       } else {
         li.setAttribute('role', 'menuitem');
         if (r.value) { const v = document.createElement('span'); v.className = 'val'; v.setAttribute('role', 'status'); li.append(v); syncs.push(() => { v.textContent = r.value!(); }); }
@@ -107,7 +130,7 @@ export function createScreens(root: HTMLElement, act: AppActions, hud: { teachAg
       li.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && nav.index !== i && !e.buttons) choose(i); });
       li.addEventListener('focus', () => { if (nav.index !== i) choose(i); });
       li.addEventListener('click', e => {
-        e.stopPropagation(); if (lock > 0) return; choose(i);
+        e.stopPropagation(); if (lock > 0 || !meant(e)) return; choose(i);
         const arrow = (e.target as HTMLElement).dataset.d;
         if (r.kind === 'action' || (r.kind === 'dial' && !arrow)) activate(r);
         else if (r.kind !== 'range') { r.change!(arrow === '-1' ? -1 : 1); sound('select'); }
@@ -126,18 +149,19 @@ export function createScreens(root: HTMLElement, act: AppActions, hud: { teachAg
   function activate(r: Row) { sound(r.label === L('back') ? 'back' : 'select'); r.run?.(); }
 
   const hints = () => {
+    if (touching()) return '';                                   // a finger needs no legend
     const values = rows.some(r => r.kind !== 'action'), back = sub !== 'main' || screen === 'paused';
     return `<div class="hints"><span>${cap('updown')} ${esc(L('hintPick'))}</span>${values ? `<span>${cap('leftright')} ${esc(L('hintChange'))}</span>` : ''}<span>${cap('ok')} ${esc(L('hintOk'))}</span>${back ? `<span>${cap('back')} ${esc(L('hintBack'))}</span>` : ''}</div>`;
   };
   function verbsEl(): HTMLElement {
     const d = document.createElement('div'); d.className = 'verbs';
     const v: [string, StringKey, StringKey][] = [['move', 'move', 'moveNote'], ['vaar', 'vaar', 'vaarNote'], ['heavy', 'heavy', 'heavyNote'], ['rok', 'rok', 'rokNote'], ['dodge', 'dodge', 'dodgeNote'], ['roar', 'bharak', 'bharakNote']];
-    d.innerHTML = v.map(([g, n, note]) => `${cap(g)}<b>${esc(L(n))}</b><span>${esc(L(note))}</span>`).join('') + '<div class="sep"></div>'
+    d.innerHTML = v.map(([g, n, note]) => `${cap(g, false)}<b>${esc(L(n))}</b><span>${esc(L(note))}</span>`).join('') + '<div class="sep"></div>'
       + (['dum', 'josh', 'taal'] as const).map(k => `<b class="m">${esc(L(k))}</b><span>${esc(L(`${k}Note`))}</span>`).join('');
     return d;
   }
   function board(host: HTMLElement) {
-    const b = document.createElement('div'), h = document.createElement('h2'); b.className = 'board' + (sub === 'main' ? '' : ' wide' + (sub === 'controls' ? ' tall' : sub === 'options' ? ' long' : ''));
+    const b = document.createElement('div'), h = document.createElement('h2'); b.className = 'board' + (sub === 'main' ? ' main' : ' wide' + (sub === 'controls' ? ' tall' : sub === 'options' ? ' long' : ''));
     h.textContent = L(sub === 'main' ? 'paused' : sub); b.append(h); if (sub === 'controls') b.append(verbsEl()); b.append(listEl()); host.append(b);
     host.insertAdjacentHTML('beforeend', hints());
   }
@@ -174,8 +198,8 @@ export function createScreens(root: HTMLElement, act: AppActions, hud: { teachAg
     else if (screen === 'censor') {
       cls('censor');
       const other = lang === 'en' ? `<span class="other" lang="pa-Arab" dir="rtl">${STRINGS.title.ar}</span>` : '';
-      d.innerHTML = `<div class="cert"><div class="head">${esc(L('certHead'))}</div><div class="big">${esc(L('title'))}</div>${other}<dl><dt>${esc(L('certLang'))}</dt><dd>${esc(L('certLangVal'))}</dd><dt>${esc(L('certYear'))}</dt><dd>${lang === 'pa-Arab' ? '۱۹۷۹' : '1979'}</dd><dt>${esc(L('certReels'))}</dt><dd>${esc(L('certReelsVal'))}</dd></dl><p><b>${esc(L('certNote'))}</b>${esc(L('certFlash'))}</p><div class="stamp"><div>${esc(L('certStamp'))}<small>1979</small></div></div></div><div class="any">${esc(L('anyKey'))}</div>`;
-      d.addEventListener('click', () => { sound('reel'); act.toTitle(); });
+      d.innerHTML = `<div class="cert"><div class="head">${esc(L('certHead'))}</div><div class="big">${esc(L('title'))}</div>${other}<dl><dt>${esc(L('certLang'))}</dt><dd>${esc(L('certLangVal'))}</dd><dt>${esc(L('certYear'))}</dt><dd>${lang === 'pa-Arab' ? '۱۹۷۹' : '1979'}</dd><dt>${esc(L('certReels'))}</dt><dd>${esc(L('certReelsVal'))}</dd></dl><p><b>${esc(L('certNote'))}</b>${esc(L('certFlash'))}</p><div class="stamp"><div>${esc(L('certStamp'))}<small>1979</small></div></div></div><div class="any">${esc(L(touching() ? 'anyTap' : 'anyKey'))}</div>`;
+      d.addEventListener('click', e => { if (touching() && !meant(e)) return; sound('reel'); act.toTitle(); });
     } else if (screen === 'title') {
       cls('title'); d.append(paintPoster());
       if (sub === 'main') {
@@ -183,7 +207,7 @@ export function createScreens(root: HTMLElement, act: AppActions, hud: { teachAg
         if (app!.wins + app!.losses) d.insertAdjacentHTML('beforeend', `<div class="tally">${tally()}</div>`);
       } else { const v = document.createElement('div'); v.className = 'veil'; board(v); d.append(v); }
     } else if (screen === 'paused') { cls('veil'); board(d); }
-    else if (screen === 'photo') { cls('photo'); d.innerHTML = `<div class="tip">${withGlyphs(L('photoHint'))}</div>`; d.addEventListener('click', () => { if (lock <= 0) leavePhoto(); }); }
+    else if (screen === 'photo') { cls('photo'); d.innerHTML = `<div class="tip">${withGlyphs(L(touching() ? 'photoTap' : 'photoHint'))}</div>`; d.addEventListener('click', e => { if (lock <= 0 && meant(e)) leavePhoto(); }); }
     else if (screen === 'result' && resultLine) {
       cls('result'); const { won, state } = resultLine, st = state.stats, sec = Math.round(st.ticks / TICK_HZ), n = (v: number) => String(v);
       const cells: [string, StringKey][] = [[`${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`, 'stTime'], [n(st.hitsLanded[0]), 'stLanded'], [n(st.hitsLanded[1]), 'stTaken'], [n(st.perfectRoks[0] + st.perfectDodges[0]), 'stPerfect'], [n(st.onBeatHits[0]), 'stBeat']];
@@ -223,7 +247,7 @@ export function createScreens(root: HTMLElement, act: AppActions, hud: { teachAg
       if (a.screen === 'duel') { if (hit(Btn.Pause)) act.pause(); else if (hit(Btn.Photo)) toPhoto(); return; }
       if (a.screen !== screen) return;                             // changed since the last frame: not on show yet
       if (lock > 0) { lock--; return; }
-      if (a.screen === 'censor') { if (hit(Btn.Any)) { sound('reel'); act.toTitle(); } return; }
+      if (a.screen === 'censor') { if (hit(Btn.Any) && a.device !== 'touch') { sound('reel'); act.toTitle(); } return; }
       if (a.screen === 'photo') { if (hit(Btn.Photo | Btn.Pause | Btn.Dodge)) leavePhoto(); return; }
       if (!rows.length) return;
       if (hit(Btn.Photo) && a.screen === 'paused') { toPhoto(); return; }
@@ -241,6 +265,6 @@ export function createScreens(root: HTMLElement, act: AppActions, hud: { teachAg
         else if (a.screen === 'result' && hit(Btn.Pause)) { sound('back'); act.toTitle(); }
       }
     },
-    dispose() { vertical.dispose(); el?.remove(); },
+    dispose() { vertical.dispose(); root.removeEventListener('pointerdown', arm, true); document.removeEventListener('fullscreenchange', onFill); el?.remove(); },
   };
 }

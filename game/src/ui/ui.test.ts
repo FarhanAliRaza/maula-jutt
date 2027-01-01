@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { DuelStats, FighterState, FrameInfo, GameEvent } from '../core/contracts';
 import { Coach, LEARNT, type HintId } from './coach';
+import { glyph } from './glyphs';
 import { sliderRange } from './lab';
+import { touchLayout } from './layout';
 import { Streak } from './level';
 import { MenuNav, Repeater } from './menu';
 import { LANGS, STRINGS, t, tokens, type Entry } from './strings';
+import { art } from './touch-art';
 import { why } from './why';
 
 const none = { move: 0, vert: 0, select: false, back: false } as const;
@@ -113,5 +116,31 @@ describe('level', () => {
     const s = new Streak(); s.record(false, 'normal'); s.record(false, 'normal'); expect(s.record(false, 'normal')).toEqual({ to: 'easy', key: 'tryDown' }); expect(s.record(false, 'normal')?.to).toBe('easy');
     expect(s.record(false, 'hard')).toBe(null); expect(s.record(false, 'hard')).toBe(null); expect(s.record(false, 'hard')?.to).toBe('normal');
     s.record(true, 'hard'); expect(s.record(false, 'hard')).toBe(null); for (let i = 0; i < 4; i++) expect(s.record(false, 'easy')).toBe(null);
+  });
+});
+
+describe('touchLayout', () => {
+  const pic = (W: number, H: number) => { const w = Math.min(W, H * 16 / 9); return { x: (W - w) / 2, y: 0, w, h: w * 9 / 16 }; };
+  const sizes: [number, number][] = [[844, 390], [932, 430], [667, 375], [568, 320], [390, 844], [360, 640], [320, 568], [430, 932], [1180, 820], [820, 1180], [1024, 768], [600, 600], [500, 480], [700, 620], [480, 270], [300, 300], [240, 400], [1600, 500]];
+  it.each(sizes)('keeps every control on screen and off its neighbours at %i x %i', (W, H) => {
+    for (const safe of [{ l: 0, r: 0, t: 0, b: 0 }, { l: W > H ? 47 : 0, r: W > H ? 47 : 0, t: 0, b: 21 }]) {
+      const L = touchLayout(W, H, pic(W, H), safe), all = [...Object.values(L.buttons), L.pause];
+      all.forEach((a, i) => {
+        expect(a.x - a.d / 2).toBeGreaterThanOrEqual(0); expect(a.x + a.d / 2).toBeLessThanOrEqual(W - safe.r + .01); expect(a.y - a.d / 2).toBeGreaterThanOrEqual(0); expect(a.y + a.d / 2).toBeLessThanOrEqual(H - safe.b + .01);
+        for (const b of all.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan((a.d + b.d) / 2);
+        if (a !== L.pause) expect(a.x - a.d / 2).toBeGreaterThan(L.zone.x + L.zone.w);
+      });
+      expect(L.pad.w).toBeGreaterThan(40); if (L.below) for (const b of all) expect(b.y - b.d / 2).toBeGreaterThanOrEqual(pic(W, H).h);
+    }
+  });
+  it.each([[844, 390], [932, 430], [667, 375], [390, 844], [360, 640], [1180, 820]] as [number, number][])('gives a thumb 56 px or more at %i x %i', (W, H) => {
+    for (const b of Object.values(touchLayout(W, H, pic(W, H)).buttons)) expect(b.d).toBeGreaterThanOrEqual(55.99);
+  });
+  it('uses the space under an upright picture, and the corners of a wide one', () => { expect(touchLayout(390, 844, pic(390, 844)).below).toBe(true); expect(touchLayout(844, 390, pic(844, 390)).below).toBe(false); });
+});
+describe('touch glyphs', () => {
+  it('have art and a name for everything a prompt can ask for', () => {
+    for (const e of Object.values(STRINGS) as Entry[]) for (const p of tokens(e.en)) if ('glyph' in p && !['photo', 'level', 'w', 'l', 'n', 'b', 'm'].includes(p.glyph)) { expect(art(p.glyph), p.glyph).not.toBe(null); expect(glyph('touch', p.glyph).shape).toBe('touch'); }
+    expect(glyph('touch', 'rok', 'pa-Arab').label).toBe('روک');
   });
 });

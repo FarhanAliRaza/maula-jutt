@@ -124,6 +124,8 @@ function frame(now: number) {
 
 /* The interface cannot reach the sound, so it announces its clicks on the window. */
 addEventListener('lalkara:ui', e => { const d = (e as CustomEvent).detail; if (typeof d === 'string') audio.ui(d as Parameters<typeof audio.ui>[0]); });
+/* Sound may only start inside the handler of a real press on some phones, so unlock it there as well as in the tick. */
+for (const ev of ['pointerdown', 'touchend', 'keydown'] as const) addEventListener(ev, () => { if (!audio.unlocked) void audio.unlock(); }, { capture: true, passive: true });
 document.addEventListener('visibilitychange', () => { if (document.hidden) actions.pause(); });
 addEventListener('resize', () => { if (stage.fit()) postPass.resize(stage.view.width, stage.view.height); });
 

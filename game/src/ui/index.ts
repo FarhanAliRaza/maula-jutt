@@ -5,12 +5,14 @@ import { pieces } from './paint';
 import { createScreens, scriptClass } from './screens';
 import { isRtl, t, type StringKey } from './strings';
 import { css } from './style';
+import { createTouch, type TouchControls } from './touch';
 
 const OPEN: StringKey[] = ['sayOpen0', 'sayOpen1'], STARE: StringKey[] = ['sayStare0', 'sayStare1'];
 const ROAR: [StringKey[], StringKey[]] = [['sayHero0', 'sayHero1', 'sayHero2'], ['sayRival0', 'sayRival1']];
 const HOLD = 2.8;                                                // seconds a line stays
 
 export function createUi(): Ui {
+  let style: HTMLStyleElement, home: HTMLElement, stage: HTMLElement, game: HTMLElement, touch: TouchControls | null = null;
   let host: HTMLElement | null = null, screens: ReturnType<typeof createScreens> | null = null, subs: HTMLElement, lab: Lab | null = null, gurmukhi = false;
   const hud: Hud = createHud();
   let line: { who: FighterId; key: StringKey; left: number; opener: boolean } | null = null, shown = ''; const said = [0, 0];
@@ -32,6 +34,16 @@ export function createUi(): Ui {
     subs.className = `subs on ${hud.busy() ? 'up' : ''} ${scriptClass(lang)}`; subs.dir = isRtl(lang) ? 'rtl' : 'ltr'; subs.lang = lang;
     const box = document.createElement('span'), who = document.createElement('b'); who.textContent = t(lang, line!.who ? 'rival' : 'hero'); box.append(who, t(lang, line!.key)); subs.replaceChildren(box);
   }
+  /* On a touch screen the menus leave the 16:9 picture and take the whole window, since a picture a hand wide has no room
+     for rows a thumb can hit. They go back when a key, a pad or a mouse is used. */
+  function fitTouch(app: AppState) {
+    const on = app.device === 'touch', parent = on ? game : home;
+    if (host!.parentElement !== parent) { parent.append(host!); host!.classList.toggle('touch', on); game.classList.toggle('touch', on); }
+    if (!on) { subs.removeAttribute('style'); return; }
+    host!.classList.toggle('tall', game.clientHeight > game.clientWidth * .9);
+    const s = touch!.layout?.subs; if (!s) return;
+    Object.assign(subs.style, { left: s.l + 'px', right: s.r + 'px', top: s.top === null ? '' : s.top + 'px', bottom: s.bottom === null ? '' : `calc(${s.bottom}px + var(--u)*${hud.busy() ? 32 : 9})` });
+  }
   /* index.html loads no Gurmukhi face, so fetch one the first time that script is chosen. Until then the system's is used. */
   function gurmukhiFont() {
     if (gurmukhi) return; gurmukhi = true;
@@ -41,21 +53,26 @@ export function createUi(): Ui {
   return {
     mount(root, actions) {
       host = document.createElement('div'); host.className = 'lk';
-      const style = document.createElement('style'); style.textContent = css(pieces());
+      style = document.createElement('style'); style.textContent = css(pieces());
       subs = document.createElement('div'); subs.className = 'subs'; subs.setAttribute('aria-live', 'polite');
       host.append(subs); root.append(style, host);
+      home = root; stage = root.closest<HTMLElement>('.stage') ?? root; game = stage.parentElement ?? root; touch = createTouch(game, stage);
+      /* A long press must not open a menu, nor two fingers zoom, but only on the game and only for fingers. */
+      game.addEventListener('contextmenu', e => { if (game.classList.contains('touch')) e.preventDefault(); });
+      game.addEventListener('gesturestart', e => e.preventDefault());
       screens = createScreens(host, actions, { teachAgain: () => hud.teachAgain() });
     },
     update(g, f, app, project) {
       if (!host || !screens) return;
       if (app.settings.lang === 'pa-Guru') gurmukhiFont();
+      touch!.update(f, app); fitTouch(app);
       screens.show(app, f.state);
       hud.draw(g, f, app, project);
       subtitles(f, app);
       const labOn = app.settings.feelLab && app.screen === 'duel';
       if (labOn) { if (!lab) lab = createLab(); if (!lab.el.isConnected) host.append(lab.el); lab.update(f); } else lab?.el.remove();
     },
-    input(frame, app) { screens?.input(frame, app); },
-    dispose() { screens?.dispose(); host?.previousElementSibling?.remove(); host?.remove(); host = null; screens = null; },
+    input(frame, app) { touch?.input(frame); screens?.input(frame, app); },
+    dispose() { screens?.dispose(); touch?.dispose(); style?.remove(); host?.remove(); host = null; screens = null; },
   };
 }

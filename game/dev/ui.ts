@@ -66,7 +66,7 @@ function frame(now: number) {
   requestAnimationFrame(frame); stage.fit(); if (streak > 0) { app.screen = app.screen === 'result' ? 'title' : 'result'; if (app.screen === 'result') streak--; }
   const dt = Math.min(.1, (now - last) / 1000); last = now; acc += dt;
   while (acc >= 1 / 60) {
-    acc -= 1 / 60; const f = input.sample(); app.device = Q.get('device') === 'gamepad' ? 'gamepad' : input.device(); ui.input(f, app);
+    acc -= 1 / 60; const f = input.sample(); app.device = (Q.get('device') as AppState['device'] | null) ?? input.device(); ui.input(f, app);
     if (app.screen !== 'duel') continue;
     (window as any).__ui.pressedInDuel |= f.pressed;
     state.tick++; state.phaseTick++; ticks++; state.beat.phase = (state.tick % 40) / 40; state.beat.onBeat = state.tick % 40 <= 4 || state.tick % 40 >= 36;

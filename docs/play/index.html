@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Lalkara</title>
 <meta name="claude:search" content="Lalkara is a playable side-on duel game set in a mustard field in Punjab at dusk. You fight one rival with a long-handled axe using the keyboard or a gamepad: quick cuts, a heavy cleave, guard, dodge and a roar, timed to a dhol drummer. It is painted like a 1970s film hoarding, and a won duel ends on a full-screen poster. A fighting game, sword duel, action game prototype.">
 <meta name="description" content="A duel in a mustard field. Read the tell, keep the beat, and end it with one painted stroke.">
@@ -13,13 +13,16 @@
   html, body { margin: 0; height: 100%; background: #060406; color: #f0e6d2; overflow: hidden; overscroll-behavior: none; }
   body { font-family: 'Alegreya Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   #game { position: fixed; inset: 0; display: grid; place-items: center; }
+  #game { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  /* On touch the picture sits at the top, clear of a notch, and what is left under it goes to the controls. */
+  #game.touch { top: env(safe-area-inset-top); align-items: start; }
   .stage { position: relative; background: #0d0912; overflow: hidden; }
   .layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .layer.hud { pointer-events: none; }
   .layer.ui { pointer-events: none; }
   .layer.ui > * { pointer-events: auto; }
 </style>
-  <script type="module" crossorigin src="./assets/index-CX3pVzyG.js"></script>
+  <script type="module" crossorigin src="./assets/index-xkNqMCkE.js"></script>
 </head>
 <body>
 <div id="game"></div>
